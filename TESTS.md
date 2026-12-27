@@ -48,3 +48,22 @@ The held-out run was done once. About 13% of the medicines on the lists have no 
 The three are hydroxyzine 25 mg and quetiapine 50 mg (`50`, white), trazodone 50 mg and liothyronine 25 mcg (`L 2`, white), and paroxetine extended release 25 mg and quetiapine 25 mg (`25`, pink). All pairs are in `data/shared-stamps.csv`.
 
 This does not mean many people have both in one pill box. On 4,635 real lists with two or more medicines, 5 people take both medicines from one of the three pairs, and the chance that they also got those exact makers is far below 1%. What it does mean is that a stamp alone is not enough to name a loose pill.
+
+## Refill check
+
+The question is whether a new pill is the medicine on the bottle. We paired up every commonly dispensed pill with every other pill of the same drug, which gives about 205,000 refills, most of them wrong on purpose. Answers are graded against RxNorm codes from a 2020 National Library of Medicine file that the tool never reads.
+
+| Answer | Graded | Disagree with RxNorm |
+|---|---|---|
+| Same medicine | 11,505 | 46 |
+| Not the same | 70,202 | 16 |
+
+We read all 62. The 46 are brands or older wording for the same product, such as Wellbutrin XL and 24 hour bupropion XL, or Levoxyl and levothyroxine. The 16 are the same product with its strength written another way, such as potassium chloride 750 mg and 10 mEq. The tool says no to those and it shouldn't.
+
+About 13% of real refills from a new maker get "can't tell", mostly slow release pills FDA hasn't rated against each other.
+
+All 693 pills on a shared stamp get "can't tell". So do all but 17 of 10,102 tries with only one side typed, and those 17 were right.
+
+**What the first version got wrong.** It said yes to 12 hour bupropion 150 mg in place of 24 hour bupropion 150 mg, because the drug, the strength and the words "extended release" all match. It also mixed slow release types of metformin. It now follows FDA's Orange Book ratings, and slow release pills with no matching rating never get a yes. It also used to say "different medicine" when someone typed one side of the right pill. Now it asks for the other side.
+
+This grading was used to find and fix those mistakes, so it isn't a held-out score.

@@ -1,0 +1,83 @@
+const WATER = /\b(ANHYDROUS|HEMIHYDRATE|MONOHYDRATE|DIHYDRATE|TRIHYDRATE|SESQUIHYDRATE)\b/g
+
+// Water in the crystal doesn't change the medicine. A different salt might, so that stays.
+const drug = p => p.dose.toUpperCase().replace(WATER, '').replace(/\s+/g, ' ').trim()
+
+const squash = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9;\s]/g, '').split(/[;\s]+/).filter(Boolean).sort().join(' ')
+const joined = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+
+const alikeOnPaper = (a, b) => drug(a) === drug(b) && a.rel === b.rel && a.kind === b.kind
+const codes = p => (p.te ?? '').split(',').filter(c => c.startsWith('A'))
+
+// FDA rates which products can replace each other. Two slow release pills with the
+// same drug and strength can still be different, like 12 and 24 hour bupropion.
+export function swappable(a, b) {
+  if (a.ob && b.ob) {
+    if (a.ob !== b.ob) return false
+    if (a.app === b.app) return true
+    return codes(a).some(c => codes(b).includes(c)) ? true : null
+  }
+  if (!alikeOnPaper(a, b)) return false
+  return a.rel === 'IR' ? true : null
+}
+
+export const sameMedicine = (a, b) => a === b || swappable(a, b) === true
+
+const shelves = new WeakMap()
+
+function shelf(pills) {
+  if (!shelves.has(pills)) shelves.set(pills, Map.groupBy(pills, p => [...joined(p.imprint)].sort().join('')))
+  return shelves.get(pills)
+}
+
+export function byStamp(stamp, pills) {
+  if (!joined(stamp)) return []
+  // Same letters in any order first, then the real comparison on that short list.
+  const near = shelf(pills).get([...joined(stamp)].sort().join('')) ?? []
+  const exact = near.filter(p => squash(p.imprint) === squash(stamp))
+  // People type both sides in one go, or leave out the gaps.
+  const loose = near.filter(p => joined(p.imprint) === joined(stamp) && !exact.includes(p))
+  return [...exact, ...loose]
+}
+
+// Pills whose stamp has everything typed plus something more, as if only one side was read.
+function fuller(stamp, pills) {
+  const typed = squash(stamp).split(' ')
+  return pills.filter(p => {
+    const all = squash(p.imprint).split(' ')
+    return all.length > typed.length && typed.every(m => all.includes(m))
+  })
+}
+
+// Is the pill in your hand what the bottle says? Only "yes" when nothing else on record fits.
+export function check(bottle, seen, pills) {
+  let found = byStamp(seen.stamp, pills)
+  if (!found.length) return { answer: 'unknown', reason: 'no pill on record has this stamp', found }
+  const right = p => (!seen.color || p.color === seen.color) && (!seen.shape || p.shape === seen.shape)
+  const close = found.filter(right)
+  const meds = list => list.filter((p, i) => list.findIndex(q => sameMedicine(p, q)) === i)
+
+  if (!close.length)
+    return { answer: 'unknown', reason: 'the stamp is on record but not with this color and shape', found: meds(found) }
+  // Until the person says they read both sides, half a stamp could belong to something else.
+  if (!seen.bothSides && fuller(seen.stamp, pills.filter(right)).some(p => !sameMedicine(p, close[0])))
+    return { answer: 'unknown', reason: 'check the other side of the pill too', found: meds(close) }
+  const all = meds(close)
+  if (all.length > 1) return { answer: 'unknown', reason: 'more than one medicine has this look', found: all }
+  if (close.some(p => p.clash)) return { answer: 'unknown', reason: 'more than one medicine has this look', found: all }
+  if (all[0] !== bottle && swappable(all[0], bottle) === null)
+    return { answer: 'unknown', reason: 'same drug and strength, but FDA has not rated them as interchangeable', found: all }
+  return sameMedicine(all[0], bottle)
+    ? { answer: 'yes', reason: 'same medicine, strength and release', found: all }
+    : { answer: 'no', reason: why(all[0], bottle), found: all }
+}
+
+function why(a, b) {
+  if (a.base !== b.base) return 'different medicine'
+  if (a.rel !== b.rel) return 'released at a different speed'
+  const form = p => p.ob?.split('|')[1]
+  if (form(a) && form(b) && form(a) !== form(b)) return 'a different kind of tablet or capsule'
+  if (a.kind !== b.kind) return 'one is a capsule and one is a tablet'
+  const strength = p => p.dose.match(/[\d.]+ \w+(?:\/\w+)?/g)?.join()
+  return strength(a) !== strength(b) ? 'different strength' : 'different salt of the same drug'
+}

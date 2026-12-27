@@ -47,6 +47,35 @@ rx = pd.read_csv(RAW + 'share2025.csv', dtype={'ndc9': str}).set_index('ndc9').r
 d['rx'] = d.k.map(rx).fillna(0)
 
 # The same stamp filed for two different medicines can't be trusted either way.
+# FDA's Orange Book says which products may stand in for each other. AB1 and AB3 are not swappable.
+ob = read('orange.txt', sep='~')
+ob['app'] = ob.Appl_No.str.lstrip('0')
+TO_MG = {'G': 1000, 'GM': 1000, 'UG': 0.001, 'MCG': 0.001}
+
+
+def nums(s):
+    found = re.findall(r'(\d*\.?\d+)\s*([A-Z]*)', s.upper().replace(',', ''))
+    return tuple(sorted(round(float(x) * TO_MG.get(u, 1), 6) for x, u in found))
+
+
+books = {}
+for r in ob.itertuples():
+    strength = r.Strength.split('**')[0].strip()
+    books.setdefault(r.app, []).append((nums(strength), f'{r.Ingredient}|{r[2]}|{strength}', r.TE_Code))
+
+
+def rating(r):
+    app = re.sub(r'\D', '', r.APPLICATIONNUMBER).lstrip('0')
+    amounts, units = r.ACTIVE_NUMERATOR_STRENGTH.split('; '), r.ACTIVE_INGRED_UNIT.split('; ')
+    mine = nums(' ; '.join(a + u.split('/')[0] for a, u in zip(amounts, units)))
+    hits = {(k, te) for n, k, te in books.get(app, []) if n == mine}
+    if len(hits) != 1:
+        return app, '', ''
+    return app, *hits.pop()
+
+
+d[['app', 'ob', 'te']] = [rating(r) for r in d.itertuples()]
+
 # Salt names vary between filings, so compare the active part of the molecule.
 def base(active):
     return ' + '.join(sorted({p.split('|')[1].upper().strip() or p.split('|')[0].upper().strip() for p in active.split(' + ') if '|' in p}))
@@ -59,12 +88,15 @@ stamp = d.imprint.map(lambda s: ' '.join(sorted(re.findall('[A-Z0-9]+', s))))
 g = d.assign(s=stamp + '|' + d.color + '|' + d['shape']).groupby('s')
 d['clash'] = (stamp != '') & (g.base.transform('nunique') > 1)
 
-ids = ['base', 'drug', 'dose', 'rel', 'kind', 'color', 'shape', 'imprint']
+ids = ['base', 'drug', 'dose', 'rel', 'ob', 'te', 'kind', 'color', 'shape', 'imprint']
 t = d.sort_values('rx', ascending=False).groupby(ids, sort=False).agg(
     mm=('mm', 'median'), spread=('mm', lambda s: s.max() - s.min()), name=('NONPROPRIETARYNAME', 'first'), brand=('PROPRIETARYNAME', 'first'),
-    makers=('LABELERNAME', lambda s: list(dict.fromkeys(s))[:6]), score=('score', 'first'), setid=('setid', 'first'),
-    date=('date', 'max'), clash=('clash', 'max'), rx=('rx', 'sum')).reset_index()
+    makers=('LABELERNAME', lambda s: list(dict.fromkeys(s))[:6]), score=('score', 'first'), app=('app', 'first'), setid=('setid', 'first'),
+    date=('date', 'max'), codes=('k', lambda s: sorted(set(s))), clash=('clash', 'max'), rx=('rx', 'sum')).reset_index()
+t.codes.to_json(RAW + 'codes.json', orient='values')
+t = t.drop(columns='codes')
 t.to_json('data/pills.json', orient='records')
 print(json.dumps({'products': len(d), 'pills': len(t), 'medicines': t.drug.nunique(), 'doses': t.dose.nunique(),
+                  'rated by FDA': int((t.te != '').sum()), 'found in the Orange Book': int((t.ob != '').sum()),
                   'blank stamp': int((t.imprint == '').sum()), 'stamp filed for two medicines': int(t.clash.sum()),
                   'size filed over 1 mm apart': int((t.spread > 1).sum()), 'scripts M': round(t.rx.sum() / 1e6)}, indent=1))

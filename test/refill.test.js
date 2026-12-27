@@ -1,0 +1,46 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { check } from '../src/refill.js'
+
+const p = (base, dose, imprint, more) => ({ base, dose, imprint, rel: 'IR', kind: 'T', color: 'WHITE', shape: 'ROUND', clash: false, ...more })
+const amlo = p('AMLODIPINE', 'AMLODIPINE BESYLATE 5 mg', '210')
+const pills = [
+  amlo,
+  p('AMLODIPINE', 'AMLODIPINE BESYLATE 5 mg', '127;C'),
+  p('AMLODIPINE', 'AMLODIPINE BESYLATE 10 mg', 'U;10'),
+  p('METOPROLOL', 'METOPROLOL TARTRATE 50 mg', 'T50'),
+  p('METOPROLOL', 'METOPROLOL SUCCINATE 50 mg', 'S50', { rel: 'ER' }),
+  p('HYDROXYZINE', 'HYDROXYZINE DIHYDROCHLORIDE 25 mg', '50', { clash: true }),
+  p('QUETIAPINE', 'QUETIAPINE FUMARATE 50 mg', '50', { clash: true })
+]
+const ask = (bottle, stamp, more) => check(bottle, { stamp, ...more }, pills)
+
+test('a new maker of the same medicine passes', () => assert.equal(ask(amlo, '127 C').answer, 'yes'))
+test('sides typed in the other order still match', () => assert.equal(ask(amlo, 'c 127').answer, 'yes'))
+test('wrong strength fails', () => assert.equal(ask(amlo, 'U10').reason, 'different strength'))
+test('long acting is not short acting', () => assert.equal(ask(pills[3], 'S50').answer, 'no'))
+test('a shared stamp is never named', () => {
+  const r = ask(pills[5], '50')
+  assert.equal(r.answer, 'unknown')
+  assert.equal(r.found.length, 2)
+})
+test('half a stamp is not enough', () => assert.equal(ask(amlo, '127').answer, 'unknown'))
+test('wrong color is not waved through', () => assert.equal(ask(amlo, '210', { color: 'PINK' }).answer, 'unknown'))
+test('no stamp, no answer', () => assert.equal(ask(amlo, '').answer, 'unknown'))
+
+const bup = (te, app, imprint) => p('BUPROPION', 'BUPROPION HYDROCHLORIDE 150 mg', imprint, { rel: 'ER', ob: 'BUPROPION|ER|150MG', te, app })
+test('12 and 24 hour bupropion are not the same', () => {
+  const sr = bup('AB1', '1', 'SR'), xl = bup('AB3', '2', 'XL'), xl2 = bup('AB3', '3', 'X2')
+  assert.equal(check(sr, { stamp: 'XL' }, [sr, xl, xl2]).answer, 'unknown')
+  assert.equal(check(xl, { stamp: 'X2' }, [sr, xl, xl2]).answer, 'yes')
+})
+test('slow release with no FDA rating is never a yes', () => {
+  const a = p('X', 'X 10 mg', 'A', { rel: 'ER' }), b = p('X', 'X 10 mg', 'B', { rel: 'ER' })
+  assert.equal(check(a, { stamp: 'B' }, [a, b]).answer, 'unknown')
+})
+
+test('asks for the other side when one side could be something else', () => {
+  const a = p('A', 'A 25 mg', '25'), e = p('E', 'E 25 mg', 'S;25')
+  assert.equal(check(e, { stamp: '25' }, [a, e]).reason, 'check the other side of the pill too')
+  assert.equal(check(a, { stamp: '25', bothSides: true }, [a, e]).answer, 'yes')
+})

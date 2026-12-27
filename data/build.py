@@ -89,10 +89,16 @@ stamp = d.imprint.map(lambda s: ' '.join(sorted(re.findall('[A-Z0-9]+', s))))
 g = d.assign(s=stamp + '|' + d.color + '|' + d['shape']).groupby('s')
 d['clash'] = (stamp != '') & (g.base.transform('nunique') > 1)
 
+REPACK = re.compile(r'REPACK|PREPACK|PACKAG|PREFERRED PH|QUALITY CARE|A-S MEDIC|PROFICIENT|NUCARE|DIRECT.?RX|PD-RX|UNIT DOSE|LEGACY|AVKARE|AVPAK|MAJOR|'
+                    r'MCKESSON|CARDINAL|GOLDEN STATE|AMERICAN HEALTH|QUALLENT|NORTHWIND|SCHEIN|APHENA|ADVANCED RX|MEDSOURCE|LAKE ERIE|ST\.? MARY|'
+                    r'DENTON|ASCLEMED|MARLEX|CHATEAU|BLENHEIM|REBEL|PHYSICIANS TOTAL|ALTURA|KEYSTONE|SPORTPHARM|QPHARMA|BRYANT|MEDVANTX|CLINICAL SOL|HJ HARKINS|CONTRACT PH', re.I)
+original = lambda s: [m for m in dict.fromkeys(s) if not REPACK.search(m)]
+
 ids = ['base', 'drug', 'dose', 'rel', 'ob', 'te', 'kind', 'color', 'shape', 'imprint']
 t = d.sort_values('rx', ascending=False).groupby(ids, sort=False).agg(
     mm=('mm', 'median'), spread=('mm', lambda s: s.max() - s.min()), name=('NONPROPRIETARYNAME', 'first'), brand=('PROPRIETARYNAME', 'first'),
-    makers=('LABELERNAME', lambda s: list(dict.fromkeys(s))[:6]), score=('score', 'first'), app=('app', 'first'), setid=('setid', 'first'),
+    makers=('LABELERNAME', lambda s: (original(s) + [m for m in dict.fromkeys(s) if REPACK.search(m)])[:6]),
+    repack=('LABELERNAME', lambda s: not original(s)), score=('score', 'first'), app=('app', 'first'), setid=('setid', 'first'),
     date=('date', 'max'), codes=('k', lambda s: sorted(set(s))), clash=('clash', 'max'), rx=('rx', 'sum')).reset_index()
 # Same drug, strength and "extended release", but more than one FDA group. Name the brand each group stands in for.
 brands = {}

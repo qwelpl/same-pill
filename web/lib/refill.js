@@ -1,3 +1,5 @@
+import { shapeClass } from './tell.js'
+
 const WATER = /\b(ANHYDROUS|HEMIHYDRATE|MONOHYDRATE|DIHYDRATE|TRIHYDRATE|SESQUIHYDRATE)\b/g
 
 // Water in the crystal doesn't change the medicine. A different salt might, so that stays.
@@ -56,15 +58,18 @@ function fuller(stamp, pills) {
 export function check(bottle, seen, pills) {
   let found = byStamp(seen.stamp, pills)
   if (!found.length) return { answer: 'unknown', reason: 'no pill on record has this stamp', found }
-  const right = p => (!seen.color || p.color === seen.color) && (!seen.shape || p.shape === seen.shape)
+  const right = p => (!seen.color || p.color === seen.color) && (!seen.shape || shapeClass(p.shape) === shapeClass(seen.shape))
   const close = found.filter(right)
   const meds = list => list.filter((p, i) => list.findIndex(q => sameMedicine(p, q)) === i)
 
   if (!close.length)
     return { answer: 'unknown', reason: 'the stamp is on record but not with this color and shape', found: meds(found) }
-  // Until the person says they read both sides, half a stamp could belong to something else.
-  if (!seen.bothSides && fuller(seen.stamp, pills.filter(right)).some(p => !sameMedicine(p, close[0])))
-    return { answer: 'unknown', reason: 'check the other side of the pill too', found: meds(close) }
+  // 894 is a full stamp on one pill and half of the stamp on another, and both are pink.
+  // A yes has to wait until the person has looked at those and said no to each.
+  const others = fuller(seen.stamp, pills.filter(right))
+    .filter(p => !sameMedicine(p, close[0]) && !seen.ruledOut?.includes(p.imprint))
+  if (others.length)
+    return { answer: 'unknown', reason: 'some pills have this stamp and something more', found: meds(close), ask: others.filter((p, i) => others.findIndex(q => q.imprint === p.imprint && sameMedicine(p, q)) === i) }
   const all = meds(close)
   if (all.length > 1) return { answer: 'unknown', reason: 'more than one medicine has this look', found: all }
   if (close.some(p => p.clash)) return { answer: 'unknown', reason: 'more than one medicine has this look', found: all }

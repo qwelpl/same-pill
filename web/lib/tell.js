@@ -61,7 +61,7 @@ export function tell(pill, others) {
     })).filter(s => s.clearance >= 1)
     if (scored.length) {
       const best = scored.sort((a, b) => b.clearance - a.clearance || a.marks.join('').length - b.marks.join('').length)[0]
-      return { ...best, show: best.marks.map(m => asStamped(m, pill.imprint)) }
+      return { ...best, close: best.clearance < 2, show: best.marks.map(m => asStamped(m, pill.imprint)) }
     }
   }
   return null
@@ -69,9 +69,12 @@ export function tell(pill, others) {
 
 const colors = p => String(p.color).toUpperCase().split(/;\s*/).sort().join('/')
 
+// Makers file the same long tablet as either one.
+export const shapeClass = s => /^(OVAL|CAPSULE)$/i.test(s) ? 'LONG' : String(s).toUpperCase()
+
 export const alike = (a, b, mm = 2) =>
   colors(a) === colors(b) &&
-  String(a.shape).toUpperCase() === String(b.shape).toUpperCase() &&
+  shapeClass(a.shape) === shapeClass(b.shape) &&
   Math.abs(parseFloat(a.size) - parseFloat(b.size)) <= mm
 
 export function lookalikes(pills, mm = 2) {

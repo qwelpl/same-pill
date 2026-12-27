@@ -15,7 +15,7 @@ export function oneRequest(list, pills, count = 3) {
   if (!now) return null
   const options = []
   list.forEach((p, i) => {
-    const same = pills.filter(q => q.rx > 0 && swappable(p, q) === true)
+    const same = pills.filter(q => q.rx > 0 && !q.repack && swappable(p, q) === true)
     const total = same.reduce((n, q) => n + q.rx, 0)
     const good = same.filter(q => q.rx >= total * 0.02).map(q => ({ pill: q, share: q.rx / total, left: clashes(list.with(i, q)) }))
     const left = Math.min(...good.map(g => g.left))

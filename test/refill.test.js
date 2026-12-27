@@ -41,8 +41,8 @@ test('slow release with no FDA rating is never a yes', () => {
 
 test('asks for the other side when one side could be something else', () => {
   const a = p('A', 'A 25 mg', '25'), e = p('E', 'E 25 mg', 'S;25')
-  assert.equal(check(e, { stamp: '25' }, [a, e]).reason, 'check the other side of the pill too')
-  assert.equal(check(a, { stamp: '25', bothSides: true }, [a, e]).answer, 'yes')
+  assert.deepEqual(check(a, { stamp: '25' }, [a, e]).ask, [e])
+  assert.equal(check(a, { stamp: '25', ruledOut: ['S;25'] }, [a, e]).answer, 'yes')
 })
 
 test('XL and SR of the same drug get a plain no', () => {

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Pill</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="noprint">
+  <h1>Same Pill</h1>
+  <nav>
+    <button data-tab="box" aria-pressed="true">My pills</button>
+    <button data-tab="refill" aria-pressed="false">Check a refill</button>
+    <button data-tab="about" aria-pressed="false">Limits and sources</button>
+  </nav>
+</header>
+
+<main id="box">
+  <section class="entry noprint">
+    <h2>Which of your pills are easy to mix up?</h2>
+    <label for="find">Type a medicine from its bottle, or the letters stamped on the pill</label>
+    <input id="find" autocomplete="off" spellcheck="false" placeholder="amlodipine 5 cipla" role="combobox" aria-expanded="false" aria-controls="hits">
+    <ul id="hits" role="listbox"></ul>
+    <p id="start">No bottles nearby? <button class="link" id="sample">Open a sample pill box</button></p>
+  </section>
+  <section id="tray" class="noprint" aria-live="polite"></section>
+  <section id="groups" aria-live="polite"></section>
+  <section id="request" class="noprint" aria-live="polite"></section>
+  <section id="card"></section>
+</main>
+
+<main id="refill" class="noprint" hidden>
+  <h2>Does the pill in your hand match the bottle?</h2>
+  <label for="bottle">What does the bottle say?</label>
+  <input id="bottle" autocomplete="off" spellcheck="false" placeholder="bupropion 150 xl">
+  <ul id="bottles" role="listbox"></ul>
+  <div id="hand" hidden>
+    <p id="chosen"></p>
+    <label for="stamp">Letters and numbers on the new pill, both sides</label>
+    <input id="stamp" autocomplete="off" spellcheck="false">
+    <label class="tick"><input type="checkbox" id="both"> I looked at both sides</label>
+    <label for="color">Its color</label>
+    <select id="color"></select>
+    <button id="ask" class="main">Check this pill</button>
+  </div>
+  <div id="answer" aria-live="assertive"></div>
+</main>
+
+<main id="about" class="noprint" hidden>
+  <h2>What this can't do</h2>
+  <ul class="plain">
+    <li>It reads what makers filed with the US government. It has never seen your pills.</li>
+    <li>Drawings are made from those records. Letters may sit in a different place on the real pill.</li>
+    <li>It won't name a loose pill you found. If you don't know where a pill came from, don't take it. A pharmacist can check it.</li>
+    <li>Some different medicines carry the same stamp. When that happens it says it can't tell.</li>
+    <li>A pill that isn't listed is not proof of a problem, and a match is not proof a pill is safe for you.</li>
+    <li>Keep taking your medicine while you sort this out. Your pharmacist can settle any doubt.</li>
+  </ul>
+  <h2>Where the facts come from</h2>
+  <ul class="plain">
+    <li><a href="https://dailymed.nlm.nih.gov">DailyMed</a> for color, shape, size and stamp</li>
+    <li><a href="https://www.fda.gov/drugs/drug-approvals-and-databases/national-drug-code-directory">FDA drug directory</a> for strength and maker</li>
+    <li><a href="https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files">FDA Orange Book</a> for which products can replace each other</li>
+    <li><a href="https://data.medicaid.gov">Medicaid 2025 records</a> for which makers are most common</li>
+  </ul>
+  <p>Your list stays on this device.</p>
+</main>
+<footer class="noprint" id="made"></footer>
+</body>
+</html>

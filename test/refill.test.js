@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { check } from '../src/refill.js'
+import { check } from '../web/lib/refill.js'
 
 const p = (base, dose, imprint, more) => ({ base, dose, imprint, rel: 'IR', kind: 'T', color: 'WHITE', shape: 'ROUND', clash: false, ...more })
 const amlo = p('AMLODIPINE', 'AMLODIPINE BESYLATE 5 mg', '210')

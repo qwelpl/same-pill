@@ -1,0 +1,150 @@
+import { lookalikes } from './lib/tell.js'
+import { byStamp, check, sameMedicine } from './lib/refill.js'
+import { oneRequest } from './lib/swap.js'
+import { draw } from './lib/draw.js'
+
+const $ = id => document.getElementById(id)
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
+const SAMPLE = ['127;C|AMLODIPINE', '17;0|FUROSEMIDE', 'E;34|CLOPIDOGREL', 'LUPIN;20|LISINOPRIL', 'APO;ATV20|ATORVASTATIN', 'E;69|OMEPRAZOLE']
+const SPEED = { ER: 'extended release', DR: 'delayed release', ODT: 'dissolving or chewable' }
+
+const raw = await fetch('pills.json').then(r => r.json())
+const pills = raw.setid.map((_, i) => {
+  const p = {}
+  for (const k in raw) {
+    if (k === 'made') continue
+    const c = raw[k]
+    const v = c.words ? c.rows[i] : c[i]
+    p[k] = !c.words ? v : Array.isArray(v) ? v.map(n => c.words[n]) : c.words[v]
+  }
+  p.size = p.mm
+  p.clash = !!p.clash
+  p.key = p.imprint + '|' + p.base + '|' + p.setid
+  p.words = [p.name, p.brand, p.dose, ...p.makers, SPEED[p.rel] ?? '', p.imprint.replaceAll(';', ' '), p.imprint.replaceAll(';', '')].join(' ').toLowerCase().replace(/\bug\b/g, 'mcg')
+  return p
+})
+const byUse = [...pills].sort((a, b) => b.rx - a.rx)
+const day = `${raw.made.slice(0, 4)}-${raw.made.slice(4, 6)}-${raw.made.slice(6, 8)}`
+$('made').textContent = `${pills.length.toLocaleString()} prescription pills. Newest label from ${day}.`
+
+const strength = p => (p.dose.match(/[\d.]+ (?:mg|ug|g|meq|\[iU\]|mL)\b(?:\/[\w.]+)?/g) ?? []).map(s => s.replace('ug', 'mcg').replace(/^\./, '0.')).join(' / ')
+const generic = p => p.name.toLowerCase().replace(/\s+/g, ' ')
+const title = p => `${generic(p)} ${strength(p)}`
+const extra = p => {
+  const brand = p.brand && !generic(p).includes(p.brand.toLowerCase().split(' ')[0]) ? p.brand : ''
+  return [brand, SPEED[p.rel], p.makers[0]].filter(Boolean).join(', ')
+}
+
+let box = []
+try { box = JSON.parse(localStorage.box ?? '[]').map(k => pills.find(p => p.key === k)).filter(Boolean) } catch {}
+
+function search(q) {
+  const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean)
+  if (!words.length) return []
+  const stamped = byStamp(q, byUse)
+  const starts = p => generic(p).startsWith(words[0]) || p.brand.toLowerCase().startsWith(words[0])
+  const rest = byUse.filter(p => words.every(w => p.words.includes(w)))
+  return [...new Set([...stamped, ...rest.filter(starts), ...rest])]
+}
+
+function picker(input, list, pick) {
+  let hits = [], at = -1
+  const show = () => {
+    hits = search(input.value).slice(0, 8)
+    at = -1
+    const stamped = byStamp(input.value, pills)
+    const mixed = stamped.some(p => !sameMedicine(p, stamped[0]) && p.base !== stamped[0].base)
+    list.innerHTML = (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
+      hits.map((p, i) => `<li role="option" data-i="${i}">${draw(p, { scale: Math.min(6, 80 / (p.mm * 2.4)) })}<span>${esc(title(p))}<small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</small></span></li>`).join('') +
+      (input.value.trim().length > 2 && !hits.length ? '<li class="warn">Nothing found. Try only the first letters of the name.</li>' : '')
+    input.setAttribute('aria-expanded', hits.length > 0)
+  }
+  const take = i => { const p = hits[i]; input.value = ''; show(); pick(p) }
+  input.oninput = show
+  list.onclick = e => { const li = e.target.closest('[data-i]'); if (li) take(+li.dataset.i) }
+  input.onkeydown = e => {
+    if (e.key === 'Enter' && hits.length) return e.preventDefault(), take(Math.max(at, 0))
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+    e.preventDefault()
+    at = Math.max(0, Math.min(hits.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))
+    list.querySelectorAll('[data-i]').forEach((li, i) => li.setAttribute('aria-selected', i === at))
+  }
+}
+
+function groups(found) {
+  const left = new Set(found), out = []
+  for (const f of found) {
+    if (!left.has(f)) continue
+    const group = [f]
+    left.delete(f)
+    for (const g of group) for (const h of left) if (g.others.includes(h.pill)) { group.push(h); left.delete(h) }
+    out.push(group)
+  }
+  return out
+}
+
+const cue = f => f.tell
+  ? `Look for <span class="mark">${f.tell.show.map(esc).join('</span> and <span class="mark">')}</span>`
+  : '<span class="cant">The stamp can\'t settle this one.</span> Keep it in its own bottle and ask the pharmacist.'
+
+function render() {
+  localStorage.box = JSON.stringify(box.map(p => p.key))
+  $('start').hidden = box.length > 0
+  $('tray').innerHTML = box.length ? `<div class="pills">${box.map((p, i) => `<div class="slot"><button data-drop="${i}" aria-label="Take out ${esc(title(p))}">×</button>${draw(p, { scale: Math.min(7, 124 / (p.mm * 2.4)) })}<div>${esc(title(p))}</div></div>`).join('')}</div>` : ''
+  const found = lookalikes(box), sets = groups(found)
+
+  $('groups').innerHTML = box.length < 2 ? '' : !sets.length ? '<div class="group"><h2>None of these look alike.</h2><p>Every pair differs in color, shape or size by more than 2 mm.</p></div>' : sets.map(g => {
+    const scale = Math.min(20, 270 / (Math.max(...g.map(f => f.pill.mm)) * 2.2))
+    return `<div class="group"><h2>These ${g.length === 2 ? 'two' : g.length} look alike.</h2><div class="pair">${g.map(f => `<figure>${draw(f.pill, { circle: f.tell?.show ?? [], scale })}<figcaption>${cue(f)}<div class="name">${esc(title(f.pill))}</div><small>${esc(extra(f.pill))}</small></figcaption></figure>`).join('')}</div></div>`
+  }).join('')
+
+  const ask = sets.length ? oneRequest(box, pills) : null
+  if (!ask) $('request').innerHTML = ''
+  else if (!ask.best) $('request').innerHTML = '<h2>Changing one maker won\'t fix this.</h2><p>Ask the pharmacy for large separate labels, or for packs sorted by day and time.</p>'
+  else {
+    const { from, makers, left } = ask.best
+    const names = [...new Set(makers.map(m => m.pill.makers[0]))]
+    $('request').innerHTML = `<h2>One request could make it easier.</h2><p>Read this to the pharmacist at your next refill.</p>
+      <p class="say">My ${esc(title(from))} looks like another pill I take. Could you fill it with ${esc(names.join(', or '))}?</p>
+      <p>${left ? `That would leave ${left} look-alike ${left === 1 ? 'pair' : 'pairs'} instead of ${ask.now}.` : 'Then none of these would look alike.'} The pharmacy may not stock them. If not, ask for packs sorted by day and time. Don't change anything yourself.</p>`
+  }
+
+  $('card').innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. Stop using this card if a pill looks different from its drawing.</p>
+    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><small>${esc(extra(p))}</small></td><td>${f ? cue(f) : 'Looks like nothing else here'}</td></tr>` }).join('')}</table>
+    <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
+}
+
+document.addEventListener('click', e => {
+  const t = e.target
+  if (t.dataset.drop) { box.splice(+t.dataset.drop, 1); render() }
+  if (t.id === 'print') print()
+  if (t.id === 'sample') { box = SAMPLE.map(s => byUse.find(p => s === p.imprint + '|' + p.base)).filter(Boolean); render() }
+  if (t.dataset.tab) {
+    document.querySelectorAll('main').forEach(m => { m.hidden = m.id !== t.dataset.tab })
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b === t))
+  }
+})
+document.addEventListener('change', e => { if (e.target.id === 'held') $('print').disabled = !e.target.checked })
+picker($('find'), $('hits'), p => { if (!box.includes(p)) box.push(p); render(); $('find').focus() })
+
+let bottle
+$('color').innerHTML = '<option value="">Not sure</option>' + [...new Set(byUse.map(p => p.color))].slice(0, 24).map(c => `<option value="${c}">${c.toLowerCase().replace(';', ' and ')}</option>`).join('')
+picker($('bottle'), $('bottles'), p => {
+  bottle = p
+  $('hand').hidden = false
+  $('answer').className = $('answer').innerHTML = ''
+  $('chosen').innerHTML = `Bottle says <b>${esc(title(p))}</b><small>${esc(extra(p))}</small>`
+  $('stamp').focus()
+})
+$('ask').onclick = () => {
+  const r = check(bottle, { stamp: $('stamp').value, color: $('color').value, bothSides: $('both').checked }, pills)
+  const head = { yes: 'This matches the bottle.', no: 'This is not what the bottle says.', unknown: 'Can\'t tell.' }[r.answer]
+  const next = {
+    yes: 'Same medicine and strength, and FDA lets one replace the other. A new look can just mean a new maker.',
+    no: `Don't take it yet. The stamp belongs to a pill with a ${esc(r.reason.replace(/^(a|one is a) /, ''))}. Call the pharmacy and read them the stamp.`,
+    unknown: `${esc(r.reason[0].toUpperCase() + r.reason.slice(1))}. ${r.reason.startsWith('check') ? '' : 'Call the pharmacy and read them the stamp.'}`
+  }[r.answer]
+  $('answer').className = r.answer
+  $('answer').innerHTML = `<h2>${head}</h2><p>${next}</p>` + (r.found.length ? `<div class="pair">${r.found.slice(0, 3).map(p => `<figure>${draw(p, { scale: Math.min(16, 230 / (p.mm * 2.2)) })}<figcaption><div class="name">${esc(title(p))}</div><small>${esc(extra(p))}</small></figcaption></figure>`).join('')}</div>` : '')
+}
+render()

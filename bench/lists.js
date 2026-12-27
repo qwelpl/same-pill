@@ -1,5 +1,5 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { lookalikes } from '../src/tell.js'
+import { lookalikes } from '../web/lib/tell.js'
 
 const pills = JSON.parse(readFileSync('data/pills.json'))
 const draws = JSON.parse(readFileSync(process.argv[2]))

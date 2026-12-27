@@ -1,6 +1,6 @@
 // Every way a refill can be the wrong pill that the records let us build. "yes" on any of these is a failure.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { check } from '../src/refill.js'
+import { check } from '../web/lib/refill.js'
 
 const pills = JSON.parse(readFileSync('data/pills.json'))
 const used = pills.filter(p => p.rx > 1000 && p.imprint)

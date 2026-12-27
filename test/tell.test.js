@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alike, clearance, flipped, lookalikes, marks, tell } from '../src/tell.js'
+import { alike, clearance, flipped, lookalikes, marks, tell } from '../web/lib/tell.js'
 
 const pill = (imprint, more) => ({ imprint, color: 'WHITE', shape: 'ROUND', size: '8 mm', ...more })
 

@@ -1,0 +1,44 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { alike, clearance, flipped, lookalikes, marks, tell } from '../src/tell.js'
+
+const pill = (imprint, more) => ({ imprint, color: 'WHITE', shape: 'ROUND', size: '8 mm', ...more })
+
+test('splits a stamp into marks', () => assert.deepEqual(marks('IG274;10;mg'), ['IG274', '10', 'MG']))
+
+test('picks a mark the other pill does not have', () => {
+  const t = tell(pill('LU;Z55'), [pill('LU;J61')])
+  assert.deepEqual(t.marks, ['Z55'])
+})
+
+test('6 and 9 are the same mark upside down', () => {
+  assert.equal(flipped('6'), '9')
+  assert.equal(clearance('6', '9'), 0)
+  assert.equal(tell(pill('6'), [pill('9')]), null)
+})
+
+test('a mark hidden inside a longer one does not count', () =>
+  assert.equal(tell(pill('5'), [pill('54 5')]), null))
+
+test('O and 0 alone are not enough', () =>
+  assert.equal(tell(pill('O1'), [pill('01')]), null))
+
+test('identical stamps are refused', () =>
+  assert.equal(tell(pill('A;1'), [pill('A;1')]), null))
+
+test('uses two marks when no single one works', () => {
+  const t = tell(pill('A;7'), [pill('A;4'), pill('K;7')])
+  assert.equal(t.marks.length, 2)
+})
+
+test('blank stamps are refused', () => assert.equal(tell(pill(''), [pill('A')]), null))
+
+test('size gap over 2 mm is not a look-alike', () => {
+  assert.ok(alike(pill('A'), pill('B', { size: '10 mm' })))
+  assert.ok(!alike(pill('A'), pill('B', { size: '11 mm' })))
+})
+
+test('only pills with a twin are listed', () => {
+  const found = lookalikes([pill('A'), pill('K'), pill('T', { color: 'PINK' })])
+  assert.equal(found.length, 2)
+})

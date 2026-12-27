@@ -1,0 +1,75 @@
+// Characters people mix up on a small, worn stamp.
+const TWINS = ['0ODQ', '1IL', '5S', '8B', '2Z', '6G', 'UV', 'CG', 'PR', 'EF']
+const FLIP = { 0: '0', 1: '1', 2: '2', 5: '5', 6: '9', 8: '8', 9: '6', H: 'H', I: 'I', M: 'W', N: 'N', O: 'O', S: 'S', W: 'M', X: 'X', Z: 'Z' }
+
+const TWIN_COST = 0.4
+
+export const marks = imprint =>
+  [...new Set(String(imprint ?? '').toUpperCase().split(/[;\s]+/).map(m => m.replace(/[^A-Z0-9]/g, '')).filter(Boolean))]
+
+export function flipped(mark) {
+  let out = ''
+  for (const c of mark) {
+    if (!(c in FLIP)) return null
+    out = FLIP[c] + out
+  }
+  return out
+}
+
+const swap = (a, b) => a === b ? 0 : TWINS.some(t => t.includes(a) && t.includes(b)) ? TWIN_COST : 1
+
+export function distance(a, b) {
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + swap(a[i - 1], b[j - 1]))
+    row = next
+  }
+  return row[b.length]
+}
+
+// How hard it is to mistake `mark` for anything stamped on the other pill.
+export function clearance(mark, imprint) {
+  const ways = [mark, flipped(mark)].filter(Boolean)
+  let best = Infinity
+  for (const other of marks(imprint))
+    for (const m of ways) {
+      if (other.includes(m)) return 0
+      best = Math.min(best, distance(m, other))
+      // a worn stamp can hide the ends, so also compare against each same-length stretch
+      for (let i = 0; i + m.length <= other.length; i++)
+        best = Math.min(best, distance(m, other.slice(i, i + m.length)))
+    }
+  return best
+}
+
+const pairs = list => list.flatMap((a, i) => list.slice(i + 1).map(b => [a, b]))
+
+// Fewest marks on `pill` that no pill in `others` shows. Null when the stamps can't settle it.
+export function tell(pill, others) {
+  const all = marks(pill.imprint)
+  for (const sets of [all.map(m => [m]), pairs(all)]) {
+    const scored = sets.map(set => ({
+      marks: set,
+      clearance: Math.min(...others.map(o => Math.max(...set.map(m => clearance(m, o.imprint)))))
+    })).filter(s => s.clearance >= 1)
+    if (scored.length)
+      return scored.sort((a, b) => b.clearance - a.clearance || a.marks.join('').length - b.marks.join('').length)[0]
+  }
+  return null
+}
+
+const colors = p => String(p.color).toUpperCase().split(/;\s*/).sort().join('/')
+
+export const alike = (a, b, mm = 2) =>
+  colors(a) === colors(b) &&
+  String(a.shape).toUpperCase() === String(b.shape).toUpperCase() &&
+  Math.abs(parseFloat(a.size) - parseFloat(b.size)) <= mm
+
+export function lookalikes(pills, mm = 2) {
+  return pills.map(p => {
+    const others = pills.filter(o => o !== p && alike(p, o, mm))
+    return { pill: p, others, tell: others.length ? tell(p, others) : null }
+  }).filter(x => x.others.length)
+}

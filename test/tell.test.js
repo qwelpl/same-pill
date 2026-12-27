@@ -42,3 +42,8 @@ test('only pills with a twin are listed', () => {
   const found = lookalikes([pill('A'), pill('K'), pill('T', { color: 'PINK' })])
   assert.equal(found.length, 2)
 })
+
+test('shows the mark the way it is stamped', () => {
+  assert.deepEqual(tell(pill('WEST-WARD;939'), [pill('I8')]).show, ['WEST-WARD'])
+  assert.deepEqual(tell(pill('M;2.5'), [pill('M;5')]).show, ['2.5'])
+})

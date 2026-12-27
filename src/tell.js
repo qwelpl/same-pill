@@ -4,8 +4,13 @@ const FLIP = { 0: '0', 1: '1', 2: '2', 5: '5', 6: '9', 8: '8', 9: '6', H: 'H', I
 
 const TWIN_COST = 0.4
 
-export const marks = imprint =>
-  [...new Set(String(imprint ?? '').toUpperCase().split(/[;\s]+/).map(m => m.replace(/[^A-Z0-9]/g, '')).filter(Boolean))]
+const bare = m => m.replace(/[^A-Z0-9]/g, '')
+const stamped = imprint => String(imprint ?? '').toUpperCase().split(/[;\s]+/).filter(bare)
+
+export const marks = imprint => [...new Set(stamped(imprint).map(bare))]
+
+// Put back the dash or point the pill really has, so 2.5 is never shown as 25.
+const asStamped = (mark, imprint) => stamped(imprint).find(m => bare(m) === mark)
 
 export function flipped(mark) {
   let out = ''
@@ -54,8 +59,10 @@ export function tell(pill, others) {
       marks: set,
       clearance: Math.min(...others.map(o => Math.max(...set.map(m => clearance(m, o.imprint)))))
     })).filter(s => s.clearance >= 1)
-    if (scored.length)
-      return scored.sort((a, b) => b.clearance - a.clearance || a.marks.join('').length - b.marks.join('').length)[0]
+    if (scored.length) {
+      const best = scored.sort((a, b) => b.clearance - a.clearance || a.marks.join('').length - b.marks.join('').length)[0]
+      return { ...best, show: best.marks.map(m => asStamped(m, pill.imprint)) }
+    }
   }
   return null
 }

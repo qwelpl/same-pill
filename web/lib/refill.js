@@ -9,13 +9,16 @@ const joined = s => String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
 const alikeOnPaper = (a, b) => drug(a) === drug(b) && a.rel === b.rel && a.kind === b.kind
 const codes = p => (p.te ?? '').split(',').filter(c => c.startsWith('A'))
 
+const otherKind = (a, b) => a.rel !== 'IR' && !!a.like && !!b.like && a.like !== b.like
+
 // FDA rates which products can replace each other. Two slow release pills with the
 // same drug and strength can still be different, like 12 and 24 hour bupropion.
 export function swappable(a, b) {
   if (a.ob && b.ob) {
     if (a.ob !== b.ob) return false
     if (a.app === b.app) return true
-    return codes(a).some(c => codes(b).includes(c)) ? true : null
+    if (codes(a).some(c => codes(b).includes(c))) return true
+    return otherKind(a, b) ? false : null
   }
   if (!alikeOnPaper(a, b)) return false
   return a.rel === 'IR' ? true : null
@@ -75,6 +78,7 @@ export function check(bottle, seen, pills) {
 function why(a, b) {
   if (a.base !== b.base) return 'different medicine'
   if (a.rel !== b.rel) return 'released at a different speed'
+  if (a.ob === b.ob && otherKind(a, b)) return `generic for ${a.like}, not ${b.like}`
   const form = p => p.ob?.split('|')[1]
   if (form(a) && form(b) && form(a) !== form(b)) return 'a different kind of tablet or capsule'
   if (a.kind !== b.kind) return 'one is a capsule and one is a tablet'

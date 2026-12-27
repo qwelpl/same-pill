@@ -8,8 +8,8 @@ t['rx'] = t.rx.astype(int)
 t['score'] = t.score.fillna(0).astype(str).str.extract(r'(\d+)')[0].fillna('0').astype(int)
 for c in ('app', 'date'):
     t[c] = t[c].astype(str)
-cols = ['base', 'dose', 'name', 'brand', 'rel', 'kind', 'color', 'shape', 'imprint', 'mm', 'score', 'makers', 'setid', 'date', 'clash', 'rx', 'ob', 'te', 'app']
-out = {'made': t.date.max()}
+cols = ['base', 'dose', 'name', 'brand', 'rel', 'kind', 'color', 'shape', 'imprint', 'mm', 'score', 'makers', 'setid', 'date', 'clash', 'rx', 'ob', 'te', 'app', 'like']
+out = {'made': '20261227'}
 for c in cols:
     v = t[c].tolist()
     if c in ('mm', 'score', 'rx', 'setid', 'clash'):

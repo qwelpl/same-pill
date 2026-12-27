@@ -18,7 +18,7 @@ function outline(p) {
 }
 
 function text(mark, x, y, w, h, red) {
-  const size = Math.min(h * 0.62, w / (mark.length * 0.64))
+  const size = Math.min(h * 0.6, w / (Math.max(mark.length, 1.7) * 0.64))
   const ring = red ? `<ellipse cx="${x}" cy="${y}" rx="${Math.max(mark.length * size * 0.36, size * 0.5) + 0.35}" ry="${size * 0.6 + 0.2}" fill="none" stroke="#c8231c" stroke-width=".34"/>` : ''
   return `<text x="${x}" y="${y}" font-size="${size.toFixed(2)}" text-anchor="middle" dominant-baseline="central">${clean(mark)}</text>${ring}`
 }
@@ -48,5 +48,5 @@ export function draw(p, { circle = [], scale = 12 } = {}) {
       ${letters}</g>`
   }).join('')
   const label = `${p.color.toLowerCase().replace(';', ' and ')} ${p.shape.toLowerCase()}, ${p.mm} mm, stamped ${p.imprint.replaceAll(';', ' ') || 'with nothing on record'}`
-  return `<svg role="img" aria-label="${clean(label)}" viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}" style="height:auto;width:${(W * scale).toFixed(0)}px" font-family="Atkinson,Verdana,sans-serif" font-weight="600" fill="#14212b">${body}</svg>`
+  return `<svg role="img" aria-label="${clean(label)}" viewBox="0 0 ${W.toFixed(2)} ${H.toFixed(2)}" style="height:auto;width:${(W * scale).toFixed(0)}px" font-family="Helvetica,Arial,sans-serif" font-weight="600" fill="#14212b">${body}</svg>`
 }

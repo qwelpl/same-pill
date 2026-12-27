@@ -14,7 +14,7 @@ for (const d of draws) {
     asked += d.w
     if (f.tell) told += d.w
     const others = f.others.map(o => o.i).sort((a, b) => a - b)
-    cues.set(f.pill.i + '|' + others, { pill: f.pill.i, others, marks: f.tell?.marks ?? null })
+    cues.set(f.pill.i + '|' + others, { pill: f.pill.i, others, marks: f.tell?.show ?? null })
   }
 }
 console.log('lists with look-alikes', (clash / w).toFixed(3), ' pills given a mark', (told / asked).toFixed(4), ' distinct cases', cues.size)

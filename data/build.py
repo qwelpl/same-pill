@@ -78,7 +78,8 @@ d[['app', 'ob', 'te']] = [rating(r) for r in d.itertuples()]
 
 # Salt names vary between filings, so compare the active part of the molecule.
 def base(active):
-    return ' + '.join(sorted({p.split('|')[1].upper().strip() or p.split('|')[0].upper().strip() for p in active.split(' + ') if '|' in p}))
+    names = {p.split('|')[1].upper().strip() or p.split('|')[0].upper().strip() for p in active.split(' + ') if '|' in p}
+    return ' + '.join(sorted(re.sub(r' (ANHYDROUS|(HEMI|MONO|DI|TRI)HYDRATE)$', '', n) for n in names))
 
 
 d['base'] = d.active.map(base)
@@ -93,6 +94,27 @@ t = d.sort_values('rx', ascending=False).groupby(ids, sort=False).agg(
     mm=('mm', 'median'), spread=('mm', lambda s: s.max() - s.min()), name=('NONPROPRIETARYNAME', 'first'), brand=('PROPRIETARYNAME', 'first'),
     makers=('LABELERNAME', lambda s: list(dict.fromkeys(s))[:6]), score=('score', 'first'), app=('app', 'first'), setid=('setid', 'first'),
     date=('date', 'max'), codes=('k', lambda s: sorted(set(s))), clash=('clash', 'max'), rx=('rx', 'sum')).reset_index()
+# Same drug, strength and "extended release", but more than one FDA group. Name the brand each group stands in for.
+brands = {}
+for app in books.values():
+    for _, k, te in app:
+        for c in te.split(','):
+            brands.setdefault(k, {}).setdefault(c, set())
+for r in ob[ob.Appl_Type == 'N'].itertuples():
+    k = f"{r.Ingredient}|{r[2]}|{r.Strength.split('**')[0].strip()}"
+    for c in r.TE_Code.split(','):
+        if c.startswith('A') and r.Trade_Name.split()[0] not in r.Ingredient:
+            brands[k][c].add(r.Trade_Name.title().replace(' Xl', ' XL').replace(' Sr', ' SR').replace(' Cd', ' CD').replace(' La', ' LA'))
+
+
+def stands_for(k, te):
+    groups = {c: b for c, b in brands.get(k, {}).items() if re.match(r'AB\d', c)}
+    if len(groups) < 2 or ',' in te:
+        return ''
+    return ' or '.join(sorted(groups.get(te, [])))
+
+
+t['like'] = [stands_for(k, te) for k, te in zip(t.ob, t.te)]
 t.codes.to_json(RAW + 'codes.json', orient='values')
 t = t.drop(columns='codes')
 t.to_json('data/pills.json', orient='records')

@@ -30,6 +30,8 @@ The held-out run was done once. About 13% of the medicines on the lists have no 
 
 **The one rejected mark.** The solver told the person to look for `WESTWARD` on an amoxicillin capsule stamped `WEST-WARD`. The other pill, an ibuprofen, has nothing like it, so the two would still have been told apart. The mark was shown the wrong way, which could matter for a pill stamped `2.5`. It now shows marks exactly as stamped. The held-out numbers above are from before that change.
 
+**A second change, after seeing the page.** The sample box said to look for `C` on one pill when the other one had a `0`. On a worn pill those look the same, so the solver now treats C, G, O, Q, D and 0 as easy to confuse, and also 1 with 7, 3 with 8, and 4 with 9. It gives up a little more often. The same lists run again give a mark for 97.3% of building cases and 97.6% of the held-out ones, with none rejected. The second number is no longer a clean held-out score, because the solver changed after the first run.
+
 **Pills that got no mark.** 417 held-out cases. In 104 the maker's record has no stamp at all. The rest have stamps too close to trust, such as `P 2` next to `RE 23`. The tool says it can't tell those apart.
 
 ## Shared stamps
@@ -55,12 +57,12 @@ The question is whether a new pill is the medicine on the bottle. We paired up e
 
 | Answer | Graded | Disagree with RxNorm |
 |---|---|---|
-| Same medicine | 11,505 | 46 |
-| Not the same | 70,202 | 16 |
+| Same medicine | 11,511 | 46 |
+| Not the same | 70,377 | 76 |
 
-We read all 62. The 46 are brands or older wording for the same product, such as Wellbutrin XL and 24 hour bupropion XL, or Levoxyl and levothyroxine. The 16 are the same product with its strength written another way, such as potassium chloride 750 mg and 10 mEq. The tool says no to those and it shouldn't.
+We read all of them, grouped by medicine. The 46 are brands or older wording for the same product, such as Wellbutrin XL and 24 hour bupropion XL, or Levoxyl and levothyroxine. Of the 76, 16 are the same product with its strength written another way, such as potassium chloride 750 mg and 10 mEq. The tool says no to those and it shouldn't. The other 60 are diltiazem capsules that RxNorm puts under one code while FDA keeps generics for Cardizem CD and for Tiazac in separate groups. There the tool follows FDA.
 
-About 13% of real refills from a new maker get "can't tell", mostly slow release pills FDA hasn't rated against each other.
+About 12% of real refills from a new maker get "can't tell", mostly slow release pills FDA hasn't rated against each other.
 
 All 693 pills on a shared stamp get "can't tell". So do all but 17 of 10,102 tries with only one side typed, and those 17 were right.
 

@@ -1,5 +1,5 @@
 // Characters people mix up on a small, worn stamp.
-const TWINS = ['0ODQ', '1IL', '5S', '8B', '2Z', '6G', 'UV', 'CG', 'PR', 'EF']
+const TWINS = ['0ODQCG', '1IL7', '5S', '8B', '2Z', '6G', 'UV', 'PR', 'EF', '38', '49']
 const FLIP = { 0: '0', 1: '1', 2: '2', 5: '5', 6: '9', 8: '8', 9: '6', H: 'H', I: 'I', M: 'W', N: 'N', O: 'O', S: 'S', W: 'M', X: 'X', Z: 'Z' }
 
 const TWIN_COST = 0.4

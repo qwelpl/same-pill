@@ -20,23 +20,28 @@ const pills = raw.setid.map((_, i) => {
   p.size = p.mm
   p.clash = !!p.clash
   p.key = p.imprint + '|' + p.base + '|' + p.setid
-  p.words = [p.name, p.brand, p.dose, ...p.makers, SPEED[p.rel] ?? '', p.imprint.replaceAll(';', ' '), p.imprint.replaceAll(';', '')].join(' ').toLowerCase().replace(/\bug\b/g, 'mcg')
+  p.words = [p.name, p.brand, p.dose, ...p.makers, SPEED[p.rel] ?? '', p.like, p.like.split(' ').pop(), p.imprint.replaceAll(';', ' '), p.imprint.replaceAll(';', '')].join(' ').toLowerCase().replace(/\bug\b/g, 'mcg')
   return p
 })
 const byUse = [...pills].sort((a, b) => b.rx - a.rx)
 const day = `${raw.made.slice(0, 4)}-${raw.made.slice(4, 6)}-${raw.made.slice(6, 8)}`
-$('made').textContent = `${pills.length.toLocaleString()} prescription pills. Newest label from ${day}.`
+$('made').textContent = `${pills.length.toLocaleString()} prescription pills. Government records downloaded ${day}.`
 
 const strength = p => (p.dose.match(/[\d.]+ (?:mg|ug|g|meq|\[iU\]|mL)\b(?:\/[\w.]+)?/g) ?? []).map(s => s.replace('ug', 'mcg').replace(/^\./, '0.')).join(' / ')
 const generic = p => p.name.toLowerCase().replace(/\s+/g, ' ')
-const title = p => `${generic(p)} ${strength(p)}`
+const title = p => `${generic(p)[0].toUpperCase()}${generic(p).slice(1)} ${strength(p)}`
+const maker = p => p.makers[0].replace(/ d\/b\/a.*|\(.*?\)/gi, '').replace(/,? (inc|llc|ltd|limited|corp|corporation|co|lp|l\.p|u\.s|usa|us)\b\.?/gi, '').replace(/[,.\s]+$/, '')
 const extra = p => {
   const brand = p.brand && !generic(p).includes(p.brand.toLowerCase().split(' ')[0]) ? p.brand : ''
-  return [brand, SPEED[p.rel], p.makers[0]].filter(Boolean).join(', ')
+  const like = p.like && p.like !== brand ? `generic for ${p.like}` : ''
+  return [brand, SPEED[p.rel], like, maker(p)].filter(Boolean).join(', ')
 }
 
 let box = []
 try { box = JSON.parse(localStorage.box ?? '[]').map(k => pills.find(p => p.key === k)).filter(Boolean) } catch {}
+
+const sample = () => SAMPLE.map(s => byUse.find(p => s === p.imprint + '|' + p.base)).filter(Boolean)
+if (location.hash === '#sample') box = sample()
 
 function search(q) {
   const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean)
@@ -103,9 +108,9 @@ function render() {
   else if (!ask.best) $('request').innerHTML = '<h2>Changing one maker won\'t fix this.</h2><p>Ask the pharmacy for large separate labels, or for packs sorted by day and time.</p>'
   else {
     const { from, makers, left } = ask.best
-    const names = [...new Set(makers.map(m => m.pill.makers[0]))]
+    const names = [...new Set(makers.map(m => maker(m.pill)))]
     $('request').innerHTML = `<h2>One request could make it easier.</h2><p>Read this to the pharmacist at your next refill.</p>
-      <p class="say">My ${esc(title(from))} looks like another pill I take. Could you fill it with ${esc(names.join(', or '))}?</p>
+      <p class="say">My ${esc(generic(from))} ${esc(strength(from))} looks like another pill I take. Could you fill it with ${esc(names.join(', or '))}?</p>
       <p>${left ? `That would leave ${left} look-alike ${left === 1 ? 'pair' : 'pairs'} instead of ${ask.now}.` : 'Then none of these would look alike.'} The pharmacy may not stock them. If not, ask for packs sorted by day and time. Don't change anything yourself.</p>`
   }
 
@@ -118,7 +123,7 @@ document.addEventListener('click', e => {
   const t = e.target
   if (t.dataset.drop) { box.splice(+t.dataset.drop, 1); render() }
   if (t.id === 'print') print()
-  if (t.id === 'sample') { box = SAMPLE.map(s => byUse.find(p => s === p.imprint + '|' + p.base)).filter(Boolean); render() }
+  if (t.id === 'sample') { box = sample(); render() }
   if (t.dataset.tab) {
     document.querySelectorAll('main').forEach(m => { m.hidden = m.id !== t.dataset.tab })
     document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b === t))
@@ -141,7 +146,7 @@ $('ask').onclick = () => {
   const head = { yes: 'This matches the bottle.', no: 'This is not what the bottle says.', unknown: 'Can\'t tell.' }[r.answer]
   const next = {
     yes: 'Same medicine and strength, and FDA lets one replace the other. A new look can just mean a new maker.',
-    no: `Don't take it yet. The stamp belongs to a pill with a ${esc(r.reason.replace(/^(a|one is a) /, ''))}. Call the pharmacy and read them the stamp.`,
+    no: `Don't take it yet. The stamp belongs to the pill below. ${esc(r.reason[0].toUpperCase() + r.reason.slice(1))}. Call the pharmacy and read them the stamp.`,
     unknown: `${esc(r.reason[0].toUpperCase() + r.reason.slice(1))}. ${r.reason.startsWith('check') ? '' : 'Call the pharmacy and read them the stamp.'}`
   }[r.answer]
   $('answer').className = r.answer

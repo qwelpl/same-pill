@@ -1,5 +1,10 @@
-import pandas as pd,re,itertools,numpy as np
-D='data/raw/';G='data/'
+"""How many real people could hold both pills of a shared-stamp pair? usage: people.py <nhanes folder>"""
+import re
+import sys
+
+import pandas as pd
+
+D, G = sys.argv[1] + '/', 'data/'
 t=pd.read_json(G+'pills.json');v=pd.read_csv(G+'shared-stamps.csv')
 R=pd.read_sas(D+'P_RX.xpt',encoding='latin1')[['SEQN','RXDDRUG']];M=pd.read_sas(D+'P_DEMO.xpt',encoding='latin1')[['SEQN','RIDAGEYR','WTINTPRP']]
 R=R[R.RXDDRUG.astype(str).str.len()>3];L=R.groupby('SEQN').RXDDRUG.apply(lambda s:{x.split(';')[0].strip() if ';' not in x else '; '.join(sorted(y.strip() for y in x.split(';'))) for x in s})
@@ -7,8 +12,6 @@ w=M.set_index('SEQN');alln=sum(L.map(len)>=2);print('people on 2+ prescriptions'
 def nm(dose): return '; '.join(sorted(re.split(r' (?:HYDRO|DIHYDRO|SUCC|FUM|OXAL|SODIUM|POTASS|MESYL|PHOSPH|MEDOX|BESYL|MALE|MALATE|TRIHYD|DISOD|HCL|BENZO|TART|CITR|\.?\d)',p)[0] for p in dose.split(' + ')))
 t['n']=t.dose.map(nm);tot=t.groupby('n').rx.sum()
 names=set().union(*L);print('pill names found in lists',round(t[t.n.isin(names)].rx.sum()/t.rx.sum(),3))
-def share(dose,rel,sid,s,x):
-    return x/tot[nm(dose)]
 for tiers in (['same'],['same','within 1 mm'],['same','within 1 mm','line, side or ink differs']):
     exp=0;both=0;have=set()
     for r in v[v.verdict.isin(tiers)].itertuples():

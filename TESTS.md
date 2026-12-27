@@ -13,7 +13,7 @@ Written 2026-12-27, before the solver has seen a single real medicine list.
 | Two different medicines called the same on a refill | 0 |
 | A pill named from a stamp two medicines share | 0 |
 
-The first check is done by a second program that shares no code with the solver.
+The first check is done by a second program that shares no code with the solver. It uses the same records and the same idea of upside down, so it checks the logic. It can't say whether a person can read the mark on a real pill.
 Whatever fails gets listed here with the pills involved.
 
 ## Results, 2026-12-27
@@ -32,7 +32,9 @@ The held-out run was done once. About 13% of the medicines on the lists have no 
 
 **A second change, after seeing the page.** The sample box said to look for `C` on one pill when the other one had a `0`. On a worn pill those look the same, so the solver now treats C, G, O, Q, D and 0 as easy to confuse, and also 1 with 7, 3 with 8, and 4 with 9. It gives up a little more often. The same lists run again give a mark for 97.3% of building cases and 97.6% of the held-out ones, with none rejected. The second number is no longer a clean held-out score, because the solver changed after the first run.
 
-**Pills that got no mark.** 417 held-out cases. In 104 the maker's record has no stamp at all. The rest have stamps too close to trust, such as `P 2` next to `RE 23`. The tool says it can't tell those apart.
+**A third change, after a review.** Makers file the same long tablet as either oval or capsule shaped, and we never compared the two. Now we do. On the same lists, 39.8% of building lists and 39.0% of held-out lists have a look-alike pair, 97.3% and 97.6% of those pills get a mark, and none are rejected. Some marks are only one worn character away from the other pill. The page now says to look closely at those and shows what the other pill says.
+
+**Pills that got no mark.** 417 cases in that first held-out run. In 104 the maker's record has no stamp at all. The rest have stamps too close to trust, such as `P 2` next to `RE 23`. The tool says it can't tell those apart.
 
 ## Shared stamps
 
@@ -49,7 +51,7 @@ The held-out run was done once. About 13% of the medicines on the lists have no 
 
 The three are hydroxyzine 25 mg and quetiapine 50 mg (`50`, white), trazodone 50 mg and liothyronine 25 mcg (`L 2`, white), and paroxetine extended release 25 mg and quetiapine 25 mg (`25`, pink). All pairs are in `data/shared-stamps.csv`.
 
-This does not mean many people have both in one pill box. On 4,635 real lists with two or more medicines, 5 people take both medicines from one of the three pairs, and the chance that they also got those exact makers is far below 1%. What it does mean is that a stamp alone is not enough to name a loose pill.
+This does not mean many people have both in one pill box. Run `bench/people.py` for this one. On 4,635 real lists with two or more medicines, 5 people take both medicines from one of the three pairs, and the chance that they also got those exact makers is far below 1%. What it does mean is that a stamp alone is not enough to name a loose pill.
 
 ## Refill check
 
@@ -57,15 +59,17 @@ The question is whether a new pill is the medicine on the bottle. We paired up e
 
 | Answer | Graded | Disagree with RxNorm |
 |---|---|---|
-| Same medicine | 11,511 | 46 |
-| Not the same | 70,377 | 76 |
+| Same medicine | 10,938 | 42 |
+| Not the same | 66,847 | 74 |
 
-We read all of them, grouped by medicine. The 46 are brands or older wording for the same product, such as Wellbutrin XL and 24 hour bupropion XL, or Levoxyl and levothyroxine. Of the 76, 16 are the same product with its strength written another way, such as potassium chloride 750 mg and 10 mEq. The tool says no to those and it shouldn't. The other 60 are diltiazem capsules that RxNorm puts under one code while FDA keeps generics for Cardizem CD and for Tiazac in separate groups. There the tool follows FDA.
+That is a bit under 40% of the 205,000. The rest had no single RxNorm code on both sides, or the tool said it can't tell. We cleared the disagreements ourselves by reading them, grouped by medicine, so the 0 in the pass marks rests on our reading. The 42 are brands or older wording for the same product, such as Wellbutrin XL and 24 hour bupropion XL, or Levoxyl and levothyroxine. Of the 74, some are the same product with its strength written another way, such as potassium chloride 750 mg and 10 mEq. The tool says no to those and it shouldn't. The rest are diltiazem capsules that RxNorm puts under one code while FDA keeps generics for Cardizem CD and for Tiazac in separate groups. There the tool follows FDA.
 
-About 12% of real refills from a new maker get "can't tell", mostly slow release pills FDA hasn't rated against each other.
+About 17% of real refills from a new maker get "can't tell" at first. Some are slow release pills FDA hasn't rated against each other. Others have a short stamp that is also half of another pill's stamp, and those get a question about the back of the pill before any yes.
 
 All 693 pills on a shared stamp get "can't tell". So do all but 17 of 10,102 tries with only one side typed, and those 17 were right.
 
 **What the first version got wrong.** It said yes to 12 hour bupropion 150 mg in place of 24 hour bupropion 150 mg, because the drug, the strength and the words "extended release" all match. It also mixed slow release types of metformin. It now follows FDA's Orange Book ratings, and slow release pills with no matching rating never get a yes. It also used to say "different medicine" when someone typed one side of the right pill. Now it asks for the other side.
+
+**What a reviewer broke.** Clopidogrel 75 mg is pink and stamped `894`. Apixaban 5 mg is pink and stamped `894` on one side and `5` on the other. Typing `894` and ticking a box that said "I looked at both sides" got a yes for the wrong one. The box is gone. The tool now shows every pill that has the typed stamp plus something more, and won't say yes until the person has ruled them out. We then tried 10,372 cases where half of one pill's stamp is the whole stamp of a different medicine on the bottle. None got a yes.
 
 This grading was used to find and fix those mistakes, so it isn't a held-out score.

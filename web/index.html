@@ -38,11 +38,12 @@
   <ul id="bottles" role="listbox"></ul>
   <div id="hand" hidden>
     <p id="chosen"></p>
-    <label for="stamp">Letters and numbers on the new pill, both sides</label>
+    <label for="stamp">Every letter and number on the new pill, front and back</label>
     <input id="stamp" autocomplete="off" spellcheck="false">
-    <label class="tick"><input type="checkbox" id="both"> I looked at both sides</label>
     <label for="color">Its color</label>
     <select id="color"></select>
+    <label for="shape">Its shape</label>
+    <select id="shape"></select>
     <button id="ask" class="main">Check this pill</button>
   </div>
   <div id="answer" aria-live="assertive"></div>
@@ -52,6 +53,7 @@
   <h2>What this can't do</h2>
   <ul class="plain">
     <li>It reads what makers filed with the US government. It has never seen your pills.</li>
+    <li>It only knows prescription pills. Aspirin, Tylenol, vitamins and other shop-bought pills aren't here, so it can't tell you if one of those looks like your medicine.</li>
     <li>Drawings are made from those records. Letters may sit in a different place on the real pill.</li>
     <li>It won't name a loose pill you found. If you don't know where a pill came from, don't take it. A pharmacist can check it.</li>
     <li>Some different medicines carry the same stamp. When that happens it says it can't tell.</li>

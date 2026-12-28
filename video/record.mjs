@@ -34,59 +34,44 @@ await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFr
 const doing = {
   open: async () => at('show', 'tray'),
   reveal: async () => at('reveal'),
-  lancet: async () => at('show', 'lancet'),
-  type: async () => {
+  orange: async () => at('orange'),
+  counter: async () => {
+    await page.evaluate(() => { const d = app().document; d.querySelector('nav [data-tab=counter]').click(); d.querySelector('[data-try]').click() })
     await at('show', 'app')
-    await at('look', '.entry')
-    await wait(700)
-    await at('point', '#find', false)
-    await at('type', '#find', 'levothyroxine 50 lupin')
-    await wait(500)
-    await at('point', '#hits li[data-i]')
+    await wait(200)
+    await at('look', '#fill')
   },
+  picks: async () => { await wait(300); await at('look', '.turn section + section'); await wait(3600); await at('look', '#fill > h3') },
+  stock: async () => {
+    await at('look', '.shelves')
+    await wait(800)
+    await at('point', '[data-shelf="0,1"]')
+    await wait(900)
+    await at('look', '.turn section + section')
+  },
+  result: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'result') },
   groups: async () => {
-    // The rest of the box is the same example the page offers.
-    await page.evaluate(() => { const d = app().document; d.querySelector('[data-drop]').click(); d.querySelector('#sample').click(); document.querySelector('#cursor').style.opacity = 0 })
-    await at('near', 1)
-    await wait(300)
+    await page.evaluate(() => app().document.querySelector('nav [data-tab=box]').click())
+    await at('show', 'app')
+    await wait(200)
     await at('look', '#groups')
   },
   card: async () => at('look', '#card'),
-  request: async () => { await at('near', 1.4); await at('look', '#request') },
   bottle: async () => {
-    await page.evaluate(() => { app().document.querySelector('[data-tab=refill]').click(); app().scrollTo(0, 0) })
-    await at('type', '#bottle', 'clopidogrel 75 sun')
+    await page.evaluate(() => { app().document.querySelector('nav [data-tab=refill]').click(); app().scrollTo(0, 0) })
+    await at('type', '#bottle', 'quetiapine 50 ascend')
     await wait(300)
     await at('point', '#bottles li[data-i]')
     await at('look', '#chosen')
-    await at('type', '#stamp', '894')
-    await page.evaluate(() => { app().document.querySelector('#color').value = 'PINK' })
+    await at('type', '#stamp', '50')
+    await page.evaluate(() => { const d = app().document; d.querySelector('#color').value = 'WHITE'; d.querySelector('#shape').value = 'ROUND' })
   },
-  ask: async () => { await at('look', '#color'); await wait(450); await at('point', '#ask'); await at('look', '#answer') },
-  no: async () => {
-    await at('look', '#chosen')
-    await wait(400)
-    await at('type', '#stamp', '894 5')
-    await at('look', '#color')
-    await wait(450)
-    await at('point', '#ask')
-    await at('look', '#answer')
-  },
-  close: async () => {
-    await page.evaluate(() => app().scrollTo(0, 0))
-    await at('type', '#bottle', 'topiramate 50 zydus')
-    await at('point', '#bottles li[data-i]')
-    await at('look', '#chosen')
-    await at('type', '#stamp', 'ZD 15')
-    await page.evaluate(() => { const d = app().document; d.querySelector('#color').value = 'WHITE'; d.querySelector('#ask').click() })
-    await at('look', '#answer')
-  },
-  how: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'how') },
-  lists: async () => at('show', 'lists'),
+  refuse: async () => { await at('look', '#color'); await wait(450); await at('point', '#ask'); await at('look', '#answer') },
+  exam: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'exam') },
   limits: async () => at('show', 'limits'),
   end: async () => at('show', 'end')
 }
-const hold = { open: 1.4, reveal: 0.7, no: 2, end: 2 }
+const hold = { open: 1.4, reveal: 0.7, refuse: 2, end: 2 }
 
 const spoken = []
 for (const { id, say, show, seconds } of lines) {

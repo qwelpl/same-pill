@@ -37,7 +37,7 @@ const generic = p => p.name.toLowerCase().replace(/\s+/g, ' ')
 const plain = p => {
   const s = generic(p)
   // Bottles often drop the salt, except where two salts are two different medicines.
-  const short = /^(metoprolol|hydroxyzine|diclofenac|doxycycline)|,| and /.test(s) ? s : s.replace(/(?<=\w{4}) (hydrochloride|sodium|besylate|bisulfate|calcium|potassium|maleate|bitartrate|fumarate|mesylate|hydrobromide|oxalate|monohydrate)$/, '')
+  const short = /^(metoprolol|hydroxyzine|diclofenac|doxycycline)|,| and /.test(s) ? s : s.replace(/(?<=\w{4}) (hydrochloride|hcl|sodium|besylate|bisulfate|calcium|potassium|maleate|bitartrate|fumarate|mesylate|hydrobromide|oxalate|monohydrate)$/, '')
   return short[0].toUpperCase() + short.slice(1)
 }
 const title = p => `${plain(p)} ${strength(p)}`
@@ -131,6 +131,10 @@ function groups(found) {
   return out
 }
 
+// The answer has to read the same without its color.
+const SIGN = { yes: '✓', no: '✕', unknown: '?' }
+const head = (kind, text) => `<h2><span class="sign" aria-hidden="true">${SIGN[kind]}</span>${text}</h2>`
+
 const cue = f => f.tell
   ? `Look for <span class="mark">${f.tell.show.map(esc).join('</span> and <span class="mark">')}</span>${f.tell.close ? `<small>Look closely. The other says ${esc(f.others.map(o => o.imprint.replaceAll(';', ' ')).join(', or '))}</small>` : ''}`
   : '<span class="cant">The stamp can\'t settle this one.</span> Keep it in its own bottle and ask the pharmacist.'
@@ -139,7 +143,7 @@ function render() {
   counter()
   if (!trying) localStorage.box = JSON.stringify(box.map(p => p.key))
   $('start').hidden = $('guess').hidden = box.length > 0
-  $('tray').innerHTML = box.length ? `${trying ? '<p>This is an example box. Add a medicine to start your own. <button class="link" id="clear">Close the example</button></p>' : ''}<div class="pills">${box.map((p, i) => `<div class="slot"><button data-drop="${i}" aria-label="Take out ${esc(title(p))}">×</button>${draw(p, { scale: Math.min(7, 124 / (p.mm * 2.4)) })}<div>${esc(title(p))}</div></div>`).join('')}</div>` : ''
+  $('tray').innerHTML = box.length ? `${trying ? '<p>This is an example box. Add a medicine to start your own. <button class="link" id="clear">Close the example</button></p>' : ''}<div class="pills">${box.map((p, i) => `<div class="slot"><button data-drop="${i}" aria-label="Take out ${esc(title(p))}">×</button><button class="look" data-big="${i}" aria-label="Enlarge ${esc(title(p))}">${draw(p, { scale: Math.min(7, 124 / (p.mm * 2.4)) })}</button><div>${esc(title(p))}</div></div>`).join('')}</div>` : ''
   const found = lookalikes(box), sets = groups(found)
 
   $('groups').innerHTML = box.length < 2 ? '' : !sets.length ? '<div class="group"><h2>No look-alikes found among these.</h2><p>Every pair has a different color or shape on record, or is more than 2 mm apart in size.</p></div>' : sets.map(g => {
@@ -164,10 +168,24 @@ function render() {
     <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
 }
 
+const SIZES = ['1', '1.25', '1.5']
+function size(s) {
+  localStorage.size = s
+  document.body.style.setProperty('--size', s)
+  $('bigger').textContent = s === '1.5' ? 'Normal text' : 'Larger text'
+}
+size(SIZES.includes(localStorage.size) ? localStorage.size : '1')
+
 document.addEventListener('click', e => {
   const t = e.target
   if (t.dataset.drop) { box.splice(+t.dataset.drop, 1); render() }
   if (t.closest('[data-guess]')) guess(1, +t.closest('[data-guess]').dataset.guess)
+  if (t.closest('[data-big]')) {
+    const p = box[t.closest('[data-big]').dataset.big]
+    $('big').innerHTML = `${draw(p, { scale: 520 / (p.mm * 2.2) })}<p><b>${esc(title(p))}</b>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}. About ${p.mm} mm long. Drawn much larger than life.</p><button class="main" autofocus>Close</button>`
+    $('big').showModal()
+  } else if (t.closest('#big')) $('big').close()
+  if (t.id === 'bigger') size(SIZES[(SIZES.indexOf(localStorage.size ?? '1') + 1) % SIZES.length])
   if (t.id === 'refit') guess(2)
   if (t.id === 'mine') { $('find').focus(); $('find').scrollIntoView({ block: 'center' }) }
   if (t.id === 'clear') { trying = false; box = []; history.replaceState(null, '', location.pathname); guess(); render() }
@@ -276,7 +294,7 @@ function answer(ruledOut = [], looked = false) {
   if (r.same) {
     const seen = p => `${p.color.toLowerCase().replaceAll(';', ' and ')}, ${SHAPES.find(([v]) => v && shapeClass(v) === shapeClass(p.shape))?.[1] ?? p.shape.toLowerCase()}, ${p.mm} mm`
     $('answer').className = 'unknown'
-    $('answer').innerHTML = `<h2>Look again. Is it one of these?</h2><p>They have the same stamp but are not what the bottle says. Check the color, shape and size in good light.</p>
+    $('answer').innerHTML = `${head('unknown', 'Look again. Is it one of these?')}<p>They have the same stamp but are not what the bottle says. Check the color, shape and size in good light.</p>
       ${small(r.same.slice(0, 6), seen)}${r.same.length > 6 ? `<p><b>${r.same.length - 6} more</b> have this stamp too. These are the closest in look.</p>` : ''}<p>The pill that matches your bottle looks like this.</p>${small(r.found.slice(0, 1), seen)}
       <button class="main" id="none">Mine is the one that matches</button><p>If you aren't sure, call the pharmacy before you take it.</p>`
     $('none').onclick = () => answer(ruledOut, true)
@@ -286,15 +304,15 @@ function answer(ruledOut = [], looked = false) {
     $('answer').className = 'unknown'
     // Too many to look through honestly, so narrow it down first.
     $('answer').innerHTML = r.ask.length > 6
-      ? `<h2>Can't tell yet.</h2><p>${r.ask.length} other pills have this stamp and something more. Turn the pill over and type everything on it, then pick its color and shape. If that is already done, ask the pharmacy.</p>`
-      : `<h2>Turn the pill over. Is it one of these?</h2><p>These say ${esc($('stamp').value.toUpperCase())} and something more. If yours does too, type all of it and check again.</p>${small(r.ask)}<button class="main" id="none">I looked at the back. There is nothing else on it</button>`
+      ? `${head('unknown', 'Can\'t tell yet.')}<p>${r.ask.length} other pills have this stamp and something more. Turn the pill over and type everything on it, then pick its color and shape. If that is already done, ask the pharmacy.</p>`
+      : `${head('unknown', 'Turn the pill over. Is it one of these?')}<p>These say ${esc($('stamp').value.toUpperCase())} and something more. If yours does too, type all of it and check again.</p>${small(r.ask)}<button class="main" id="none">I looked at the back. There is nothing else on it</button>`
     if ($('none')) $('none').onclick = () => answer([...ruledOut, ...r.ask.map(p => p.imprint)], looked)
     return
   }
-  const { head, next } = words(r, bottle)
+  const say = words(r, bottle)
   const near = (r.near ?? []).slice(0, 3)
   $('answer').className = r.answer
-  $('answer').innerHTML = `<h2>${head}</h2><p>${esc(next)}</p>${near.length ? `<p class="careful"><b>Read the stamp once more.</b> ${near.map(p => `${esc(p.imprint.replaceAll(';', ' '))} is ${esc(title(p))}`).join('. ')}. They are easy to misread.</p>` : ''}${r.found.length ? small(r.found.slice(0, 3)) : ''}`
+  $('answer').innerHTML = `${head(r.answer, say.head)}<p>${esc(say.next)}</p>${near.length ? `<p class="careful"><b>Read the stamp once more.</b> ${near.map(p => `${esc(p.imprint.replaceAll(';', ' '))} is ${esc(title(p))}`).join('. ')}. They are easy to misread.</p>` : ''}${r.found.length ? small(r.found.slice(0, 3)) : ''}`
 }
 $('ask').onclick = () => answer()
 render()

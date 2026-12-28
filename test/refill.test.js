@@ -64,7 +64,7 @@ test('one side of a two sided stamp never leaves the page without an answer', ()
   const pill = (base, imprint, extra) => ({ base, dose: base + ' 10 mg', rel: 'IR', kind: 'TABLET', color: 'WHITE', shape: 'ROUND', imprint, mm: 8, ...extra })
   const [thyroid, opioid] = [pill('A', 'L16'), pill('B', 'M;0552')], list = [thyroid, opioid, pill('C', 'ZD;15'), pill('D', 'ZC;15')]
   const ask = (bottle, stamp) => { const r = check(bottle, { stamp, color: 'WHITE' }, list); return { ...r, ...words(r, bottle) } }
-  assert.equal(ask(thyroid, 'L16').head, 'This matches the bottle.')
+  assert.equal(ask(thyroid, 'L16').head, 'The stamp matches the bottle.')
   assert.equal(ask(thyroid, '0552').answer, 'no')
   assert.equal(ask(opioid, '0552').head, 'Turn the pill over.')
   for (const odd of ['zzz9', '', ' ']) assert.equal(ask(thyroid, odd).head, 'Can\'t tell.')

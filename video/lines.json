@@ -1,97 +1,85 @@
 [
  {
   "id": "open",
-  "say": "One of these is her thyroid pill. The other is an opioid. Which one should she take this morning?",
-  "show": "One is her thyroid pill. One is an opioid. Which one should she take this morning?",
-  "seconds": 6
+  "say": "One is for her blood pressure. One is for diabetes. Which is which?",
+  "show": "One is for her blood pressure. One is for diabetes. Which is which?",
+  "seconds": 5.5
  },
  {
   "id": "reveal",
-  "say": "This one. Look for L16.",
-  "show": "This one. Look for L16.",
-  "seconds": 3.5
+  "say": "Only the stamp tells you. Both are white, round and eight millimeters wide.",
+  "show": "Only the stamp tells you. Both are white, round and 8 mm wide.",
+  "seconds": 5
  },
  {
-  "id": "real",
-  "say": "Both pills are sold in the United States. Both are white, round, and six millimeters wide. The stamp tells them apart.",
-  "show": "Both are white, round and 6 mm wide. The stamp tells them apart.",
-  "seconds": 4.5
+  "id": "orange",
+  "say": "But another maker sells the same blood pressure pill in orange. The FDA rates the two as interchangeable.",
+  "show": "Another maker sells the same blood pressure pill in orange. FDA rates the two as interchangeable.",
+  "seconds": 7
  },
  {
-  "id": "lancet",
-  "say": "This kind of mix-up has happened. In 2005, The Lancet reported a pill box that held a diabetes tablet in place of a blood pressure tablet. They carried the same marks.",
-  "show": "",
+  "id": "counter",
+  "say": "So the pharmacy could stop the mix-up before it starts. Same Pill looks at everything one person takes. This list has two pairs that look alike.",
+  "show": "So the pharmacy can prevent this. Same Pill checks everything one person takes. This list has two look-alike pairs.",
+  "seconds": 8
+ },
+ {
+  "id": "picks",
+  "say": "It searches the makers in stock and finds the set with the fewest look-alikes. Two swaps, and there are none left.",
+  "show": "It searches the makers in stock for the set with the fewest look-alikes. Two swaps, and none are left.",
   "seconds": 7.5
  },
  {
-  "id": "type",
-  "say": "Same Pill checks all of your medicines at once. You type what the bottle says.",
-  "show": "Same Pill checks all of your medicines at once.",
-  "seconds": 6
+  "id": "stock",
+  "say": "If one isn't on the shelf, untick it, and it finds the next best set. It never swaps medicines where a small change can matter, or controlled ones.",
+  "show": "Out of stock? Untick it and it finds the next best. It never swaps medicines where a small change can matter.",
+  "seconds": 9
+ },
+ {
+  "id": "result",
+  "say": "I tested this on the medicine lists of 2,076 older adults, with two makers of each medicine in stock. With the most common maker, 37 percent had pills that look alike. With Same Pill, 23 percent. This is a simulation, because real shelves aren't public.",
+  "show": "",
+  "seconds": 11
  },
  {
   "id": "groups",
-  "say": "It finds the ones that look alike, and circles the one mark to check on each.",
-  "show": "It finds the ones that look alike and circles the one mark to check on each.",
+  "say": "At home, it finds the look-alikes that are left, and circles the one mark to check on each.",
+  "show": "At home, it finds any look-alikes that are left and circles the one mark to check on each.",
   "seconds": 7
  },
  {
   "id": "card",
-  "say": "Then it prints a card to keep with the pills. There's no account, and the list stays on your device.",
-  "show": "It prints a card to keep with the pills. No account, and the list stays on your device.",
-  "seconds": 6.5
- },
- {
-  "id": "request",
-  "say": "It also writes one request for the pharmacist, and it skips medicines where a new maker is risky.",
-  "show": "It writes one request for the pharmacist, and skips medicines where a new maker is risky.",
-  "seconds": 7.5
+  "say": "It prints them on a card to keep with the pills.",
+  "show": "It prints a card to keep with the pills. The list never leaves the device.",
+  "seconds": 5.5
  },
  {
   "id": "bottle",
-  "say": "Next month, a refill looks different. The bottle says clopidogrel. The new pill is pink, and says 894.",
-  "show": "Next month, a refill looks different. The bottle says clopidogrel. The new pill is pink and says 894.",
+  "say": "And when a refill looks different, she can check it against the bottle. This one says quetiapine, and the new pill is white and says 50.",
+  "show": "A refill looks different. The bottle says quetiapine. The new pill is white and says 50.",
   "seconds": 9
  },
  {
-  "id": "ask",
-  "say": "Same Pill won't say yes yet. A blood thinner called apixaban has the same 894, with a 5 on the back. So it asks her to turn the pill over.",
-  "show": "Same Pill won't say yes yet. A blood thinner also says 894, with a 5 on the back.",
-  "seconds": 8
+  "id": "refuse",
+  "say": "It won't say yes. Hydroxyzine is also white, round, and stamped 50. So it says it can't tell, and sends her to the pharmacist.",
+  "show": "It refuses to answer. Hydroxyzine is also white, round and stamped 50. So she calls the pharmacy.",
+  "seconds": 9
  },
  {
-  "id": "no",
-  "say": "There is a 5. So this is not what the bottle says, and she calls the pharmacy.",
-  "show": "She turns it over and finds the 5. It's the wrong medicine, so she calls the pharmacy.",
-  "seconds": 6.5
- },
- {
-  "id": "close",
-  "say": "Even a match gets a second look. This stamp says ZD 15. One worn letter away, ZC 15 is a different medicine, so it warns her.",
-  "show": "Even a match gets a second look. One worn letter away, ZC 15 is a different medicine.",
-  "seconds": 10
- },
- {
-  "id": "how",
-  "say": "Behind this are 15,606 prescription pills from government records. The solver looks for marks that still work when a pill is upside down, or a letter is worn. It warns you when it's close, and says so when no mark is safe.",
+  "id": "exam",
+  "say": "I gave it 4,245 wrong pills it had never been tested on. Looking up the exact stamp passed 84 of them. Matching by color and shape passed 1,791. Same Pill passed none. It pays for that by not answering 9 percent of the time.",
   "show": "",
-  "seconds": 8
- },
- {
-  "id": "lists",
-  "say": "I tested it on medicine lists from 2,049 older adults who take two or more prescriptions, with strengths and makers drawn by how common they are. 39 percent had at least two pills that look alike, and it found a mark for 98 percent of those pills.",
-  "show": "",
-  "seconds": 9.5
+  "seconds": 12
  },
  {
   "id": "limits",
-  "say": "It doesn't cover pills you buy without a prescription. It won't name a loose pill. And nobody has measured yet how many mistakes it prevents. When it isn't sure, it sends you to a pharmacist.",
+  "say": "Nobody has measured yet how many mistakes this prevents. No pharmacist has reviewed it. And it doesn't cover pills you buy without a prescription.",
   "show": "",
-  "seconds": 7.5
+  "seconds": 8
  },
  {
   "id": "end",
-  "say": "Same Pill. Know which one you're holding.",
+  "say": "Same Pill. Fix the mix-up before the bottle is filled.",
   "show": "",
   "seconds": 4.5
  }

@@ -78,17 +78,20 @@ export function check(bottle, seen, pills) {
   }
   if (!close.length)
     return { answer: 'unknown', reason: 'the stamp is on record but not with this color and shape', found: meds(found) }
+  // The bottle's own medicine has this stamp in another color or shape. One of those may be picked wrong, so it isn't a no.
+  if (found.some(p => sameMedicine(p, bottle)) && ![...close, ...more].some(p => sameMedicine(p, bottle)))
+    return { answer: 'unknown', reason: 'the stamp fits the bottle, but the color or shape does not', found: meds(found) }
   const maybe = [...close, ...more]
   if (!half && maybe.length > 1 && maybe.every(p => p.base !== bottle.base))
     return { answer: 'no', reason: 'different medicine', found: meds(maybe) }
+  const all = meds(close)
+  if (all.length > 1) return { answer: 'unknown', reason: 'more than one medicine has this look', found: all }
+  if (close.some(p => p.clash)) return { answer: 'unknown', reason: 'more than one medicine has this look', found: all }
   // 894 is a full stamp on one pill and half of the stamp on another, and both are pink.
   // A yes has to wait until the person has looked at those and said no to each.
   const others = more.filter(p => !sameMedicine(p, close[0]) && !seen.ruledOut?.includes(p.imprint))
   if (others.length)
     return { answer: 'unknown', reason: 'some pills have this stamp and something more', found: meds(close), ask: others.filter((p, i) => others.findIndex(q => q.imprint === p.imprint && sameMedicine(p, q)) === i) }
-  const all = meds(close)
-  if (all.length > 1) return { answer: 'unknown', reason: 'more than one medicine has this look', found: all }
-  if (close.some(p => p.clash)) return { answer: 'unknown', reason: 'more than one medicine has this look', found: all }
   if (all[0] !== bottle && swappable(all[0], bottle) === null)
     return { answer: 'unknown', reason: 'same drug and strength, but FDA has not rated them as interchangeable', found: all }
   // Color and shape are easy to get wrong, so they never settle it alone when another medicine has the very same stamp.

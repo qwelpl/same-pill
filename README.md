@@ -1,16 +1,20 @@
 # Same Pill
 
-**One of these is her thyroid pill. The other is an opioid. Which one should she take this morning?**
+**One is for her blood pressure. One is for diabetes. Which is which?**
 
-![Two white round pills side by side, one stamped L16 and one stamped 0552](shots/open.png)
+![Two white round pills side by side, one stamped U 135 and one stamped GLP 10](shots/open.png)
 
-Both are sold in the US. Both are white, round and 6 mm wide. The stamp is how you tell them apart. A label may describe the pill in its own bottle, but it doesn't compare it with everything else you take.
+Both are sold in the US. Both are white, round and 8 mm wide. Another maker sells the same blood pressure pill in orange, and FDA rates the two as interchangeable. So the mix-up can be avoided before the bottle is filled.
 
-Same Pill finds the look-alikes among the pills you take, circles the one mark to check on each, and prints a card to keep with them.
+![The blood pressure pill is now orange](shots/orange.png)
 
-![The same two pills with L16 and 0552 circled in red](shots/circled.png)
+Same Pill looks at everything one person takes. For the pharmacy, it picks among the makers in stock so that fewer of that person's pills look alike. At home, it finds the look-alikes that are left and circles the one mark to check on each.
 
-It also gives you one request to read to the pharmacist, and checks a refill that suddenly looks different.
+![Six pills with two look-alike pairs, then the same list with none after two maker changes](shots/pharmacy.png)
+
+In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. With Same Pill choosing, 23% did.
+
+Try it at https://same-pill.vercel.app. It is not medical advice and no pharmacist has reviewed it.
 
 ## Run it
 
@@ -24,7 +28,9 @@ Open `http://localhost:8000/#sample` for a sample pill box. There is no server a
 
 It has happened. In 2005 [a case report in The Lancet](https://doi.org/10.1016/S0140-6736(05)66873-0) described a pill box holding a diabetes tablet in place of a blood pressure tablet. The two came from different makers and carried the same marks.
 
-On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after we fixed the solver, and [TESTS.md](TESTS.md) has the first run too. Those are odds, not photos. The survey says which medicines people take, and we draw the strength and maker by how often Medicaid paid for each one in 2025.
+On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after we fixed the solver, and [TESTS.md](TESTS.md) has the first run too. The survey doesn't say the strength or the maker, so we draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%.
+
+A changed look has a cost too. In [a study of 11,513 heart attack patients](https://doi.org/10.7326/M13-2381), people were more likely to stop a medicine after its pill changed color or shape. So Same Pill keeps the current maker unless a change removes a look-alike.
 
 We don't know how many mistakes this prevents. Nobody has tested that.
 
@@ -34,22 +40,37 @@ We don't know how many mistakes this prevents. Nobody has tested that.
    `data/sides.py` reads which side of the pill each mark is on, for the 492 common pills whose label says so clearly.
 2. **Fewest marks.** `web/lib/tell.js` looks for one mark no look-alike has, then for two. It allows for pills held upside down, worn stamps and characters that look the same, such as 0 and C. When nothing is safe it says so.
 3. **Refills.** `web/lib/refill.js` says yes only when the drug, strength and release match, FDA rates the two as interchangeable where it has a rating, and no other medicine fits the stamp. If another medicine has the same stamp in a different color or shape, it shows that pill and asks before saying yes. If misreading a letter or two would make it another medicine, it says which one.
-4. **One request.** `web/lib/swap.js` tries every maker of every medicine on the list and picks the single change that leaves the fewest look-alikes. It leaves out medicines where a small change in dose can matter, such as levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. The list is in the code and no pharmacist has reviewed it.
+4. **Choosing makers.** `web/lib/shelf.js` searches every combination of the makers in stock for the one with the fewest look-alikes, then the fewest pills that change. It only swaps pills FDA rates as interchangeable. It leaves alone medicines where a small change in dose can matter, such as levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. That list is in `web/lib/swap.js` and no pharmacist has reviewed it.
+5. **One request.** For people whose pharmacy doesn't use it, `web/lib/swap.js` finds the single maker change that helps most and writes the sentence to read to the pharmacist.
 
 ## Tests
 
-The pass marks were written before the first run. [TESTS.md](TESTS.md) has them, the results, and what the tool got wrong along the way. Two of those mistakes would have been dangerous. It also has a 24 question comparison with a chatbot, which did well.
+The refill check was scored on 5,121 cases that were saved before the tool saw them. The right answers come from RxNorm.
+
+| Method | Wrong pill gets a yes | Right pill gets a no | No answer yet |
+|---|---|---|---|
+| Same Pill | 0 of 4,245 | 0.8% | 9.0% |
+| Exact stamp lookup | 84 of 4,245 | 4.7% | 0% |
+| Matching color, shape and size | 1,791 of 4,245 | 53.8% | 0% |
+
+It pays for the zero by sending people to the pharmacist when it isn't sure. The pass marks were written before the first run. [TESTS.md](TESTS.md) has them, the results, and what the tool got wrong along the way. Two of those mistakes would have been dangerous. It also has a 24 question comparison with a chatbot, which did well.
 
 ```
 node --test
+node bench/exam.js
 node bench/traps.js
 node bench/page.mjs http://localhost:8000/
 ```
 
 `bench/traps.js` needs `data/pills.json`, which `data/build.py` makes from the raw files. `bench/page.mjs` clicks through the real page and needs playwright-core and Chrome.
 
+## Related work
+
+[Second Look](https://devpost.com/software/second-look-uoge01) checks a photo of a pill against its label. [Same Pill, New Look](https://github.com/perezamadorluisenrique-gif/same-pill-new-look) warns when a refill comes from a new maker and will look different, and it is a separate project despite the name. Both look at one medicine at a time. We didn't find a tool that picks makers by comparing all of one person's pills with each other.
+
 ## Limits
 
+- The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
 - Prescription pills only. Aspirin, Tylenol and vitamins aren't covered.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
 - It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones we read.

@@ -4,8 +4,8 @@ const upper = s => s[0].toUpperCase() + s.slice(1)
 export function words(r, bottle) {
   const call = 'Call the pharmacy and read them the stamp.'
   if (r.answer === 'yes') return {
-    head: 'This matches the bottle.',
-    next: `Same medicine and strength${r.found[0]?.ob && bottle.ob ? ', and FDA rates them as interchangeable' : ''}. A new look can just mean a new maker.`
+    head: 'The stamp matches the bottle.',
+    next: `Same medicine and strength${r.found[0]?.ob && bottle.ob ? ', and FDA rates them as interchangeable' : ''}. A new look can just mean a new maker. This goes by what you typed. It can't see the pill, so ask the pharmacy if anything seems off.`
   }
   if (r.answer === 'no') return {
     head: 'This is not what the bottle says.',

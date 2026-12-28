@@ -13,7 +13,7 @@ h1 { font-size: 24px; margin: 0; letter-spacing: -.01em; }
 nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 nav button { all: unset; cursor: pointer; padding: 6px 0; color: var(--soft); border-bottom: 3px solid transparent; }
 nav button[aria-pressed=true] { color: var(--ink); border-color: var(--pen); }
-main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 40px; }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 40px; zoom: var(--size, 1); container-type: inline-size; }
 h2 { font-size: 30px; line-height: 1.15; letter-spacing: -.015em; margin: 0 0 16px; text-wrap: balance; }
 main p { max-width: 700px; }
 label { display: block; margin: 16px 0 6px; }
@@ -37,7 +37,7 @@ small { color: var(--soft); font-size: 16px; display: block; }
 #tray:empty { display: none; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; background: var(--tray); padding: 14px; border-radius: 4px; }
 .slot { position: relative; color: #fff; width: 156px; padding: 24px 6px 6px; text-align: center; font-size: 16px; line-height: 1.25; }
-.slot button { all: unset; text-align: center; cursor: pointer; position: absolute; right: 0; top: 0; width: 36px; height: 36px; line-height: 36px; font-size: 20px; }
+.slot button[data-drop] { all: unset; text-align: center; cursor: pointer; position: absolute; right: 0; top: 0; width: 36px; height: 36px; line-height: 36px; font-size: 20px; }
 .slot button:focus-visible { outline: 3px solid #fff; }
 .slot svg { max-width: 100%; }
 
@@ -60,7 +60,7 @@ small { color: var(--soft); font-size: 16px; display: block; }
 @media (prefers-reduced-motion: reduce) { .pen { animation: none; } .two button svg { transition: none; } }
 
 .group { border-top: 2px solid var(--ink); padding: 18px 0 30px; }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px; margin-top: 10px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 24px; margin-top: 10px; }
 .pair figure { margin: 0; }
 .pair svg { max-width: 100%; display: block; }
 #groups .pair figure { display: grid; grid-template-rows: subgrid; grid-row: span 2; align-items: end; gap: 0; }
@@ -90,19 +90,21 @@ small { color: var(--soft); font-size: 16px; display: block; }
 .plain li { margin: 8px 0; }
 footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 40px; color: var(--soft); font-size: 16px; }
 
-@media (max-width: 560px) {
+@container (max-width: 560px) {
   h2 { font-size: 26px; }
   .slot { width: calc(50% - 3px); }
-  #card { padding: 16px; }
-  #card tr { display: grid; grid-template-columns: 116px 1fr; border-top: 1px solid var(--ink); padding: 8px 0; }
+  #card { padding: 14px; }
+  #card table, #card tbody { display: block; }
+  #card tr { display: grid; grid-template-columns: minmax(60px, 116px) minmax(0, 1fr); border-top: 1px solid var(--ink); padding: 8px 0; }
   #card td, #card td:first-child, #card td:last-child { border: 0; width: auto; padding: 2px 12px 2px 0; }
   #card td:last-child { grid-column: 2; }
 }
 @media print {
+  dialog { display: none; }
   @page { margin: 12mm; }
   .noprint, #groups { display: none !important; }
   body { background: #fff; font-size: 14pt; }
-  main { padding: 0; }
+  main { padding: 0; zoom: 1; }
   #card tr { break-inside: avoid; }
 }
 
@@ -110,7 +112,7 @@ h3 { font-size: 22px; margin: 28px 0 10px; }
 .turn { margin-top: 24px; }
 .turn .pills { align-items: end; }
 .swapped { outline: 3px solid #fff; outline-offset: -3px; border-radius: 4px; }
-.shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px 28px; }
+.shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 20px 28px; }
 fieldset { border: 0; border-top: 2px solid var(--ink); padding: 8px 0 0; margin: 0; min-width: 0; }
 legend { font-weight: 700; float: left; width: 100%; padding: 0; }
 fieldset > * + * { clear: both; }
@@ -118,6 +120,24 @@ fieldset p { font-size: 17px; margin: 6px 0; }
 .tick span { display: inline-grid; min-width: 84px; justify-items: start; }
 #stocklist { border-top: 2px solid var(--ink); margin-top: 44px; padding-top: 24px; }
 #stocklist td { vertical-align: middle; }
-@media (max-width: 520px) { #stocklist td { padding-right: 8px; font-size: 16px; } }
+@container (max-width: 520px) { #stocklist td { padding-right: 8px; font-size: 16px; } }
 #notice { margin: 0; padding: 10px max(20px, calc((100vw - 1000px) / 2)); background: #fff3d6; border-bottom: 1px solid #d9b45b; font-size: 17px; max-width: none; }
-@media (max-width: 520px) { #stocklist td { padding-right: 5px; } #stocklist td:nth-child(3) { display: none; } #stocklist table { width: 100%; table-layout: fixed; } #stocklist td { overflow-wrap: anywhere; } #stocklist svg { max-width: 100%; } }
+@container (max-width: 520px) { #stocklist td { padding-right: 5px; } #stocklist td:nth-child(3) { display: none; } #stocklist table { width: 100%; table-layout: fixed; } #stocklist td { overflow-wrap: anywhere; } #stocklist svg { max-width: 100%; } }
+.slot .look { margin: 0 auto; }
+.look { all: unset; cursor: zoom-in; display: block; width: 100%; }
+.look:focus-visible { outline: 3px solid #fff; }
+#bigger { padding: 4px 0; }
+#big { width: min(640px, 94vw); border: 2px solid var(--ink); border-radius: 4px; padding: 24px; background: #fff; color: var(--ink); }
+#big::backdrop { background: #14212bcc; }
+#big svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+#big b { display: block; font-size: 24px; }
+.sign { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; margin-right: .4em; border-radius: 50%; background: var(--amber); color: #fff; font-size: .9em; }
+.yes .sign { background: var(--good); }
+.no .sign { background: var(--pen); border-radius: 4px; }
+@container (max-width: 300px) {
+  #card tr { grid-template-columns: minmax(0, 1fr); }
+  #card td:last-child { grid-column: 1; }
+  #stocklist table, #stocklist tbody, #stocklist tr, #stocklist td { display: block; }
+  #stocklist tr { border-top: 1px solid var(--line); padding: 8px 0; }
+  .tick { flex-wrap: wrap; row-gap: 0; padding: 8px 0; }
+}

@@ -90,6 +90,27 @@ That costs an extra step. Of 5,750 common pills that get a yes, 1,029 are asked 
 
 **Still wrong.** It says no to some true refills when two makers file the ingredient names or strengths differently. Two examples are oseltamivir 75 mg `H;5` given `S2`, and mixed amphetamine salts 5 mg `NP007;5` given `5;M`.
 
+## Preventing look-alikes at the pharmacy
+
+Written 2026-12-28, before running it on the test group.
+
+**The question.** Many medicines come from several makers that FDA rates as interchangeable. If the pharmacy picks among them with the person's whole list in view, how many people still end up with pills that look alike?
+
+**Lists.** The same 2017 to 2020 lists for building. The test group is NHANES 2009 to 2012, people aged 65 and over on 2 or more prescriptions. No version of this project has been run on them.
+**Stock.** The pharmacy holds 1, 2 or 3 makers of each medicine, drawn by how much each one sells, with 5 seeds. In a harder version five big companies are ten times as likely to be on the shelf. What a real pharmacy holds is not public, so this part is made up.
+**Compared with.** Whatever is picked up, the most common maker in stock, and the maker the person had before if it is there.
+**Never changed on looks.** Medicines where a small change in dose can matter, and controlled ones.
+
+| Check | Pass mark |
+|---|---|
+| With 2 makers in stock, fewer people with look-alikes than each of the three others | 25% fewer or better, on every seed |
+| The same with one main supplier | 25% fewer or better, on every seed |
+| Pills that change look from last time, against the most common maker | not more |
+| One stock list for everyone, picked on the building lists, against the most common maker of each | 25% fewer or better |
+| A pick FDA doesn't rate as interchangeable, or a change to a medicine it must leave alone | 0 |
+
+`bench/prevent.js` runs all of it.
+
 ## Against a chatbot
 
 Asking a chatbot is what many people would do instead. We drew 24 refill questions with a fixed seed (`bench/questions.py`) and put them to Claude Sonnet 5.6 with web search on 2026-12-28. Each question gave the bottle's label and the new pill's color, shape, size and stamp. The right answers for the first 16 come from RxNorm. Every question and full reply is in `bench/answers-claude-sonnet-5-6.json`.

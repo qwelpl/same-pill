@@ -12,6 +12,7 @@ const clashes = list => {
 // and asking for a certain maker of the second can look like drug seeking.
 const DOSE = /THYRO|LIOTHYRONINE|WARFARIN|DIGOXIN|LITHIUM|PHENYTOIN|CARBAMAZEPINE|CARBAZEPINE|VALPRO|LAMOTRIGINE|LEVETIRACETAM|BRIVARACETAM|TOPIRAMATE|ZONISAMIDE|ETHOSUXIMIDE|METHSUXIMIDE|PERAMPANEL|CENOBAMATE|RUFINAMIDE|FELBAMATE|TIAGABINE|VIGABATRIN|PRIMIDONE|TACROLIMUS|CYCLOSPORINE|SIROLIMUS|EVEROLIMUS|MYCOPHENOL|AZATHIOPRINE|THEOPHYLLINE|METHOTREXATE|FLECAINIDE|PROPAFENONE|AMIODARONE|DRONEDARONE|SOTALOL|DOFETILIDE|DISOPYRAMIDE|QUINIDINE|MEXILETINE/
 const WATCHED = /CODONE|MORPH|CODEINE|METHADONE|TAPENTADOL|TRAMADOL|MEPERIDINE|LEVORPHANOL|FENTANYL|BUPRENORPHINE|PENTAZOCINE|BUTORPHANOL|AMFETAMINE|AMPHETAMINE|METHYLPHENIDATE|ZEPAM|ZOLAM|CHLORDIAZEPOXIDE|CLORAZEPATE|CLOBAZAM|BARBITAL|ZOLPIDEM|ZOPICLONE|ZALEPLON|CARISOPRODOL|PREGABALIN|LACOSAMIDE|MODAFINIL|PHENTERMINE|OXYBATE/
+export const fixed = p => DOSE.test(p.base) || WATCHED.test(p.base)
 export const OPIOID = /CODONE|MORPH|CODEINE|METHADONE|TAPENTADOL|TRAMADOL|MEPERIDINE|LEVORPHANOL|FENTANYL|BUPRENORPHINE|PENTAZOCINE|BUTORPHANOL/
 
 // One request for the pharmacist: change this medicine to one of these makers. Fewest look-alikes wins,
@@ -21,7 +22,7 @@ export function oneRequest(list, pills, count = 3) {
   if (!now) return null
   const options = []
   list.forEach((p, i) => {
-    if (DOSE.test(p.base) || WATCHED.test(p.base)) return
+    if (fixed(p)) return
     const same = pills.filter(q => q.rx > 0 && !q.repack && swappable(p, q) === true)
     const total = same.reduce((n, q) => n + q.rx, 0)
     const good = same.filter(q => q.rx >= total * 0.02).map(q => ({ pill: q, share: q.rx / total, left: clashes(list.with(i, q)) }))

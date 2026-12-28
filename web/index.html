@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Finds the look-alikes among the pills one person takes.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%232d6f95'/><path d='M16 4v24' stroke='white' stroke-width='3'/></svg>">
 <title>Same Pill</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
@@ -17,6 +20,7 @@
     <button data-tab="about" aria-pressed="false">Limits and sources</button>
   </nav>
 </header>
+<p id="notice">Not medical advice. No pharmacist has reviewed this tool. Ask yours before you change anything, and keep taking your medicine while you ask.</p>
 
 <main id="box">
   <section id="guess" class="noprint" hidden aria-live="polite"></section>
@@ -64,6 +68,7 @@
 <main id="about" class="noprint" hidden>
   <h2>What this can't do</h2>
   <ul class="plain">
+    <li>It isn't medical advice. No pharmacist or doctor has reviewed it.</li>
     <li>It reads what makers filed with the US government. It has never seen your pills.</li>
     <li>It only knows prescription pills. Aspirin, Tylenol, vitamins and other shop-bought pills aren't here, so it can't tell you if one of those looks like your medicine.</li>
     <li>Drawings are made from those records. Letters may sit in a different place on the real pill.</li>

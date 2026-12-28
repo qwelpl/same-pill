@@ -119,3 +119,5 @@ fieldset p { font-size: 17px; margin: 6px 0; }
 #stocklist { border-top: 2px solid var(--ink); margin-top: 44px; padding-top: 24px; }
 #stocklist td { vertical-align: middle; }
 @media (max-width: 520px) { #stocklist td { padding-right: 8px; font-size: 16px; } }
+#notice { margin: 0; padding: 10px max(20px, calc((100vw - 1000px) / 2)); background: #fff3d6; border-bottom: 1px solid #d9b45b; font-size: 17px; max-width: none; }
+@media (max-width: 520px) { #stocklist td { padding-right: 5px; } #stocklist td:nth-child(3) { display: none; } #stocklist table { width: 100%; table-layout: fixed; } #stocklist td { overflow-wrap: anywhere; } #stocklist svg { max-width: 100%; } }

@@ -51,3 +51,10 @@ test('XL and SR of the same drug get a plain no', () => {
   assert.equal(r.answer, 'no')
   assert.match(r.reason, /Wellbutrin SR, not Wellbutrin XL/)
 })
+
+test('a stamp shared by two other medicines is still a no', () => {
+  const pill = (base, imprint) => ({ base, dose: base + ' 10 mg', rel: 'IR', kind: 'TABLET', color: 'WHITE', shape: 'ROUND', imprint, mm: 8 })
+  const list = [pill('A', '250'), pill('B', '250;X'), pill('C', '77')]
+  assert.equal(check(list[2], { stamp: '250', color: 'WHITE' }, list).answer, 'no')
+  assert.equal(check(list[1], { stamp: '250', color: 'WHITE' }, list).answer, 'unknown')
+})

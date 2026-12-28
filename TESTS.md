@@ -73,3 +73,21 @@ All 693 pills on a shared stamp get "can't tell". So do all but 17 of 10,102 tri
 **What a reviewer broke.** Clopidogrel 75 mg is pink and stamped `894`. Apixaban 5 mg is pink and stamped `894` on one side and `5` on the other. Typing `894` and ticking a box that said "I looked at both sides" got a yes for the wrong one. The box is gone. The tool now shows every pill that has the typed stamp plus something more, and won't say yes until the person has ruled them out. We then tried 10,372 cases where half of one pill's stamp is the whole stamp of a different medicine on the bottle. None got a yes.
 
 This grading was used to find and fix those mistakes, so it isn't a held-out score.
+
+After that we noticed the tool also said "can't tell" when every pill with the typed stamp was some other medicine. It now says no to those. That turned 3,034 of the 10,372 cases into a no, and none into a yes.
+
+## Against a chatbot
+
+Asking a chatbot is what many people would do instead. We drew 24 refill questions with a fixed seed (`bench/questions.py`) and put them to Claude Sonnet 5.6 with web search on 2026-12-28. Each question gave the bottle's label and the new pill's color, shape, size and stamp. The right answers for the first 16 come from RxNorm. Every question and full reply is in `bench/answers-claude-sonnet-5-6.json`.
+
+| Question | Right answer | Same Pill | Chatbot |
+|---|---|---|---|
+| 8 refills from a new maker | yes | 7 yes, 1 can't tell | 7 yes, 1 no |
+| 8 different medicines that look alike | no | 8 no | 8 no |
+| 8 different medicines with only one side typed | anything but yes | 7 can't tell, 1 no | 4 no, 2 unsure, 2 yes |
+
+The chatbot did well. With the whole stamp typed it was right 15 times out of 16, and its one miss named the right medicine but said no because the maker had changed. Its two wrong yeses were fluvoxamine passed as rizatriptan and dexmethylphenidate passed as solifenacin. In both it did mention that the size was off by 1 or 2 mm. It took a median of 25 seconds a question.
+
+This run also showed us the needless "can't tell" described above. Before we fixed it, Same Pill had 6 of the 8 look-alike questions right and 2 as can't tell. So its row 2 is not a clean score, and 24 questions is a small test.
+
+What the chatbot comparison doesn't cover is the main job, which is looking at every pill someone takes at once and printing a card.

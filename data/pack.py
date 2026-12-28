@@ -8,7 +8,9 @@ t['rx'] = t.rx.astype(int)
 t['score'] = t.score.fillna(0).astype(str).str.extract(r'(\d+)')[0].fillna('0').astype(int)
 for c in ('app', 'date'):
     t[c] = t[c].astype(str)
-cols = ['base', 'dose', 'name', 'brand', 'rel', 'kind', 'color', 'shape', 'imprint', 'mm', 'score', 'makers', 'setid', 'date', 'clash', 'rx', 'ob', 'te', 'app', 'like', 'repack']
+sides = json.load(open('data/sides.json'))
+t['sides'] = [sides.get(f'{s}|{m}', '') for s, m in zip(t.setid, t.imprint)]
+cols = ['base', 'dose', 'name', 'brand', 'rel', 'kind', 'color', 'shape', 'imprint', 'mm', 'score', 'makers', 'setid', 'date', 'clash', 'rx', 'ob', 'te', 'app', 'like', 'repack', 'sides']
 out = {'made': '20261227'}
 for c in cols:
     v = t[c].tolist()

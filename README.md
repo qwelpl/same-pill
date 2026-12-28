@@ -1,10 +1,16 @@
 # Same Pill
 
-Tells your own look-alike pills apart.
+**One of these is her thyroid pill. The other is an opioid. Which one should she take this morning?**
 
-Add the medicines you take. If two of them look alike, Same Pill circles the fewest marks you need to look for and prints a card to keep with your pills. It also writes one request for the pharmacist, naming makers whose version wouldn't look like your other pills. When a refill looks different, it checks whether the new pill is really the same medicine.
+![Two white round pills side by side, one stamped L16 and one stamped 0552](shots/open.png)
 
-![Two pairs of look-alike pills with one mark circled on each](shots/box.png)
+Both are sold in the US. Both are white, round and 6 mm wide. The stamp is how you tell them apart, and nobody tells you which part of it to look at.
+
+Same Pill finds the look-alikes among the pills you take, circles the one mark to check on each, and prints a card to keep with them.
+
+![The same two pills with L16 and 0552 circled in red](shots/circled.png)
+
+It also gives you one request to read to the pharmacist, and checks a refill that suddenly looks different.
 
 ## Run it
 
@@ -16,6 +22,8 @@ Open `http://localhost:8000/#sample` for a sample pill box. There is no server a
 
 ## Why
 
+It has happened. In 2005 [a case report in The Lancet](https://doi.org/10.1016/S0140-6736(05)66873-0) described a pill box holding a diabetes tablet in place of a blood pressure tablet. The two came from different makers and carried the same marks.
+
 On 2,049 lists of real people aged 65 and over, 39% had at least two pills with the same color and shape and within 2 mm in size. Those are odds, not photos. The survey says which medicines people take, and we draw the strength and maker by how often Medicaid paid for each one in 2025.
 
 We don't know how many mistakes this prevents. Nobody has tested that.
@@ -23,13 +31,14 @@ We don't know how many mistakes this prevents. Nobody has tested that.
 ## How it works
 
 1. **Records.** `data/pills.py` reads color, shape, size and stamp out of the labels on DailyMed. `data/build.py` joins them to the FDA product list and the Orange Book, which gives 15,606 distinct prescription pills.
+   `data/sides.py` reads which side of the pill each mark is on, for the 492 common pills whose label says so clearly.
 2. **Fewest marks.** `web/lib/tell.js` looks for one mark no look-alike has, then for two. It allows for pills held upside down, worn stamps and characters that look the same, such as 0 and C. When nothing is safe it says so.
 3. **Refills.** `web/lib/refill.js` says yes only when the drug, strength and release match, FDA rates the two as interchangeable where it has a rating, and no other medicine fits the stamp.
-4. **One request.** `web/lib/swap.js` tries every maker of every medicine on the list and picks the single change that leaves the fewest look-alikes.
+4. **One request.** `web/lib/swap.js` tries every maker of every medicine on the list and picks the single change that leaves the fewest look-alikes. It never suggests a new maker for medicines like levothyroxine or warfarin, where a small change in dose can matter, or for opioids.
 
 ## Tests
 
-The pass marks were written before the first run. [TESTS.md](TESTS.md) has them, the results, and what the tool got wrong along the way. Two of those mistakes would have been dangerous.
+The pass marks were written before the first run. [TESTS.md](TESTS.md) has them, the results, and what the tool got wrong along the way. Two of those mistakes would have been dangerous. It also has a 24 question comparison with a chatbot, which did well.
 
 ```
 node --test

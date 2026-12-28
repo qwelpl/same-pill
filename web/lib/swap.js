@@ -8,6 +8,10 @@ const clashes = list => {
   return n
 }
 
+// Never suggest a new maker for these. With the first group a small change in dose can matter,
+// and asking for a certain maker of the second can look like drug seeking.
+const LEAVE = /LEVOTHYROXINE|LIOTHYRONINE|WARFARIN|DIGOXIN|LITHIUM|PHENYTOIN|CARBAMAZEPINE|VALPRO|LAMOTRIGINE|LEVETIRACETAM|TOPIRAMATE|TACROLIMUS|CYCLOSPORINE|SIROLIMUS|EVEROLIMUS|THEOPHYLLINE|METHOTREXATE|FLECAINIDE|PROPAFENONE|OXYCODONE|HYDROCODONE|MORPHINE|HYDROMORPHONE|OXYMORPHONE|METHADONE|TAPENTADOL|TRAMADOL|CODEINE|BUPRENORPHINE|AMPHETAMINE|METHYLPHENIDATE|ZEPAM|ZOLAM|CHLORDIAZEPOXIDE|CLOBAZAM|PHENOBARBITAL|ZOLPIDEM|ESZOPICLONE|ZALEPLON|CARISOPRODOL|PREGABALIN|LACOSAMIDE|MODAFINIL/
+
 // One request for the pharmacist: change this medicine to one of these makers. Fewest look-alikes wins,
 // then the makers people are most often given, since those are the likeliest to be in stock.
 export function oneRequest(list, pills, count = 3) {
@@ -15,6 +19,7 @@ export function oneRequest(list, pills, count = 3) {
   if (!now) return null
   const options = []
   list.forEach((p, i) => {
+    if (LEAVE.test(p.base)) return
     const same = pills.filter(q => q.rx > 0 && !q.repack && swappable(p, q) === true)
     const total = same.reduce((n, q) => n + q.rx, 0)
     const good = same.filter(q => q.rx >= total * 0.02).map(q => ({ pill: q, share: q.rx / total, left: clashes(list.with(i, q)) }))

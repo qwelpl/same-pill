@@ -45,10 +45,17 @@ export function byStamp(stamp, pills) {
   return [...exact, ...loose]
 }
 
+const marked = new WeakMap()
+
 // Pills whose stamp has everything typed plus something more, as if only one side was read.
 function fuller(stamp, pills) {
   const typed = squash(stamp).split(' ')
-  return pills.filter(p => {
+  if (!marked.has(pills)) {
+    const m = new Map()
+    for (const p of pills) for (const w of new Set(squash(p.imprint).split(' '))) m.has(w) ? m.get(w).push(p) : m.set(w, [p])
+    marked.set(pills, m)
+  }
+  return (marked.get(pills).get(typed[0]) ?? []).filter(p => {
     const all = squash(p.imprint).split(' ')
     return all.length > typed.length && typed.every(m => all.includes(m))
   })
@@ -64,10 +71,13 @@ export function check(bottle, seen, pills) {
 
   if (!close.length)
     return { answer: 'unknown', reason: 'the stamp is on record but not with this color and shape', found: meds(found) }
+  const more = fuller(seen.stamp, pills).filter(right)
+  const maybe = [...close, ...more]
+  if (maybe.length > 1 && maybe.every(p => p.base !== bottle.base))
+    return { answer: 'no', reason: 'different medicine', found: meds(maybe) }
   // 894 is a full stamp on one pill and half of the stamp on another, and both are pink.
   // A yes has to wait until the person has looked at those and said no to each.
-  const others = fuller(seen.stamp, pills.filter(right))
-    .filter(p => !sameMedicine(p, close[0]) && !seen.ruledOut?.includes(p.imprint))
+  const others = more.filter(p => !sameMedicine(p, close[0]) && !seen.ruledOut?.includes(p.imprint))
   if (others.length)
     return { answer: 'unknown', reason: 'some pills have this stamp and something more', found: meds(close), ask: others.filter((p, i) => others.findIndex(q => q.imprint === p.imprint && sameMedicine(p, q)) === i) }
   const all = meds(close)

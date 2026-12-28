@@ -1,11 +1,11 @@
 import { lookalikes } from './lib/tell.js'
 import { byStamp, check, sameMedicine } from './lib/refill.js'
 import { oneRequest } from './lib/swap.js'
-import { draw } from './lib/draw.js'
+import { closeUp, draw } from './lib/draw.js'
 
 const $ = id => document.getElementById(id)
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
-const SAMPLE = ['210|AMLODIPINE', 'U;135|CLONIDINE', 'H;126|PANTOPRAZOLE', 'L;U;D03|SERTRALINE', 'LUPIN;20|LISINOPRIL', 'E;69|OMEPRAZOLE']
+const SAMPLE = ['L16|LEVOTHYROXINE', 'M;0552|OXYCODONE', '210|AMLODIPINE', 'U;135|CLONIDINE', 'LUPIN;20|LISINOPRIL', 'E;69|OMEPRAZOLE']
 const SPEED = { ER: 'extended release', DR: 'delayed release', ODT: 'dissolving or chewable' }
 
 const raw = await fetch('pills.json').then(r => r.json())
@@ -19,7 +19,7 @@ const pills = raw.setid.map((_, i) => {
   }
   p.size = p.mm
   p.repack = !!p.repack
-  p.amounts = (p.dose.match(/[\d.]+(?= (?:mg|ug|g|meq)\b)/g) ?? []).map(Number)
+  p.amounts = (p.dose.match(/[\d.]+(?= (?:mg|ug|g|meq)\b)/g) ?? []).map(Number).flatMap(n => n < 1 ? [n, Math.round(n * 1000)] : [n])
   p.marks = p.imprint.toLowerCase().split(';')
   p.clash = !!p.clash
   p.key = p.imprint + '|' + p.base + '|' + p.setid
@@ -30,9 +30,15 @@ const byUse = [...pills].sort((a, b) => b.rx - a.rx)
 const day = `${raw.made.slice(0, 4)}-${raw.made.slice(4, 6)}-${raw.made.slice(6, 8)}`
 $('made').textContent = `${pills.length.toLocaleString()} prescription pills. Government records downloaded ${day}.`
 
-const strength = p => (p.dose.match(/[\d.]+ (?:mg|ug|g|meq|\[iU\]|mL)\b(?:\/[\w.]+)?/g) ?? []).map(s => s.replace('ug', 'mcg').replace(/^\./, '0.')).join(' / ')
+const strength = p => (p.dose.match(/[\d.]+ (?:mg|ug|g|meq|\[iU\]|mL)\b(?:\/[\w.]+)?/g) ?? []).map(s => s.replace(/^(\.0\d*|\.\d+(?= mg$)) mg$/, (all, n) => +n < 0.1 || /THYROXINE/.test(p.base) ? `${+(n * 1000).toFixed(1)} mcg` : all).replace('ug', 'mcg').replace(/^\./, '0.')).join(' / ')
 const generic = p => p.name.toLowerCase().replace(/\s+/g, ' ')
-const title = p => `${generic(p)[0].toUpperCase()}${generic(p).slice(1)} ${strength(p)}`
+const plain = p => {
+  const s = generic(p)
+  // Bottles often drop the salt, except where two salts are two different medicines.
+  const short = /^(metoprolol|hydroxyzine|diclofenac|doxycycline)|,| and /.test(s) ? s : s.replace(/(?<=\w{4}) (hydrochloride|sodium|besylate|bisulfate|calcium|potassium|maleate|bitartrate|fumarate|mesylate|hydrobromide|oxalate|monohydrate)$/, '')
+  return short[0].toUpperCase() + short.slice(1)
+}
+const title = p => `${plain(p)} ${strength(p)}`
 const maker = p => p.makers[0].replace(/ d\/b\/a.*|\(.*?\)/gi, '').replace(/,? (inc|llc|ltd|limited|corp|corporation|co|lp|l\.p|u\.s|usa|us)\b\.?/gi, '').replace(/[,.\s]+$/, '')
 const extra = p => {
   const brand = p.brand && !generic(p).includes(p.brand.toLowerCase().split(' ')[0]) ? p.brand : ''
@@ -40,11 +46,11 @@ const extra = p => {
   return [brand, SPEED[p.rel], like, maker(p)].filter(Boolean).join(', ')
 }
 
-let box = []
+let box = [], trying = location.hash === '#sample'
 try { box = JSON.parse(localStorage.box ?? '[]').map(k => pills.find(p => p.key === k)).filter(Boolean) } catch {}
 
 const sample = () => SAMPLE.map(s => byUse.find(p => s === p.imprint + '|' + p.base)).filter(Boolean)
-if (location.hash === '#sample') box = sample()
+if (trying) box = sample()
 
 function search(q) {
   const words = q.toLowerCase().replace(/(\d)\s*(mg|mcg|g|meq)\b/g, '$1').trim().split(/\s+/).filter(Boolean)
@@ -101,9 +107,9 @@ const cue = f => f.tell
   : '<span class="cant">The stamp can\'t settle this one.</span> Keep it in its own bottle and ask the pharmacist.'
 
 function render() {
-  localStorage.box = JSON.stringify(box.map(p => p.key))
-  $('start').hidden = box.length > 0
-  $('tray').innerHTML = box.length ? `<div class="pills">${box.map((p, i) => `<div class="slot"><button data-drop="${i}" aria-label="Take out ${esc(title(p))}">×</button>${draw(p, { scale: Math.min(7, 124 / (p.mm * 2.4)) })}<div>${esc(title(p))}</div></div>`).join('')}</div>` : ''
+  if (!trying) localStorage.box = JSON.stringify(box.map(p => p.key))
+  $('start').hidden = $('guess').hidden = box.length > 0
+  $('tray').innerHTML = box.length ? `${trying ? '<p>This is an example box. Add a medicine to start your own. <button class="link" id="clear">Close the example</button></p>' : ''}<div class="pills">${box.map((p, i) => `<div class="slot"><button data-drop="${i}" aria-label="Take out ${esc(title(p))}">×</button>${draw(p, { scale: Math.min(7, 124 / (p.mm * 2.4)) })}<div>${esc(title(p))}</div></div>`).join('')}</div>` : ''
   const found = lookalikes(box), sets = groups(found)
 
   $('groups').innerHTML = box.length < 2 ? '' : !sets.length ? '<div class="group"><h2>No look-alikes found among these.</h2><p>Every pair has a different color or shape on record, or is more than 2 mm apart in size.</p></div>' : sets.map(g => {
@@ -118,7 +124,7 @@ function render() {
     const { from, makers, left } = ask.best
     const names = [...new Set(makers.map(m => maker(m.pill)))]
     $('request').innerHTML = `<h2>One request could make it easier.</h2><p>Read this to the pharmacist at your next refill.</p>
-      <p class="say">My ${esc(generic(from))} ${esc(strength(from))} looks like another pill I take. Could you fill it with ${esc(names.join(', or '))}?</p>
+      <p class="say">My ${esc(plain(from).toLowerCase())} ${esc(strength(from))} looks like another pill I take. Could you fill it with ${esc(names.join(', or '))}?</p>
       <p>${left ? `That would leave ${left} look-alike ${left === 1 ? 'pair' : 'pairs'} instead of ${ask.now}.` : 'Then none of these would look alike.'} The pharmacy may not stock them. If not, ask for packs sorted by day and time. Don't change anything yourself.</p>`
   }
 
@@ -130,15 +136,37 @@ function render() {
 document.addEventListener('click', e => {
   const t = e.target
   if (t.dataset.drop) { box.splice(+t.dataset.drop, 1); render() }
+  if (t.closest('[data-guess]')) guess(+t.closest('[data-guess]').dataset.guess)
+  if (t.id === 'mine') { $('find').focus(); $('find').scrollIntoView({ block: 'center' }) }
+  if (t.id === 'clear') { trying = false; box = []; history.replaceState(null, '', location.pathname); guess(); render() }
   if (t.id === 'print') print()
-  if (t.id === 'sample') { box = sample(); render() }
+  if (t.id === 'sample') { trying = true; box = sample(); render() }
   if (t.dataset.tab) {
     document.querySelectorAll('main').forEach(m => { m.hidden = m.id !== t.dataset.tab })
     document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b === t))
   }
 })
 document.addEventListener('change', e => { if (e.target.id === 'held') $('print').disabled = !e.target.checked })
-picker($('find'), $('hits'), p => { if (!box.includes(p)) box.push(p); render(); $('find').focus() })
+picker($('find'), $('hits'), p => {
+  if (trying) { trying = false; box = [] }
+  if (!box.includes(p)) box.push(p)
+  render()
+  $('find').focus()
+})
+
+// The opening question. Both pills are on the market and drawn from their labels.
+const PAIR = [['L16|LEVOTHYROXINE', 'L16', 'Levothyroxine 50 mcg', 'For her thyroid, every morning.'], ['M;0552|OXYCODONE', '0552', 'Oxycodone 5 mg', 'An opioid, for pain after surgery.']]
+function guess(picked) {
+  const done = picked !== undefined
+  $('guess').innerHTML = `<h2>${!done ? 'One is her thyroid pill. One is an opioid.' : picked ? 'That was the opioid.' : 'Right. The stamp tells you.'}</h2>
+    <p>${done ? 'Both are white, round and 6 mm wide. The stamp is how you tell them apart, so we circle it.' : 'Which one should she take this morning?'}</p>
+    <div class="two">${PAIR.map(([key, mark, name, use], i) => {
+      const p = byUse.find(p => key === p.imprint + '|' + p.base)
+      const pill = closeUp(p, mark, { circle: done, line: i === 1 })
+      return `<div>${done ? pill : `<button data-guess="${i}" aria-label="The pill stamped ${mark}">${pill}</button>`}${done ? `<div class="name">${name}</div>${use}` : ''}</div>`
+    }).join('')}</div>${done ? '<button class="main" id="mine">Check my own pills</button>' : ''}`
+}
+guess()
 
 let bottle
 $('color').innerHTML = '<option value="">Not sure</option>' + [...new Set(byUse.map(p => p.color))].slice(0, 24).map(c => `<option value="${c}">${c.toLowerCase().replace(';', ' and ')}</option>`).join('')
@@ -167,7 +195,7 @@ function answer(ruledOut = []) {
   const head = { yes: 'This matches the bottle.', no: 'This is not what the bottle says.', unknown: 'Can\'t tell.' }[r.answer]
   const next = {
     yes: `Same medicine and strength${r.found[0].ob && bottle.ob ? ', and FDA rates them as interchangeable' : ''}. A new look can just mean a new maker.`,
-    no: `Don't take it yet. The stamp belongs to the pill below. ${esc(r.reason[0].toUpperCase() + r.reason.slice(1))}. Call the pharmacy and read them the stamp.`,
+    no: `Don't take it yet. The stamp belongs to ${r.found.length > 1 ? 'one of these pills' : 'the pill below'}. ${esc(r.reason[0].toUpperCase() + r.reason.slice(1))}. Call the pharmacy and read them the stamp.`,
     unknown: `${esc(r.reason[0].toUpperCase() + r.reason.slice(1))}. Call the pharmacy and read them the stamp.`
   }[r.answer]
   $('answer').className = r.answer

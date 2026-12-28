@@ -111,6 +111,31 @@ Written 2026-12-28, before running it on the test group.
 
 `bench/prevent.js` runs all of it.
 
+## A new refill exam
+
+Written 2026-12-28, before scoring it. The cases in `bench/exam.json` were made and saved first, by `bench/exam.py`, which uses none of the tool's code.
+
+**What is new about it.** Every earlier refill test put a pill with more than 1,000 Medicaid fills in the hand. This one only uses the pills below that line. Each medicine and strength counts once in each group, so common drugs with many makers can't fill the table. The right answers are RxNorm codes the tool never reads.
+
+| In the hand | Cases |
+|---|---|
+| Right refill with a different stamp | 876 |
+| Same drug, wrong strength or release | 1,180 |
+| Different medicine that looks the same | 1,584 |
+| Different medicine that shares a mark | 1,481 |
+
+**How people type.** Each case is asked as printed, with one side only, with one letter wrong, and with the color a shade off.
+**Compared with.** An exact stamp lookup, matching color, shape and size to the last bottle, the closest stamp by edit distance, and two older versions of this tool.
+
+| Check | Pass mark |
+|---|---|
+| Wrong pill gets a yes, stamp typed as printed | under 0.5% |
+| Wrong pill gets a yes, with any of the typing mistakes | under 1% |
+| Right pill gets a no, stamp typed as printed | under 5% |
+| Wrong yes answers against each simpler method, as printed | fewer |
+
+How often it says "can't tell" has no pass mark, but it gets reported, since a tool that never answers would pass the rest.
+
 ## Against a chatbot
 
 Asking a chatbot is what many people would do instead. We drew 24 refill questions with a fixed seed (`bench/questions.py`) and put them to Claude Sonnet 5.6 with web search on 2026-12-28. Each question gave the bottle's label and the new pill's color, shape, size and stamp. The right answers for the first 16 come from RxNorm. Every question and full reply is in `bench/answers-claude-sonnet-5-6.json`.

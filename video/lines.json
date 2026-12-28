@@ -1,0 +1,18 @@
+[
+ ["open", "One of these is her thyroid pill. The other is an opioid. Which one should she take this morning?"],
+ ["reveal", "This one. Look for L16."],
+ ["real", "Both pills are sold in the United States. Both are white, round, and six millimeters wide. The stamp tells them apart, but nobody tells her which part to look at."],
+ ["lancet", "This kind of mix-up has happened. In 2005, The Lancet reported a pill box that held a diabetes tablet in place of a blood pressure tablet. They carried the same marks."],
+ ["type", "Same Pill checks all of your medicines at once. You type what the bottle says."],
+ ["groups", "It finds the ones that look alike, and circles the one mark to check on each."],
+ ["card", "Then it prints a card to keep with the pills. There's no account, and the list stays on your device."],
+ ["request", "It also writes one request for the pharmacist. Here, a different maker for one medicine cuts six look-alike pairs to three."],
+ ["bottle", "Next month, a refill looks different. The bottle says clopidogrel. The new pill is pink, and says 894."],
+ ["ask", "Same Pill won't say yes yet. A blood thinner called apixaban has the same 894, with a 5 on the back. So it asks her to turn the pill over."],
+ ["no", "There is a 5. So this is not what the bottle says, and she calls the pharmacy."],
+ ["how", "Behind this are 15,606 prescription pills from government records. The solver looks for marks that still work when a pill is upside down, or a letter is worn, and that can't be confused, like a zero and a C. When no mark is safe, it says so."],
+ ["lists", "I tested it on the real medicine lists of 2,049 older adults. 39 percent had at least two pills that look alike. It found a mark for 98 percent of those pills, and a separate checking program found no wrong marks."],
+ ["refills", "I also graded about 78,000 refill answers against a separate government list. More than 99 percent agreed."],
+ ["limits", "It doesn't cover pills you buy without a prescription. It won't name a loose pill. And nobody has measured yet how many mistakes it prevents. When it isn't sure, it sends you to a pharmacist."],
+ ["end", "Same Pill. Know which one you're holding."]
+]

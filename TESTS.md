@@ -74,11 +74,15 @@ All 693 pills on a shared stamp get "can't tell". So do all but 17 of 10,102 tri
 
 This grading was used to find and fix those mistakes, so it isn't a held-out score.
 
-After that we noticed the tool also said "can't tell" when every pill with the typed stamp was some other medicine. It now says no to those. That turned 3,034 of the 10,372 cases into a no, and none into a yes.
+After that we noticed the tool also said "can't tell" when every pill with the typed stamp was some other medicine. It now says no to those. A later review found that this also said no to some right pills when only one side was typed and the color was a little off, like trazodone `PLIVA;433` typed as `PLIVA` and yellow. So if the bottle's own medicine also has that mark, it asks for the rest of the stamp first. Now 1,621 of the 10,372 cases get a no, 8,751 get "can't tell", and none get a yes.
 
 **What the reviewer broke next.** This one was on the page, where no test was looking. Check a levothyroxine bottle against `L16` and you get a yes. Change the stamp to `0552`, which is oxycodone, and check again. The page hit an error and left the old green yes on the screen. Now the old answer is cleared as soon as anything changes, and one side of a stamp gets a real answer. `bench/page.mjs` clicks through the page itself and covers this case.
 
 A yes also comes with a warning now when another medicine is one easily misread letter away. Topiramate 50 mg is `ZD 15` and paroxetine 10 mg is `ZC 15`, both small white round pills from the same maker.
+
+That warning also reads the stamp upside down and with its parts in another order. It shows up on 330 of 5,750 yes answers for common pills.
+
+**A bad guess in the search.** We added help for misspelled names, and it offered only clonidine, a blood pressure medicine, to someone typing `clonipin` for Klonopin. It now compares brand names too, lists every close name, and says there was no exact match.
 
 **Still wrong.** It says no to some true refills when two makers file the ingredient names or strengths differently. Two examples are oseltamivir 75 mg `H;5` given `S2`, and mixed amphetamine salts 5 mg `NP007;5` given `5;M`.
 

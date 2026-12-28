@@ -66,8 +66,14 @@
   "seconds": 6.5
  },
  {
+  "id": "close",
+  "say": "Even a match gets a second look. This stamp says ZD 15. One worn letter away, ZC 15 is a different medicine, so it warns her.",
+  "show": "Even a match gets a second look. One worn letter away, ZC 15 is a different medicine.",
+  "seconds": 10
+ },
+ {
   "id": "how",
-  "say": "Behind this are 15,606 prescription pills from government records. The solver looks for marks that still work when a pill is upside down, or a letter is worn, and that can't be confused, like a zero and a C. When no mark is safe, it says so.",
+  "say": "Behind this are 15,606 prescription pills from government records. The solver looks for marks that still work when a pill is upside down, or a letter is worn. It warns you when it's close, and says so when no mark is safe.",
   "show": "",
   "seconds": 8
  },

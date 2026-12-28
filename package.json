@@ -1,1 +1,7 @@
-{ "name": "same-pill", "private": true, "type": "module", "scripts": { "test": "node --test" } }
+{
+  "name": "same-pill",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "test:page": "node bench/page.mjs http://localhost:8000/" },
+  "devDependencies": { "playwright-core": "^1.57.0" }
+}

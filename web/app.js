@@ -54,8 +54,18 @@ const sample = () => SAMPLE.map(s => byUse.find(p => s === p.imprint + '|' + p.b
 if (trying) box = sample()
 
 const SHORT = { hctz: 'hydrochlorothiazide', asa: 'aspirin', apap: 'acetaminophen', tmp: 'trimethoprim', smx: 'sulfamethoxazole', ntg: 'nitroglycerin' }
-const SHOP = /^(tylenol|advil|motrin|aleve|aspirin|bayer|excedrin|benadryl|claritin|zyrtec|allegra|vitamin|calcium|iron|melatonin|tums|pepto|imodium|sudafed|mucinex|dulcolax|colace|senna|fish oil|magnesium)\b/i
-const names = new Set(byUse.map(p => generic(p).split(/[ ,]/)[0]))
+const SHOP = /^(acetaminophen|ibuprofen|naproxen|loratadine|cetirizine|fexofenadine|diphenhydramine|famotidine|omeprazole|loperamide|guaifenesin|docusate|bisacodyl|tylenol|advil|motrin|aleve|aspirin|bayer|excedrin|benadryl|claritin|zyrtec|allegra|vitamin|calcium|iron|melatonin|tums|pepto|imodium|sudafed|mucinex|dulcolax|colace|senna|fish oil|magnesium)\b/i
+const first = s => s.toLowerCase().split(/[ ,]/)[0]
+const names = new Set(byUse.flatMap(p => [first(p.name), first(p.brand), first(p.like)]).filter(n => n.length > 4))
+
+// Every name one or two letters off, never only the closest, since Klonopin and clonidine are easy to mix up too.
+function guesses(q) {
+  const word = q.toLowerCase().trim().split(/\s+/)[0]
+  if (word.length < 6) return []
+  const near = [...names].map(n => [distance(word, n), n]).filter(([d]) => d <= 2).sort((a, b) => a[0] - b[0]).slice(0, 6)
+  const each = near.map(([, n]) => byUse.filter(p => [p.name, p.brand, p.like].some(x => first(x) === n)).slice(0, 2))
+  return [...new Set([0, 1].flatMap(i => each.map(e => e[i])).filter(Boolean))]
+}
 
 function search(q) {
   const asked = q.toLowerCase().replace(/(\d)\s*(mg|mcg|g|meq)\b/g, '$1').trim().split(/\s+/).filter(Boolean).map(w => SHORT[w] ?? w)
@@ -64,12 +74,7 @@ function search(q) {
   const has = (p, w) => /^[\d.]+$/.test(w) ? p.amounts.includes(+w) || p.marks.includes(w) : p.words.includes(w)
   const stamped = byStamp(q, byUse)
   const starts = p => generic(p).startsWith(asked[0]) || p.brand.toLowerCase().startsWith(asked[0])
-  let rest = byUse.filter(p => asked.every(w => has(p, w)))
-  if (!rest.length && !stamped.length && asked[0].length > 5) {
-    // One or two wrong letters in the name.
-    const close = [...names].map(n => [distance(asked[0], n), n]).filter(([d]) => d <= 2).sort((a, b) => a[0] - b[0])
-    if (close.length) rest = byUse.filter(p => generic(p).startsWith(close[0][1]) && asked.slice(1).every(w => has(p, w)))
-  }
+  const rest = byUse.filter(p => asked.every(w => has(p, w)))
   return [...new Set([...stamped, ...rest.filter(starts), ...rest])]
 }
 
@@ -77,13 +82,15 @@ function picker(input, list, pick) {
   let hits = [], at = -1
   const show = () => {
     hits = search(input.value).slice(0, 8)
+    const guessed = !hits.length
+    if (guessed) hits = guesses(input.value).slice(0, 8)
     at = -1
     const stamped = byStamp(input.value, pills)
     const mixed = stamped.some(p => !sameMedicine(p, stamped[0]) && p.base !== stamped[0].base)
-    list.innerHTML = (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
+    list.innerHTML = (guessed && hits.length ? '<li class="warn"><b>No exact match. Did you mean one of these?</b> They are different medicines, so go by the name on the bottle.</li>' : '') + (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
       hits.map((p, i) => `<li role="option" data-i="${i}">${draw(p, { scale: Math.min(6, 80 / (p.mm * 2.4)) })}<span>${esc(title(p))}<small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</small></span></li>`).join('') +
       (input.value.trim().length > 2 && !hits.length ? '<li class="warn">Nothing found. Try only the first letters of the name.</li>' : '') +
-      (SHOP.test(input.value.trim()) ? '<li class="warn">Pills sold without a prescription aren\'t in these records, so this can\'t check them.</li>' : '')
+      (SHOP.test(input.value.trim()) ? '<li class="warn">Shop-bought versions aren\'t in these records, so this can\'t check them.</li>' : '')
     input.setAttribute('aria-expanded', hits.length > 0)
   }
   const take = i => { const p = hits[i]; input.value = ''; show(); pick(p) }

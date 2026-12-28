@@ -24,7 +24,7 @@ Open `http://localhost:8000/#sample` for a sample pill box. There is no server a
 
 It has happened. In 2005 [a case report in The Lancet](https://doi.org/10.1016/S0140-6736(05)66873-0) described a pill box holding a diabetes tablet in place of a blood pressure tablet. The two came from different makers and carried the same marks.
 
-On 2,049 lists of real people aged 65 and over, 39% had at least two pills with the same color and shape and within 2 mm in size. Those are odds, not photos. The survey says which medicines people take, and we draw the strength and maker by how often Medicaid paid for each one in 2025.
+On 2,049 lists of real people aged 65 and over, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after we fixed the solver, and [TESTS.md](TESTS.md) has the first run too. Those are odds, not photos. The survey says which medicines people take, and we draw the strength and maker by how often Medicaid paid for each one in 2025.
 
 We don't know how many mistakes this prevents. Nobody has tested that.
 
@@ -33,7 +33,7 @@ We don't know how many mistakes this prevents. Nobody has tested that.
 1. **Records.** `data/pills.py` reads color, shape, size and stamp out of the labels on DailyMed. `data/build.py` joins them to the FDA product list and the Orange Book, which gives 15,606 distinct prescription pills.
    `data/sides.py` reads which side of the pill each mark is on, for the 492 common pills whose label says so clearly.
 2. **Fewest marks.** `web/lib/tell.js` looks for one mark no look-alike has, then for two. It allows for pills held upside down, worn stamps and characters that look the same, such as 0 and C. When nothing is safe it says so.
-3. **Refills.** `web/lib/refill.js` says yes only when the drug, strength and release match, FDA rates the two as interchangeable where it has a rating, and no other medicine fits the stamp. If another medicine is one misread letter away, it says which one.
+3. **Refills.** `web/lib/refill.js` says yes only when the drug, strength and release match, FDA rates the two as interchangeable where it has a rating, and no other medicine fits the stamp. If misreading a letter or two would make it another medicine, it says which one.
 4. **One request.** `web/lib/swap.js` tries every maker of every medicine on the list and picks the single change that leaves the fewest look-alikes. It leaves out medicines where a small change in dose can matter, such as levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. The list is in the code and no pharmacist has reviewed it.
 
 ## Tests

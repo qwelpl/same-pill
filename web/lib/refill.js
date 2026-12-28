@@ -1,4 +1,4 @@
-import { misread, shapeClass } from './tell.js'
+import { flipped, misread, shapeClass } from './tell.js'
 
 const WATER = /\b(ANHYDROUS|HEMIHYDRATE|MONOHYDRATE|DIHYDRATE|TRIHYDRATE|SESQUIHYDRATE)\b/g
 
@@ -68,17 +68,18 @@ export function check(bottle, seen, pills) {
   const close = found.filter(right)
   const meds = list => list.filter((p, i) => list.findIndex(q => sameMedicine(p, q)) === i)
 
-  const more = fuller(seen.stamp, pills).filter(right)
+  const longer = fuller(seen.stamp, pills), more = longer.filter(right)
+  // Half a stamp fits the bottle's medicine too, so ask for the rest before saying no.
+  const half = longer.some(p => p.base === bottle.base)
   if (!found.length) {
+    if (half) return { answer: 'unknown', reason: 'that is only part of a stamp', found: [], more: true }
     if (!more.length) return { answer: 'unknown', reason: 'no pill on record has this stamp', found }
-    return more.some(p => p.base === bottle.base)
-      ? { answer: 'unknown', reason: 'that is only part of a stamp', found: [], more: true }
-      : { answer: 'no', reason: 'different medicine', found: meds(more) }
+    return { answer: 'no', reason: 'different medicine', found: meds(more) }
   }
   if (!close.length)
     return { answer: 'unknown', reason: 'the stamp is on record but not with this color and shape', found: meds(found) }
   const maybe = [...close, ...more]
-  if (maybe.length > 1 && maybe.every(p => p.base !== bottle.base))
+  if (!half && maybe.length > 1 && maybe.every(p => p.base !== bottle.base))
     return { answer: 'no', reason: 'different medicine', found: meds(maybe) }
   // 894 is a full stamp on one pill and half of the stamp on another, and both are pink.
   // A yes has to wait until the person has looked at those and said no to each.
@@ -95,13 +96,21 @@ export function check(bottle, seen, pills) {
     : { answer: 'no', reason: why(all[0], bottle), found: all }
 }
 
+// A stamp can be read with its parts in any order, or upside down.
+function readings(imprint) {
+  const parts = squash(imprint).split(' ').slice(0, 4)
+  return [...new Set(readOrders(parts).map(o => o.join('')).flatMap(s => [s, flipped(s)]).filter(Boolean))]
+}
+const readOrders = parts => parts.length < 2 ? [parts] : parts.flatMap((p, i) => readOrders(parts.toSpliced(i, 1)).map(rest => [p, ...rest]))
+
 // Other medicines this one would become if a single worn letter were misread.
 const lengths = new WeakMap()
 function nearly(pill, pills) {
   const key = p => p.color + joined(p.imprint).length
   if (!lengths.has(pills)) lengths.set(pills, Map.groupBy(pills, key))
   const out = lengths.get(pills).get(key(pill)).filter(p => shapeClass(p.shape) === shapeClass(pill.shape) && Math.abs(p.mm - pill.mm) <= 2 &&
-    p.base !== pill.base && misread(joined(p.imprint), joined(pill.imprint)))
+    p.base !== pill.base && joined(p.imprint) !== joined(pill.imprint) && readings(p.imprint).some(r => r === joined(pill.imprint) || misread(r, joined(pill.imprint))))
+    .sort((a, b) => (b.rx ?? 0) - (a.rx ?? 0))
   return out.filter((p, i) => out.findIndex(q => sameMedicine(p, q)) === i)
 }
 

@@ -72,6 +72,15 @@ const doing = {
     await at('point', '#ask')
     await at('look', '#answer')
   },
+  close: async () => {
+    await page.evaluate(() => app().scrollTo(0, 0))
+    await at('type', '#bottle', 'topiramate 50 zydus')
+    await at('point', '#bottles li[data-i]')
+    await at('look', '#chosen')
+    await at('type', '#stamp', 'ZD 15')
+    await page.evaluate(() => { const d = app().document; d.querySelector('#color').value = 'WHITE'; d.querySelector('#ask').click() })
+    await at('look', '#answer')
+  },
   how: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'how') },
   lists: async () => at('show', 'lists'),
   limits: async () => at('show', 'limits'),

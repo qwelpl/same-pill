@@ -22,7 +22,12 @@ export function flipped(mark) {
 }
 
 // Same stamp except for characters that are easy to misread, like ZD 15 and ZC 15.
-export const misread = (a, b) => a !== b && a.length === b.length && [...a].every((c, i) => c === b[i] || TWINS.some(t => t.includes(c) && t.includes(b[i])))
+// More than half the letters misread at once isn't worth a warning.
+export function misread(a, b) {
+  if (a === b || a.length !== b.length) return false
+  const off = [...a].map((c, i) => [c, b[i]]).filter(([x, y]) => x !== y)
+  return off.length <= Math.max(1, a.length >> 1) && off.every(([x, y]) => TWINS.some(t => t.includes(x) && t.includes(y)))
+}
 
 const swap = (a, b) => a === b ? 0 : TWINS.some(t => t.includes(a) && t.includes(b)) ? TWIN_COST : 1
 

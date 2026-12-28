@@ -79,7 +79,7 @@
  },
  {
   "id": "lists",
-  "say": "I tested it on medicine lists from 2,049 older adults, with strengths and makers drawn by how common they are. 39 percent had at least two pills that look alike, and it found a mark for 98 percent of those pills.",
+  "say": "I tested it on medicine lists from 2,049 older adults who take two or more prescriptions, with strengths and makers drawn by how common they are. 39 percent had at least two pills that look alike, and it found a mark for 98 percent of those pills.",
   "show": "",
   "seconds": 9.5
  },

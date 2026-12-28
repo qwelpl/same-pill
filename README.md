@@ -24,7 +24,7 @@ Open `http://localhost:8000/#sample` for a sample pill box. There is no server a
 
 It has happened. In 2005 [a case report in The Lancet](https://doi.org/10.1016/S0140-6736(05)66873-0) described a pill box holding a diabetes tablet in place of a blood pressure tablet. The two came from different makers and carried the same marks.
 
-On 2,049 lists of real people aged 65 and over, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after we fixed the solver, and [TESTS.md](TESTS.md) has the first run too. Those are odds, not photos. The survey says which medicines people take, and we draw the strength and maker by how often Medicaid paid for each one in 2025.
+On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after we fixed the solver, and [TESTS.md](TESTS.md) has the first run too. Those are odds, not photos. The survey says which medicines people take, and we draw the strength and maker by how often Medicaid paid for each one in 2025.
 
 We don't know how many mistakes this prevents. Nobody has tested that.
 

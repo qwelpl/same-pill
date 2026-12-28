@@ -1,27 +1,33 @@
 [
  {
   "id": "open",
-  "say": "One is for her blood pressure. One is for diabetes. Which is which?",
-  "show": "One is for her blood pressure. One is for diabetes. Which is which?",
-  "seconds": 5.5
+  "say": "Which one of these is for blood pressure?",
+  "show": "Which one is for blood pressure?",
+  "seconds": 4.5
  },
  {
   "id": "reveal",
-  "say": "Only the stamp tells you. Both are white, round and eight millimeters wide.",
+  "say": "Only the stamp tells you. Both are white, round and eight millimeters wide. The other one is for diabetes.",
   "show": "Only the stamp tells you. Both are white, round and 8 mm wide.",
   "seconds": 5
  },
  {
+  "id": "moves",
+  "say": "Now add a muscle relaxer. It says APO too, so APO stops working, and the mark to check moves. A search looks up one pill. Same Pill compares all of yours.",
+  "show": "Add one more pill. Two say APO now, so the mark to check moves. A search looks up one pill. This compares them all.",
+  "seconds": 8.5
+ },
+ {
   "id": "orange",
-  "say": "But another maker sells the same blood pressure pill in orange. The FDA rates the two as interchangeable.",
-  "show": "Another maker sells the same blood pressure pill in orange. FDA rates the two as interchangeable.",
-  "seconds": 7
+  "say": "Better still, make them look different. Another maker sells the same blood pressure pill in orange. The FDA rates the two as interchangeable.",
+  "show": "Or make them look different. Another maker sells the same blood pressure pill in orange.",
+  "seconds": 6.5
  },
  {
   "id": "counter",
-  "say": "So the pharmacy could stop the mix-up before it starts. Same Pill looks at everything one person takes. This list has two pairs that look alike.",
-  "show": "So the pharmacy can prevent this. Same Pill checks everything one person takes. This list has two look-alike pairs.",
-  "seconds": 8
+  "say": "At the pharmacy, Same Pill looks at everything one person takes. This list has two pairs that look alike.",
+  "show": "At the pharmacy, Same Pill looks at everything one person takes. This list has two look-alike pairs.",
+  "seconds": 6.5
  },
  {
   "id": "picks",
@@ -37,7 +43,7 @@
  },
  {
   "id": "result",
-  "say": "I tested this on the medicine lists of 2,076 older adults, with two makers of each medicine in stock. With the most common maker, 37 percent had pills that look alike. With Same Pill, 23 percent. This is a simulation, because real shelves aren't public.",
+  "say": "I tested this on the medicine lists of 2,076 older adults, with two makers of each medicine in stock. With the most common maker, 37 percent had pills that look alike. Choosing one medicine at a time got that to 28. Same Pill, looking at the whole list, got it to 23. This is a simulation, because real shelves aren't public.",
   "show": "",
   "seconds": 11
  },

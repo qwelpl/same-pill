@@ -12,50 +12,50 @@
 </head>
 <body>
 <header class="noprint">
-  <h1>Same Pill</h1>
+  <h1><button class="link" data-tab="home">Same Pill</button></h1>
   <nav>
-    <button data-tab="box" aria-pressed="true">My pills</button>
-    <button data-tab="counter" aria-pressed="false">For the pharmacy</button>
-    <button data-tab="refill" aria-pressed="false">Check a refill</button>
-    <button data-tab="about" aria-pressed="false">Limits and sources</button>
+    <button data-tab="box" aria-pressed="false">My pills</button>
+    <button data-tab="refill" aria-pressed="false">Refills</button>
+    <button data-tab="counter" aria-pressed="false">Pharmacy</button>
   </nav>
   <button class="link" id="bigger">Larger text</button>
 </header>
-<p id="notice">Not medical advice. No pharmacist has reviewed this tool. Ask yours before you change anything, and keep taking your medicine while you ask.</p>
+<p id="notice">Not medical advice. Not reviewed by a pharmacist.</p>
 
-<main id="box">
-  <section id="guess" class="noprint" hidden aria-live="polite"></section>
+<main id="home" class="noprint" aria-live="polite"></main>
+
+<main id="box" hidden>
   <section class="entry noprint">
-    <h2>Find the look-alikes in your own pills.</h2>
-    <label for="find">Type a medicine from its bottle, or the letters stamped on the pill</label>
-    <input id="find" autocomplete="off" spellcheck="false" placeholder="amlodipine 5 cipla" role="combobox" aria-expanded="false" aria-controls="hits">
+    <h2>What do you take?</h2>
+    <label for="find">Medicine name, or the letters on the pill</label>
+    <input id="find" autocomplete="off" spellcheck="false" placeholder="amlodipine 5" role="combobox" aria-expanded="false" aria-controls="hits">
     <ul id="hits" role="listbox"></ul>
-    <p id="start">No bottles nearby? <button class="link" id="sample">Open a sample pill box</button></p>
+    <p id="start"><button class="link" id="sample">Try a sample list</button></p>
   </section>
   <section id="tray" class="noprint" aria-live="polite"></section>
   <section id="groups" aria-live="polite"></section>
-  <section id="request" class="noprint" aria-live="polite"></section>
-  <section id="card"></section>
+  <details id="request" class="noprint"><summary>Ask for a different look</summary><div></div></details>
+  <details id="card"><summary class="noprint">Print a card</summary><div></div></details>
 </main>
 
 <main id="counter" class="noprint" hidden>
-  <h2>Fill the whole list so nothing looks alike.</h2>
-  <p>Many medicines come from several makers that FDA rates as interchangeable. Tick what you have in stock, and this finds the set with the fewest look-alikes for this person.</p>
+  <h2>Fill it so nothing looks alike.</h2>
   <label for="add">Add a medicine</label>
   <input id="add" autocomplete="off" spellcheck="false" placeholder="clonidine 0.1">
   <ul id="adds" role="listbox"></ul>
   <div id="fill" aria-live="polite"></div>
-  <section id="stocklist"></section>
+  <details id="shelf"><summary>Change what's in stock</summary><div></div></details>
+  <details><summary>If you stock one maker of each</summary><div id="stocklist"></div></details>
 </main>
 
 <main id="refill" class="noprint" hidden>
-  <h2>Does the pill in your hand match the bottle?</h2>
+  <h2>Is this the right pill?</h2>
   <label for="bottle">What does the bottle say?</label>
   <input id="bottle" autocomplete="off" spellcheck="false" placeholder="bupropion 150 xl">
   <ul id="bottles" role="listbox"></ul>
   <div id="hand" hidden>
     <p id="chosen"></p>
-    <label for="stamp">Every letter and number on the new pill, front and back</label>
+    <label for="stamp">Letters on the pill, front and back</label>
     <input id="stamp" autocomplete="off" spellcheck="false">
     <label for="color">Its color</label>
     <select id="color"></select>
@@ -70,13 +70,17 @@
   <h2>What this can't do</h2>
   <ul class="plain">
     <li>It isn't medical advice. No pharmacist or doctor has reviewed it.</li>
-    <li>It reads what makers filed with the US government. It has never seen your pills.</li>
-    <li>It only knows prescription pills. Aspirin, Tylenol, vitamins and other shop-bought pills aren't here, so it can't tell you if one of those looks like your medicine.</li>
-    <li>Drawings are made from those records. Letters may sit in a different place on the real pill.</li>
-    <li>It won't name a loose pill you found. If you don't know where a pill came from, don't take it. A pharmacist can check it.</li>
-    <li>Some different medicines carry the same stamp. When that happens it says it can't tell.</li>
-    <li>A pill that isn't listed is not proof of a problem, and a match is not proof a pill is safe for you.</li>
-    <li>Keep taking your medicine while you sort this out. Your pharmacist can settle any doubt.</li>
+    <li>It goes by government records. It has never seen your pills, and a match is not proof a pill is safe for you.</li>
+    <li>Shop-bought pills and vitamins aren't here.</li>
+    <li>It won't name a loose pill. If you don't know where a pill came from, don't take it.</li>
+    <li>Letters may sit somewhere else on the real pill.</li>
+    <li>Keep taking your medicine while you ask the pharmacist.</li>
+  </ul>
+  <h2>How well it works</h2>
+  <ul class="plain">
+    <li>Of 4,245 wrong pills, it said yes to none. Looking up the stamp alone said yes to 84. Same Pill left 9% of all the pills we tried without an answer.</li>
+    <li>In a simulation with two makers in stock, 37% of older adults got look-alike pills. With Same Pill choosing, 23% did.</li>
+    <li>Nobody has measured how many mistakes it prevents.</li>
   </ul>
   <h2>Where the facts come from</h2>
   <ul class="plain">
@@ -88,6 +92,6 @@
   <p>Your list stays on this device.</p>
 </main>
 <dialog id="big" class="noprint" aria-label="Larger drawing"></dialog>
-<footer class="noprint" id="made"></footer>
+<footer class="noprint"><button class="link" data-tab="about">Limits and sources</button><span id="made"></span></footer>
 </body>
 </html>

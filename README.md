@@ -1,10 +1,16 @@
 # Same Pill
 
-**One is for her blood pressure. One is for diabetes. Which is which?**
+**Which one is for blood pressure?**
 
-![Two white round pills side by side, one stamped U 135 and one stamped GLP 10](shots/open.png)
+![Two white round pills side by side, one stamped U 135 and one stamped APO](shots/open.png)
 
-Both are sold in the US. Both are white, round and 8 mm wide. Another maker sells the same blood pressure pill in orange, and FDA rates the two as interchangeable. So the mix-up can be avoided before the bottle is filled.
+Both are sold in the US. Both are white, round and 8 mm wide. Look for APO and you know which is the diabetes pill, until a third pill says APO too.
+
+![Three white pills with 135, GLP and TI-4 circled](shots/moves.png)
+
+A search can look up one pill. Which mark is safe to check depends on every other pill the person takes, and it changes when one is added. Same Pill works that out.
+
+It can also stop the problem before the bottle is filled. Another maker sells the same blood pressure pill in orange, and FDA rates the two as interchangeable.
 
 ![The blood pressure pill is now orange](shots/orange.png)
 
@@ -12,7 +18,7 @@ Same Pill looks at everything one person takes. For the pharmacy, it picks among
 
 ![Six pills with two look-alike pairs, then the same list with none after two maker changes](shots/pharmacy.png)
 
-In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. With Same Pill choosing, 23% did.
+In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Picking one medicine at a time got that to 28%. Same Pill, looking at the whole list at once, got it to 23%.
 
 Try it at https://same-pill.vercel.app. It is not medical advice and no pharmacist has reviewed it.
 
@@ -58,6 +64,7 @@ It pays for the zero by sending people to the pharmacist when it isn't sure. The
 ```
 node --test
 node bench/exam.js
+node bench/simple.js <lists>
 node bench/traps.js
 node bench/page.mjs http://localhost:8000/
 ```

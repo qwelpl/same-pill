@@ -10,6 +10,9 @@
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 19px/1.45 Atkinson, Verdana, sans-serif; }
 header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 32px; padding: 16px max(20px, calc(50vw - 500px)); border-bottom: 2px solid var(--ink); }
 h1 { font-size: 24px; margin: 0; letter-spacing: -.01em; }
+header { align-items: center; }
+h1 .link { text-decoration: none; color: var(--ink); padding: 0; }
+#bigger { margin-left: auto; }
 nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 nav button { all: unset; cursor: pointer; padding: 6px 0; color: var(--soft); border-bottom: 3px solid transparent; }
 nav button[aria-pressed=true] { color: var(--ink); border-color: var(--pen); }
@@ -41,20 +44,19 @@ small { color: var(--soft); font-size: 16px; display: block; }
 .slot button:focus-visible { outline: 3px solid #fff; }
 .slot svg { max-width: 100%; }
 
-.two { display: grid; grid-template-columns: 1fr 1fr; background: var(--tray) repeating-linear-gradient(90deg, #ffffff0d 0 2px, transparent 2px 26px); border-radius: 4px; padding: 30px 20px 26px; margin-top: 18px; color: #fff; text-align: center; }
-.two svg { width: min(290px, 100%); }
+.two { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--tray) repeating-linear-gradient(90deg, #ffffff0d 0 2px, transparent 2px 26px); border-radius: 4px; padding: 30px 20px 26px; margin-top: 18px; color: #fff; text-align: center; }
+.two svg { width: min(290px, 100%, 36vh); }
 .two button { all: unset; cursor: pointer; border-radius: 50%; }
 .two button svg { display: block; transition: transform .15s; }
 .two button:hover svg { transform: translateY(-5px); }
 .two button:focus-visible { outline: 4px solid #fff; }
 .two .name { margin-top: 6px; }
 /* 6 mm next to 8 mm */
-.six svg { width: min(218px, 75%); margin-bottom: 26px; }
+.six svg { width: min(218px, 75%, 27vh); margin-bottom: 26px; }
 .two { align-items: end; }
-#guess .main + .link { margin-left: 4px; }
-#guess { margin-bottom: 48px; }
-#guess h2 { font-size: clamp(32px, 5.4vw, 54px); margin-bottom: 10px; }
-#guess p { font-size: 22px; margin: 0; }
+#home .main + .link { margin-left: 4px; }
+#home h2 { font-size: clamp(32px, 5.4vw, 54px); margin-bottom: 10px; }
+#home p { font-size: 22px; margin: 0; max-width: none; }
 .pen { stroke-dasharray: 100; animation: pen .5s ease-out; }
 @keyframes pen { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .pen { animation: none; } .two button svg { transition: none; } }
@@ -71,10 +73,9 @@ small { color: var(--soft); font-size: 16px; display: block; }
 .careful { border-left: 6px solid var(--amber); padding: 4px 0 4px 16px; margin: 20px 0 0; max-width: 700px; }
 .cant { color: var(--amber); font-weight: 700; }
 
-#request:not(:empty) { border-top: 2px solid var(--ink); padding-top: 18px; margin-bottom: 40px; }
 .say { border-left: 6px solid var(--tray); padding: 4px 0 4px 18px; font-size: 22px; max-width: 700px; margin: 14px 0; }
 
-#card:not(:empty) { border: 2px solid var(--ink); background: #fff; padding: 22px 24px; }
+#card > div { border: 2px solid var(--ink); background: #fff; padding: 22px 24px; }
 #card h2 { font-size: 26px; margin-bottom: 4px; }
 #card table { width: 100%; border-collapse: collapse; margin: 14px 0; }
 #card td { border-top: 1px solid var(--ink); padding: 8px 10px 8px 0; vertical-align: middle; }
@@ -93,7 +94,7 @@ footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 40px; color: var(--s
 @container (max-width: 560px) {
   h2 { font-size: 26px; }
   .slot { width: calc(50% - 3px); }
-  #card { padding: 14px; }
+  #card > div { padding: 14px; }
   #card table, #card tbody { display: block; }
   #card tr { display: grid; grid-template-columns: minmax(60px, 116px) minmax(0, 1fr); border-top: 1px solid var(--ink); padding: 8px 0; }
   #card td, #card td:first-child, #card td:last-child { border: 0; width: auto; padding: 2px 12px 2px 0; }
@@ -118,10 +119,9 @@ legend { font-weight: 700; float: left; width: 100%; padding: 0; }
 fieldset > * + * { clear: both; }
 fieldset p { font-size: 17px; margin: 6px 0; }
 .tick span { display: inline-grid; min-width: 84px; justify-items: start; }
-#stocklist { border-top: 2px solid var(--ink); margin-top: 44px; padding-top: 24px; }
 #stocklist td { vertical-align: middle; }
 @container (max-width: 520px) { #stocklist td { padding-right: 8px; font-size: 16px; } }
-#notice { margin: 0; padding: 10px max(20px, calc((100vw - 1000px) / 2)); background: #fff3d6; border-bottom: 1px solid #d9b45b; font-size: 17px; max-width: none; }
+#notice { margin: 0; padding: 8px max(20px, calc((100vw - 1000px) / 2)); background: #fff3d6; font-size: 18px; font-weight: 700; max-width: none; }
 @container (max-width: 520px) { #stocklist td { padding-right: 5px; } #stocklist td:nth-child(3) { display: none; } #stocklist table { width: 100%; table-layout: fixed; } #stocklist td { overflow-wrap: anywhere; } #stocklist svg { max-width: 100%; } }
 .slot .look { margin: 0 auto; }
 .look { all: unset; cursor: zoom-in; display: block; width: 100%; }
@@ -141,3 +141,14 @@ fieldset p { font-size: 17px; margin: 6px 0; }
   #stocklist tr { border-top: 1px solid var(--line); padding: 8px 0; }
   .tick { flex-wrap: wrap; row-gap: 0; padding: 8px 0; }
 }
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; padding: 16px 0; font-weight: 700; font-size: 20px; }
+details > div { padding-bottom: 22px; }
+.go { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: center; margin-top: 22px; }
+.go .main { margin: 0; font-size: 22px; }
+footer { display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: center; }
+#counter .turn + .plain { margin: 20px 0; }
+@media print { #card > div { border: 0; padding: 0; } }
+@container (max-width: 560px) { .two { padding: 22px 8px 18px; font-size: 15px; } .two .name { font-size: 18px; } }
+@media (max-width: 560px) { header { gap: 2px 20px; padding-block: 10px 6px; } nav { order: 3; width: 100%; } #notice { font-size: 16px; } }

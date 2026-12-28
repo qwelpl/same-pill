@@ -128,6 +128,23 @@ Each number is the share of people left with at least one look-alike pair. With 
 
 **What this isn't.** It is a simulation. The stock is made up, everything is filled on the same day, and all makers cost the same. A new look can also make people stop a medicine, so the chooser keeps the current maker when it can. Nobody has measured whether fewer look-alikes means fewer mistakes at home.
 
+## Is this more than a lookup?
+
+Anyone can look up a pill by its stamp. So `bench/simple.js` replaces each solver with the simple rule someone might use instead, on the same 2009 to 2012 lists.
+
+**Which mark to check.** The simple rule is to look for the first mark on the pill. For 5.0% of look-alike pills the other pill has that mark too, read either way up. For another 8.3% it is one easily misread letter away. The solver finds a mark with neither problem for 97.9%, and says so for the rest. The simple rule works most of the time, and the catch is that nobody can tell when it doesn't without comparing the pills.
+
+**Which maker to pick.** Two makers in stock, share of people left with look-alikes.
+
+| Rule | |
+|---|---|
+| Most common maker | 37.0% |
+| Any color but white, if there is one | 34.5% |
+| One medicine at a time, avoiding the pills already picked | 27.8% |
+| Same Pill, the whole list at once | 22.9% |
+
+So about two thirds of the gain comes from looking at the person's other pills at all, and one third from searching the whole list at once.
+
 ## How much the 39% depends on our guesses
 
 The survey names the medicine but not the strength or the maker, so we have to draw those. `bench/range.py` runs the 2013 to 2016 lists again with other ways to draw them. The brackets are 95% intervals that allow for how the survey picks people.

@@ -16,16 +16,16 @@
   h2 { font-size: 92px; margin: 0 0 40px; }
   p { font-size: 46px; line-height: 1.35; margin: 0 0 22px; max-width: 1560px; }
   #tray { margin: 0; background: var(--tray) repeating-linear-gradient(90deg, #ffffff0d 0 4px, transparent 4px 52px); inset: 0 0 150px; padding: 0; grid-template-columns: 1fr 1fr; place-content: stretch; place-items: center; }
-  #tray svg { display: block; margin: 0 auto -10px; width: 600px; max-width: none; }
-  #tray .six svg { width: 450px; margin: 75px auto 65px; }
+  #tray svg { display: block; margin: 0 auto -10px; width: 560px; max-width: none; }
+  #tray .six svg { width: 420px; margin: 70px auto 60px; }
   #tray div { color: #fff; font-size: 40px; text-align: center; line-height: 1.2; }
   #tray b { display: block; font-size: 52px; }
   #tray:not(.shown) div { color: transparent; }
   #tray .pen { display: none; }
   #tray.shown .pen { display: block; }
   .big { font-size: 210px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
-  .bar { font-size: 44px; display: grid; grid-template-columns: 1fr 250px 420px; align-items: center; width: 1660px; margin: 14px 0; }
-  .bar span { height: 110px; width: calc(var(--w) * 2.2%); background: var(--soft); border-radius: 4px; }
+  .bar { font-size: 44px; display: grid; grid-template-columns: 1fr 230px 480px; align-items: center; width: 1660px; margin: 14px 0; }
+  .bar span { height: 90px; width: calc(var(--w) * 2.2%); background: var(--soft); border-radius: 4px; }
   .bar b { font-size: 96px; }
   #exam table { border-collapse: collapse; width: 1500px; font-size: 60px; }
   #exam td { padding: 18px 0; border-top: 3px solid var(--ink); }
@@ -36,7 +36,8 @@
 <div class="view" id="app"><iframe src="../web/index.html"></iframe></div>
 <div class="view" id="result"><h2>People with pills that look alike</h2>
 <div class="bar step"><span style="--w:37"></span><b>37%</b>most common maker</div>
-<div class="bar step"><span style="--w:23;background:var(--good)"></span><b>23%</b>Same Pill chooses</div>
+<div class="bar step"><span style="--w:28"></span><b>28%</b>one medicine at a time</div>
+<div class="bar step"><span style="--w:23;background:var(--good)"></span><b>23%</b>Same Pill, whole list</div>
 <p class="step" style="margin-top:44px">2,076 adults aged 65 and over, on two or more prescriptions.</p>
 <p><small style="font-size:32px">Simulation. Medicine lists from the US survey NHANES, 2009 to 2012. Two makers of each medicine in stock, drawn by Medicaid 2025 share. Real shelves are not public.</small></p></div>
 <div class="view" id="exam"><h2>4,245 wrong pills. How many got a yes?</h2>
@@ -51,10 +52,18 @@
   import { closeUp } from '../web/lib/draw.js'
   const $ = id => document.getElementById(id)
   const white = { color: 'WHITE' }
-  const left = (p, more) => `<div class="${more ? 'six' : ''}">${closeUp(p, p.mark, { circle: p.ring, line: p.line })}<b>Clonidine 0.1 mg</b>${more ?? 'for blood pressure'}</div>`
-  const right = `<div>${closeUp(white, ['GLP', '10'], { circle: 'GLP', line: 'across' })}<b>Glipizide 10 mg</b>for diabetes</div>`
-  $('tray').innerHTML = left({ color: 'WHITE', mark: ['U', '135'], ring: '135', line: 'down' }) + right
-  window.orange = () => { $('tray').innerHTML = left({ color: 'ORANGE', mark: 'R127' }, 'same medicine, another maker') + right.replace('class="pen"', 'class="pen" style="display:none"') }
+  const PILL = {
+    clonidine: [{ color: 'WHITE', mark: ['U', '135'], line: 'down', ring: '135' }, 'Clonidine', 'blood pressure'],
+    apo: [{ color: 'WHITE', mark: 'APO', ring: 'APO' }, 'Glipizide', 'diabetes'],
+    glp: [{ color: 'WHITE', mark: ['GLP', '10'], line: 'across', ring: 'GLP' }, 'Glipizide', 'diabetes'],
+    tizanidine: [{ color: 'WHITE', mark: ['APO', 'TI-4'], ring: 'TI-4' }, 'Tizanidine', 'muscle spasms'],
+    orange: [{ color: 'ORANGE', mark: 'R127' }, 'Clonidine', 'another maker, 6 mm wide']
+  }
+  window.tray = (...keys) => {
+    $('tray').style.gridTemplateColumns = `repeat(${keys.length}, 1fr)`
+    $('tray').innerHTML = keys.map(k => { const [p, name, use] = PILL[k]; return `<div class="${k === 'orange' ? 'six' : ''}">${closeUp(p, p.mark, { circle: p.ring, line: p.line })}<b>${name}</b>${use}</div>` }).join('')
+  }
+  window.tray('clonidine', 'apo')
   window.show = id => document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id))
   window.say = t => { document.body.classList.toggle('bare', !t); $('words').textContent = t; $('words').style.fontSize = t.length > 150 ? '32px' : '46px' }
   window.app = () => document.querySelector('iframe').contentWindow

@@ -18,7 +18,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME })
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
 page.on('pageerror', e => console.log('page error', e.message))
 await page.goto('http://127.0.0.1:8148/video/stage.html')
-await page.waitForFunction(() => window.ready && window.app().document.querySelector('#guess h2'))
+await page.waitForFunction(() => window.ready && window.app().document.querySelector('#home h2'))
 const at = (f, ...a) => page.evaluate(([f, a]) => window[f](...a), [f, a])
 
 const frames = []
@@ -34,15 +34,17 @@ await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFr
 const doing = {
   open: async () => at('show', 'tray'),
   reveal: async () => at('reveal'),
-  orange: async () => at('orange'),
+  moves: async () => at('tray', 'clonidine', 'glp', 'tizanidine'),
+  orange: async () => at('tray', 'orange', 'glp', 'tizanidine'),
   counter: async () => {
     await page.evaluate(() => { const d = app().document; d.querySelector('nav [data-tab=counter]').click(); d.querySelector('[data-try]').click() })
     await at('show', 'app')
     await wait(200)
     await at('look', '#fill')
   },
-  picks: async () => { await wait(300); await at('look', '.turn section + section'); await wait(3600); await at('look', '#fill > h3') },
+  picks: async () => { await wait(300); await at('look', '.turn section + section'); await wait(3600); await at('look', '#fill > .plain') },
   stock: async () => {
+    await page.evaluate(() => { app().document.querySelector('#shelf').open = true })
     await at('look', '.shelves')
     await wait(800)
     await at('point', '[data-shelf="0,1"]')
@@ -56,7 +58,7 @@ const doing = {
     await wait(200)
     await at('look', '#groups')
   },
-  card: async () => at('look', '#card'),
+  card: async () => { await page.evaluate(() => { app().document.querySelector('#card').open = true }); await at('look', '#card > div') },
   bottle: async () => {
     await page.evaluate(() => { app().document.querySelector('nav [data-tab=refill]').click(); app().scrollTo(0, 0) })
     await at('type', '#bottle', 'quetiapine 50 ascend')

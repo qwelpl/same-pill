@@ -19,7 +19,7 @@ main p { max-width: 700px; }
 label { display: block; margin: 16px 0 6px; }
 input:not([type=checkbox]), select { width: 100%; max-width: 620px; font: inherit; font-size: 22px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 3px; background: #fff; color: var(--ink); }
 .tick { display: flex; gap: 12px; align-items: center; min-height: 44px; }
-.tick input { width: 24px; height: 24px; }
+.tick input { width: 24px; height: 24px; flex: none; }
 :focus-visible { outline: 3px solid var(--tray); outline-offset: 2px; }
 .link { all: unset; cursor: pointer; text-decoration: underline; color: var(--deep); padding: 8px 0; }
 .link:focus-visible { outline: 3px solid var(--tray); }
@@ -36,7 +36,7 @@ small { color: var(--soft); font-size: 16px; display: block; }
 #tray { margin: 28px 0 36px; }
 #tray:empty { display: none; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; background: var(--tray); padding: 14px; border-radius: 4px; }
-.slot { position: relative; color: #fff; width: 158px; padding: 24px 6px 6px; text-align: center; font-size: 16px; line-height: 1.25; }
+.slot { position: relative; color: #fff; width: 156px; padding: 24px 6px 6px; text-align: center; font-size: 16px; line-height: 1.25; }
 .slot button { all: unset; text-align: center; cursor: pointer; position: absolute; right: 0; top: 0; width: 36px; height: 36px; line-height: 36px; font-size: 20px; }
 .slot button:focus-visible { outline: 3px solid #fff; }
 .slot svg { max-width: 100%; }
@@ -48,6 +48,10 @@ small { color: var(--soft); font-size: 16px; display: block; }
 .two button:hover svg { transform: translateY(-5px); }
 .two button:focus-visible { outline: 4px solid #fff; }
 .two .name { margin-top: 6px; }
+/* 6 mm next to 8 mm */
+.six svg { width: min(218px, 75%); margin-bottom: 26px; }
+.two { align-items: end; }
+#guess .main + .link { margin-left: 4px; }
 #guess { margin-bottom: 48px; }
 #guess h2 { font-size: clamp(32px, 5.4vw, 54px); margin-bottom: 10px; }
 #guess p { font-size: 22px; margin: 0; }
@@ -101,3 +105,17 @@ footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 40px; color: var(--s
   main { padding: 0; }
   #card tr { break-inside: avoid; }
 }
+
+h3 { font-size: 22px; margin: 28px 0 10px; }
+.turn { margin-top: 24px; }
+.turn .pills { align-items: end; }
+.swapped { outline: 3px solid #fff; outline-offset: -3px; border-radius: 4px; }
+.shelves { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px 28px; }
+fieldset { border: 0; border-top: 2px solid var(--ink); padding: 8px 0 0; margin: 0; min-width: 0; }
+legend { font-weight: 700; float: left; width: 100%; padding: 0; }
+fieldset > * + * { clear: both; }
+fieldset p { font-size: 17px; margin: 6px 0; }
+.tick span { display: inline-grid; min-width: 84px; justify-items: start; }
+#stocklist { border-top: 2px solid var(--ink); margin-top: 44px; padding-top: 24px; }
+#stocklist td { vertical-align: middle; }
+@media (max-width: 520px) { #stocklist td { padding-right: 8px; font-size: 16px; } }

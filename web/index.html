@@ -12,6 +12,7 @@
   <h1>Same Pill</h1>
   <nav>
     <button data-tab="box" aria-pressed="true">My pills</button>
+    <button data-tab="counter" aria-pressed="false">For the pharmacy</button>
     <button data-tab="refill" aria-pressed="false">Check a refill</button>
     <button data-tab="about" aria-pressed="false">Limits and sources</button>
   </nav>
@@ -30,6 +31,16 @@
   <section id="groups" aria-live="polite"></section>
   <section id="request" class="noprint" aria-live="polite"></section>
   <section id="card"></section>
+</main>
+
+<main id="counter" class="noprint" hidden>
+  <h2>Fill the whole list so nothing looks alike.</h2>
+  <p>Many medicines come from several makers that FDA rates as interchangeable. Tick what you have in stock, and this finds the set with the fewest look-alikes for this person.</p>
+  <label for="add">Add a medicine</label>
+  <input id="add" autocomplete="off" spellcheck="false" placeholder="clonidine 0.1">
+  <ul id="adds" role="listbox"></ul>
+  <div id="fill" aria-live="polite"></div>
+  <section id="stocklist"></section>
 </main>
 
 <main id="refill" class="noprint" hidden>

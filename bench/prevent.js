@@ -1,7 +1,7 @@
 // Can the pharmacy avoid look-alikes by picking among makers FDA rates as interchangeable?
 // usage: node bench/prevent.js <building lists> <test lists>
 import { readFileSync, writeFileSync } from 'node:fs'
-import { choose, clashes, makers, sameLook, twins } from '../web/lib/shelf.js'
+import { choose, clashes, makers, sameFace, sameLook, twins } from '../web/lib/shelf.js'
 import { fixed } from '../web/lib/swap.js'
 import { swappable } from '../web/lib/refill.js'
 
@@ -66,8 +66,21 @@ function counter(k, oneSupplier) {
   }
 }
 
-for (const k of [1, 2, 3]) counter(k)
-counter(2, true)
+if (!process.env.QUICK) for (const k of [1, 2, 3]) counter(k)
+if (!process.env.QUICK) counter(2, true)
+
+// Is it only gaining from pills a hair over the 2 mm line? Here size doesn't count at all, only color and shape.
+{
+  const rand = random(77), t = { usual: 0, picked: 0 }
+  let w = 0
+  for (const d of testing) {
+    const before = d.pills.map(i => pills[i]), most = d.pills.map(i => shelf(all(i), 2, rand).sort((a, b) => b.rx - a.rx))
+    w += d.w
+    t.usual += d.w * !!clashes(most.map(h => h[0]), sameFace)
+    t.picked += d.w * !!clashes(choose(most, before).picks, sameFace)
+  }
+  console.log(`\nSame color and shape at any size, 2 makers in stock\n  most common maker ${pct(t.usual / w)}%  Same Pill ${pct(t.picked / w)}%`)
+}
 
 // The other way in: one maker per medicine for the whole pharmacy, picked once from the building lists.
 const key = i => all(i).map(p => pills.indexOf(p)).join()
@@ -89,8 +102,9 @@ const stock = () => {
   for (const d of testing) { w += d.w; if (clashes(d.pills.map(i => shelves.get(k(i)).at))) people += d.w }
   return people / w
 }
+const start = pct(stock())
 const free = [...shelves].filter(([a, s]) => s.options.length > 1 && !fixed(s.options[0]) && together.has(a))
-console.log(`\nOne maker of each medicine for everyone\n  the most common maker of each: ${pct(stock())}% of people have look-alikes`)
+console.log(`\nOne maker of each medicine for everyone\n  the most common maker of each: ${start}% of people have look-alikes`)
 const changes = []
 for (let n = 1; n <= 40; n++) {
   let best = { gain: 0 }
@@ -101,6 +115,7 @@ for (let n = 1; n <= 40; n++) {
   if (!best.s) break
   changes.push({ dose: best.p.dose, rel: best.p.rel, from: pills.indexOf(best.s.at), to: pills.indexOf(best.p) })
   best.s.at = best.p
+  if (n === 10) writeFileSync('web/stock.json', JSON.stringify({ before: start, after: pct(stock()), changes: changes.map(c => [c.from, c.to]) }))
   if ([10, 20, 40].includes(n)) console.log(`  after ${n} changes: ${pct(stock())}%`)
 }
 let moved = true
@@ -110,4 +125,3 @@ while (moved) {
 }
 console.log(`  after every change that helps: ${pct(stock())}%  (${free.filter(([, s]) => s.at !== s.options[0]).length} medicines on another maker)`)
 console.log(`\nlists too big to search fully: ${gaveUp}`)
-writeFileSync('data/raw/stock.json', JSON.stringify(changes))

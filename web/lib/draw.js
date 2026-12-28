@@ -2,7 +2,7 @@ const PAINT = {
   WHITE: '#f7f6f1', YELLOW: '#f3dc7c', PINK: '#efb7bd', ORANGE: '#efa765', BLUE: '#8db7d9', GREEN: '#a6cba0', BROWN: '#c79c7a',
   RED: '#cf6a5f', PURPLE: '#b59acb', GRAY: '#bfc3c4', TURQUOISE: '#7fcac6', BLACK: '#4a4a4a'
 }
-const clean = s => s.replace(/[<>&"]/g, '')
+const clean = s => s.replace(/UPARROWHEAD/g, '▲').replace(/[<>&"]/g, '')
 let id = 0
 
 function outline(p) {
@@ -57,22 +57,26 @@ export function draw(p, { circle = [], scale = 12 } = {}) {
 }
 
 // A bigger, shaded pill with pressed-in letters, for the opening screen.
-export function closeUp(p, mark, { circle = false, line = false } = {}) {
+// line is 'down' for a score between two marks side by side, 'across' for one above the other.
+export function closeUp(p, mark, { circle = false, line = '' } = {}) {
   const r = 50, k = 'u' + ++id, base = PAINT[p.color] ?? '#eee'
-  const size = Math.min(34, 78 / (mark.length * 0.62)), wide = mark.length * size * 0.33 + 7
+  const marks = [mark].flat(), n = marks.length, long = Math.max(...marks.map(m => m.length))
+  const size = Math.min(n > 1 ? 28 : 34, (n > 1 && line === 'down' ? 36 : 78) / (long * 0.62))
+  const spot = i => n === 1 ? [50, 50] : line === 'down' ? [27 + 46 * i, 50] : [50, 30 + 40 * i]
+  const ring = [marks].flat().map((m, i) => circle === true || circle === m ? [m, ...spot(i)] : null).filter(Boolean)
   return `<svg viewBox="-8 -8 116 122" font-family="Helvetica,Arial,sans-serif" font-weight="600" aria-hidden="true">
     <defs>
-      <radialGradient id="${k}a" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="${base}"/><stop offset="1" stop-color="#c9c6ba"/></radialGradient>
+      <radialGradient id="${k}a" cx=".36" cy=".28" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="${base}"/><stop offset="1" stop-color="${p.color === 'WHITE' ? '#c9c6ba' : base}"/></radialGradient>
       <filter id="${k}b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
     </defs>
     <ellipse cx="54" cy="58" rx="50" ry="49" fill="#0b2433" opacity=".45" filter="url(#${k}b)"/>
     <circle cx="${r}" cy="${r}" r="${r}" fill="#bdbaae"/>
     <circle cx="${r}" cy="${r - 1.2}" r="${r - 1.2}" fill="url(#${k}a)"/>
     <circle cx="${r}" cy="${r - 1}" r="${r - 6}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>
-    ${line ? `<path d="M50 7V92" stroke="#a9a699" stroke-width="1.6"/><path d="M51.3 7V92" stroke="#fff" stroke-width="1"/>` : ''}
-    <g font-size="${size.toFixed(1)}" text-anchor="middle" dominant-baseline="central" letter-spacing="${line ? 2 : 0}">
-      <text x="51" y="51" fill="#fff">${clean(mark)}</text><text x="50" y="50" fill="#77746a">${clean(mark)}</text>
+    ${line === 'down' ? '<path d="M50 7V92" stroke="#a9a699" stroke-width="1.6"/><path d="M51.3 7V92" stroke="#fff" stroke-width="1"/>' : line === 'across' ? '<path d="M7 50H93" stroke="#a9a699" stroke-width="1.6"/><path d="M7 51.3H93" stroke="#fff" stroke-width="1"/>' : ''}
+    <g font-size="${size.toFixed(1)}" text-anchor="middle" dominant-baseline="central">
+      ${marks.map((m, i) => { const [x, y] = spot(i); return `<text x="${x + 1}" y="${y + 1}" fill="#fff">${clean(m)}</text><text x="${x}" y="${y}" fill="#5f5c53">${clean(m)}</text>` }).join('')}
     </g>
-    ${circle ? `<ellipse class="pen" pathLength="100" cx="50" cy="50" rx="${wide.toFixed(1)}" ry="${(size * 0.72).toFixed(1)}" fill="none" stroke="#c8231c" stroke-width="3.4" stroke-linecap="round" transform="rotate(-5 50 50)"/>` : ''}
+    ${ring.map(([m, x, y]) => `<ellipse class="pen" pathLength="100" cx="${x}" cy="${y}" rx="${(m.length * size * 0.33 + 6).toFixed(1)}" ry="${(size * 0.72).toFixed(1)}" fill="none" stroke="#c8231c" stroke-width="3.4" stroke-linecap="round" transform="rotate(-5 ${x} ${y})"/>`).join('')}
   </svg>`
 }

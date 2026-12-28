@@ -17,6 +17,8 @@ test('leaves risky medicines on the usual maker, even when it would help', () =>
 test('keeps the look someone knows when nothing is gained by changing it', () => {
   const a = pill('A', 'WHITE'), b1 = pill('B', 'PINK'), b2 = pill('B', 'BLUE')
   assert.deepEqual(choose([[a], [b1, b2]], [a, b2]).picks, [a, b2])
+  const twin = pill('B', 'BLUE', 'y')
+  assert.deepEqual(choose([[a], [twin, b2]], [a, b2]).picks, [a, b2])
 })
 
 test('finds as few look-alikes as trying every combination', () => {
@@ -25,6 +27,6 @@ test('finds as few look-alikes as trying every combination', () => {
   const every = c => c.length ? every(c.slice(1)).flatMap(rest => c[0].map(p => [p, ...rest])) : [[]]
   for (let k = 0; k < 400; k++) {
     const c = Array.from({ length: 2 + r(5) }, (_, i) => Array.from({ length: 1 + r(3) }, () => pill('M' + i, ['WHITE', 'BLUE', 'PINK'][r(3)], 'x', 6 + r(5))))
-    assert.equal(clashes(choose(c).picks), Math.min(...every(c).map(clashes)))
+    assert.equal(clashes(choose(c).picks), Math.min(...every(c).map(l => clashes(l))))
   }
 })

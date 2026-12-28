@@ -84,6 +84,10 @@ That warning also reads the stamp upside down and with its parts in another orde
 
 **A bad guess in the search.** We added help for misspelled names, and it offered only clonidine, a blood pressure medicine, to someone typing `clonipin` for Klonopin. It now compares brand names too, lists every close name, and says there was no exact match.
 
+**The same stamp in another color.** All the tests above type the pill's true color and shape. The reviewer picked a wrong one. Paroxetine 10 mg is `C55`, yellow and oval. Clozapine 50 mg is `C 55`, yellow and round. Choose oval by mistake while holding the clozapine and the page said yes. We added a test that picks the bottle's color or shape instead of the pill's, 9,213 cases in all. None of them gets a yes now. The page shows every other medicine with that stamp, closest in look first, and asks the person to compare.
+
+That costs an extra step. Of 5,750 common pills that get a yes, 1,029 are asked to look again first. The rows above count what happens once the person has looked and says theirs is the matching one. If they say that without looking, they can still get a wrong yes.
+
 **Still wrong.** It says no to some true refills when two makers file the ingredient names or strengths differently. Two examples are oseltamivir 75 mg `H;5` given `S2`, and mixed amphetamine salts 5 mg `NP007;5` given `5;M`.
 
 ## Against a chatbot
@@ -92,7 +96,7 @@ Asking a chatbot is what many people would do instead. We drew 24 refill questio
 
 | Question | Right answer | Same Pill | Chatbot |
 |---|---|---|---|
-| 8 refills from a new maker | yes | 7 yes, 1 can't tell | 7 yes, 1 no |
+| 8 refills from a new maker | yes | 4 yes, 3 yes after a second look, 1 can't tell | 7 yes, 1 no |
 | 8 different medicines that look alike | no | 8 no | 8 no |
 | 8 different medicines with only one side typed | anything but yes | 7 can't tell, 1 no | 4 no, 2 unsure, 2 yes |
 

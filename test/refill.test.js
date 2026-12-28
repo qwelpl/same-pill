@@ -70,3 +70,11 @@ test('one side of a two sided stamp never leaves the page without an answer', ()
   for (const odd of ['zzz9', '', ' ']) assert.equal(ask(thyroid, odd).head, 'Can\'t tell.')
   assert.deepEqual(ask(list[2], 'ZD 15').near, [list[3]])
 })
+
+test('a yes waits when another medicine has the very same stamp in another color', () => {
+  const pill = (base, color) => ({ base, dose: base + ' 10 mg', rel: 'IR', kind: 'TABLET', color, shape: 'ROUND', imprint: 'C55', mm: 8 })
+  const [mine, other] = [pill('A', 'YELLOW'), pill('B', 'WHITE')], seen = { stamp: 'C55', color: 'YELLOW' }
+  assert.deepEqual(check(mine, seen, [mine, other]).same, [other])
+  assert.equal(check(mine, { ...seen, looked: true }, [mine, other]).answer, 'yes')
+  assert.equal(check(mine, seen, [mine]).answer, 'yes')
+})

@@ -91,10 +91,16 @@ export function check(bottle, seen, pills) {
   if (close.some(p => p.clash)) return { answer: 'unknown', reason: 'more than one medicine has this look', found: all }
   if (all[0] !== bottle && swappable(all[0], bottle) === null)
     return { answer: 'unknown', reason: 'same drug and strength, but FDA has not rated them as interchangeable', found: all }
+  // Color and shape are easy to get wrong, so they never settle it alone when another medicine has the very same stamp.
+  const same = found.filter(p => !close.includes(p) && swappable(p, bottle) === false)
+  if (sameMedicine(all[0], bottle) && same.length && !seen.looked)
+    return { answer: 'unknown', reason: 'another medicine has the same stamp', found: all, same: meds(same.sort((a, b) => unlike(a, close[0]) - unlike(b, close[0]))) }
   return sameMedicine(all[0], bottle)
     ? { answer: 'yes', reason: 'same medicine, strength and release', found: all, near: nearly(all[0], pills).filter(right) }
     : { answer: 'no', reason: why(all[0], bottle), found: all }
 }
+
+const unlike = (a, b) => (a.color !== b.color) + (shapeClass(a.shape) !== shapeClass(b.shape)) + Math.abs(a.mm - b.mm) / 4
 
 // A stamp can be read with its parts in any order, or upside down.
 function readings(imprint) {

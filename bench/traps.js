@@ -1,6 +1,6 @@
 // Every way a refill can be the wrong pill that the records let us build. "yes" on any of these is a failure.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { byStamp, check, sameMedicine } from '../web/lib/refill.js'
+import { byStamp, check, sameMedicine, swappable } from '../web/lib/refill.js'
 
 const pills = JSON.parse(readFileSync('data/pills.json'))
 const used = pills.filter(p => p.rx > 1000 && p.imprint)
@@ -17,7 +17,7 @@ const add = (kind, r, want, a, b) => {
   if (want === 'not yes' && r.answer === 'yes') t.wrong.push(`${a.dose} ${a.rel} given ${b.dose} ${b.rel} ${b.imprint}`)
   if (want === 'not no' && r.answer === 'no') t.wrong.push(`${a.dose} ${a.rel} given ${b.dose} ${b.rel} ${b.imprint}: ${r.reason}`)
 }
-const look = (b, extra = {}) => ({ stamp: b.imprint, color: b.color, shape: b.shape, ...extra })
+const look = (b, extra = {}) => ({ stamp: b.imprint, color: b.color, shape: b.shape, looked: true, ...extra })
 
 for (const [, g] of byBase) for (const a of g) for (const b of g) {
   if (a === b) continue
@@ -38,6 +38,12 @@ for (const b of used) {
       add('one side, other bottle', check(a, look(b, { stamp: m }), pills), 'not yes', a, b)
     add('only one side typed', check(b, look(b, { stamp: m }), pills), 'not no', b, b)
   }
+}
+// Same stamp, but the person picks the bottle's color or shape instead of the pill's. Nobody has looked twice yet.
+for (const b of used) for (const a of byStamp(b.imprint, pills)) {
+  if (swappable(a, b) !== false) continue
+  if (a.color !== b.color) add('same stamp, wrong color', check(a, look(b, { color: a.color, shape: '', looked: false }), pills), 'not yes', a, b)
+  if (a.shape !== b.shape) add('same stamp, wrong shape', check(a, look(b, { color: '', shape: a.shape, looked: false }), pills), 'not yes', a, b)
 }
 for (const [k, t] of Object.entries(tally)) {
   console.log(k.padEnd(26), `n ${t.n}  yes ${t.yes}  no ${t.no}  can't tell ${t.unknown}  wrong ${t.wrong.length}`)

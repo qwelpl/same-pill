@@ -33,7 +33,7 @@ We don't know how many mistakes this prevents. Nobody has tested that.
 1. **Records.** `data/pills.py` reads color, shape, size and stamp out of the labels on DailyMed. `data/build.py` joins them to the FDA product list and the Orange Book, which gives 15,606 distinct prescription pills.
    `data/sides.py` reads which side of the pill each mark is on, for the 492 common pills whose label says so clearly.
 2. **Fewest marks.** `web/lib/tell.js` looks for one mark no look-alike has, then for two. It allows for pills held upside down, worn stamps and characters that look the same, such as 0 and C. When nothing is safe it says so.
-3. **Refills.** `web/lib/refill.js` says yes only when the drug, strength and release match, FDA rates the two as interchangeable where it has a rating, and no other medicine fits the stamp. If misreading a letter or two would make it another medicine, it says which one.
+3. **Refills.** `web/lib/refill.js` says yes only when the drug, strength and release match, FDA rates the two as interchangeable where it has a rating, and no other medicine fits the stamp. If another medicine has the same stamp in a different color or shape, it shows that pill and asks before saying yes. If misreading a letter or two would make it another medicine, it says which one.
 4. **One request.** `web/lib/swap.js` tries every maker of every medicine on the list and picks the single change that leaves the fewest look-alikes. It leaves out medicines where a small change in dose can matter, such as levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. The list is in the code and no pharmacist has reviewed it.
 
 ## Tests

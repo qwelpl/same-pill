@@ -1,4 +1,4 @@
-import { distance, lookalikes } from './lib/tell.js'
+import { distance, lookalikes, shapeClass } from './lib/tell.js'
 import { byStamp, check, sameMedicine } from './lib/refill.js'
 import { OPIOID, oneRequest } from './lib/swap.js'
 import { words } from './lib/words.js'
@@ -55,20 +55,28 @@ if (trying) box = sample()
 
 const SHORT = { hctz: 'hydrochlorothiazide', asa: 'aspirin', apap: 'acetaminophen', tmp: 'trimethoprim', smx: 'sulfamethoxazole', ntg: 'nitroglycerin' }
 const SHOP = /^(acetaminophen|ibuprofen|naproxen|loratadine|cetirizine|fexofenadine|diphenhydramine|famotidine|omeprazole|loperamide|guaifenesin|docusate|bisacodyl|tylenol|advil|motrin|aleve|aspirin|bayer|excedrin|benadryl|claritin|zyrtec|allegra|vitamin|calcium|iron|melatonin|tums|pepto|imodium|sudafed|mucinex|dulcolax|colace|senna|fish oil|magnesium)\b/i
+// Brands people still say that are gone from the records, or listed only under the generic name.
+const OLD = { coumadin: 'warfarin', buspar: 'buspirone', zantac: 'ranitidine', lamisil: 'terbinafine', lasix: 'furosemide', zestril: 'lisinopril', prinivil: 'lisinopril', norvasc: 'amlodipine', glucophage: 'metformin', zocor: 'simvastatin', desyrel: 'trazodone', flexeril: 'cyclobenzaprine', deltasone: 'prednisone', tenormin: 'atenolol', vicodin: 'hydrocodone', ultram: 'tramadol', catapres: 'clonidine', prilosec: 'omeprazole', pepcid: 'famotidine', mobic: 'meloxicam' }
 const first = s => s.toLowerCase().split(/[ ,]/)[0]
-const names = new Set(byUse.flatMap(p => [first(p.name), first(p.brand), first(p.like)]).filter(n => n.length > 4))
+const names = new Set(byUse.flatMap(p => [first(p.name), first(p.brand), first(p.like)]).filter(n => n.length > 4).concat(Object.keys(OLD)))
 
 // Every name one or two letters off, never only the closest, since Klonopin and clonidine are easy to mix up too.
 function guesses(q) {
-  const word = q.toLowerCase().trim().split(/\s+/)[0]
-  if (word.length < 6) return []
-  const near = [...names].map(n => [distance(word, n), n]).filter(([d]) => d <= 2).sort((a, b) => a[0] - b[0]).slice(0, 6)
-  const each = near.map(([, n]) => byUse.filter(p => [p.name, p.brand, p.like].some(x => first(x) === n)).slice(0, 2))
+  if (SHOP.test(q.trim())) return []
+  const [word, ...others] = q.toLowerCase().trim().split(/\s+/)
+  const far = word.length > 5 ? 2 : word.length > 4 ? 1 : 0
+  const dose = others.map(parseFloat).find(Boolean)
+  const near = [...names].map(n => [distance(word, n), n]).filter(([d]) => d <= far).sort((a, b) => a[0] - b[0]).slice(0, 6)
+  const each = near.map(([, n]) => {
+    const all = byUse.filter(p => [p.name, p.brand, p.like].some(x => first(x) === (OLD[n] ?? n)))
+    const exact = all.filter(p => p.amounts.includes(dose))
+    return (exact.length ? exact : all).slice(0, 2)
+  })
   return [...new Set([0, 1].flatMap(i => each.map(e => e[i])).filter(Boolean))]
 }
 
 function search(q) {
-  const asked = q.toLowerCase().replace(/(\d)\s*(mg|mcg|g|meq)\b/g, '$1').trim().split(/\s+/).filter(Boolean).map(w => SHORT[w] ?? w)
+  const asked = q.toLowerCase().replace(/(\d)\s*(mg|mcg|g|meq)\b/g, '$1').trim().split(/\s+/).filter(Boolean).map(w => SHORT[w] ?? OLD[w] ?? w)
   if (!asked.length) return []
   // A bare number is a strength or a whole mark on the pill, so 5 never finds 2.5 or 50.
   const has = (p, w) => /^[\d.]+$/.test(w) ? p.amounts.includes(+w) || p.marks.includes(w) : p.words.includes(w)
@@ -87,10 +95,10 @@ function picker(input, list, pick) {
     at = -1
     const stamped = byStamp(input.value, pills)
     const mixed = stamped.some(p => !sameMedicine(p, stamped[0]) && p.base !== stamped[0].base)
-    list.innerHTML = (guessed && hits.length ? '<li class="warn"><b>No exact match. Did you mean one of these?</b> They are different medicines, so go by the name on the bottle.</li>' : '') + (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
+    const shop = SHOP.test(input.value.trim()) ? '<li class="warn">Shop-bought versions aren\'t in these records, so this can\'t check them.</li>' : ''
+    list.innerHTML = shop + (guessed && hits.length ? '<li class="warn"><b>No exact match. Did you mean one of these?</b> ' + (new Set(hits.map(p => p.base)).size > 1 ? 'They are different medicines, so go' : 'Go') + ' by the name on the bottle.</li>' : '') + (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
       hits.map((p, i) => `<li role="option" data-i="${i}">${draw(p, { scale: Math.min(6, 80 / (p.mm * 2.4)) })}<span>${esc(title(p))}<small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</small></span></li>`).join('') +
-      (input.value.trim().length > 2 && !hits.length ? '<li class="warn">Nothing found. Try only the first letters of the name.</li>' : '') +
-      (SHOP.test(input.value.trim()) ? '<li class="warn">Shop-bought versions aren\'t in these records, so this can\'t check them.</li>' : '')
+      (input.value.trim().length > 2 && !hits.length && !shop ? '<li class="warn">Nothing found. Try only the first letters of the name.</li>' : '')
     input.setAttribute('aria-expanded', hits.length > 0)
   }
   const take = i => { const p = hits[i]; input.value = ''; show(); pick(p) }
@@ -200,22 +208,31 @@ picker($('bottle'), $('bottles'), p => {
 })
 const SHAPES = [['', 'Not sure'], ['ROUND', 'round'], ['OVAL', 'long or oval'], ['TRIANGLE', 'triangle'], ['SQUARE', 'square'], ['RECTANGLE', 'rectangle'], ['DIAMOND', 'diamond'], ['PENTAGON', 'five sides'], ['HEXAGON', 'six sides'], ['OCTAGON', 'eight sides']]
 $('shape').innerHTML = SHAPES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')
-const small = list => `<div class="pair">${list.map(p => `<figure>${draw(p, { scale: Math.min(16, 230 / (p.mm * 2.2)) })}<figcaption><div class="name">${esc(title(p))}</div><small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' '))}</small></figcaption></figure>`).join('')}</div>`
+const small = (list, more) => `<div class="pair">${list.map(p => `<figure>${draw(p, { scale: Math.min(16, 230 / (p.mm * 2.2)) })}<figcaption><div class="name">${esc(title(p))}</div><small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' '))}${more ? `<br>${esc(more(p))}` : ''}</small></figcaption></figure>`).join('')}</div>`
 
 const wipe = () => { $('answer').className = $('answer').innerHTML = '' }
 for (const id of ['stamp', 'color', 'shape']) $(id).addEventListener('input', wipe)
 
-function answer(ruledOut = []) {
+function answer(ruledOut = [], looked = false) {
   // An old answer must never outlive the pill it was about.
   wipe()
-  const r = check(bottle, { stamp: $('stamp').value, color: $('color').value, shape: $('shape').value, ruledOut }, pills)
+  const r = check(bottle, { stamp: $('stamp').value, color: $('color').value, shape: $('shape').value, ruledOut, looked }, pills)
+  if (r.same) {
+    const seen = p => `${p.color.toLowerCase().replaceAll(';', ' and ')}, ${SHAPES.find(([v]) => v && shapeClass(v) === shapeClass(p.shape))?.[1] ?? p.shape.toLowerCase()}, ${p.mm} mm`
+    $('answer').className = 'unknown'
+    $('answer').innerHTML = `<h2>Look again. Is it one of these?</h2><p>They have the same stamp but are not what the bottle says. Check the color, shape and size in good light.</p>
+      ${small(r.same.slice(0, 6), seen)}${r.same.length > 6 ? `<p><b>${r.same.length - 6} more</b> have this stamp too. These are the closest in look.</p>` : ''}<p>The pill that matches your bottle looks like this.</p>${small(r.found.slice(0, 1), seen)}
+      <button class="main" id="none">Mine is the one that matches</button><p>If you aren't sure, call the pharmacy before you take it.</p>`
+    $('none').onclick = () => answer(ruledOut, true)
+    return
+  }
   if (r.ask) {
     $('answer').className = 'unknown'
     // Too many to look through honestly, so narrow it down first.
     $('answer').innerHTML = r.ask.length > 6
       ? `<h2>Can't tell yet.</h2><p>${r.ask.length} other pills have this stamp and something more. Turn the pill over and type everything on it, then pick its color and shape. If that is already done, ask the pharmacy.</p>`
       : `<h2>Turn the pill over. Is it one of these?</h2><p>These say ${esc($('stamp').value.toUpperCase())} and something more. If yours does too, type all of it and check again.</p>${small(r.ask)}<button class="main" id="none">I looked at the back. There is nothing else on it</button>`
-    if ($('none')) $('none').onclick = () => answer([...ruledOut, ...r.ask.map(p => p.imprint)])
+    if ($('none')) $('none').onclick = () => answer([...ruledOut, ...r.ask.map(p => p.imprint)], looked)
     return
   }
   const { head, next } = words(r, bottle)

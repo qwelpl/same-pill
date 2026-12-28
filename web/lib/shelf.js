@@ -1,5 +1,5 @@
 import { alike } from './tell.js'
-import { swappable } from './refill.js'
+import { rated } from './refill.js'
 import { fixed } from './swap.js'
 
 const size = p => ({ ...p, size: p.size ?? p.mm })
@@ -24,7 +24,7 @@ export function clashes(list, same = twins) {
 
 // Everyone who makes this exact medicine, most used first. Makers under 2% are left out as hard to get.
 export function makers(pill, pills) {
-  const same = pills.filter(q => q.base === pill.base && q.rx > 0 && !q.repack && swappable(pill, q) === true).sort((a, b) => b.rx - a.rx)
+  const same = pills.filter(q => q.base === pill.base && q.rx > 0 && !q.repack && rated(pill, q)).sort((a, b) => b.rx - a.rx)
   const total = same.reduce((n, q) => n + q.rx, 0)
   const usual = same.filter(q => q.rx >= total * 0.02)
   return usual.length ? usual : [pill]

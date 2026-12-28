@@ -47,3 +47,8 @@ test('shows the mark the way it is stamped', () => {
   assert.deepEqual(tell(pill('WEST-WARD;939'), [pill('I8')]).show, ['WEST-WARD'])
   assert.deepEqual(tell(pill('M;2.5'), [pill('M;5')]).show, ['2.5'])
 })
+test('a yellow to orange tablet can look like a yellow one, but a two-color capsule is its own look', () => {
+  const p = (color, kind) => ({ color, kind, shape: 'ROUND', size: 8 })
+  assert.ok(alike(p('ORANGE;YELLOW', 'T'), p('YELLOW', 'T')))
+  assert.ok(!alike(p('ORANGE;YELLOW', 'C'), p('YELLOW', 'C')))
+})

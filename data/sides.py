@@ -65,8 +65,14 @@ def side(p):
     return max(votes, key=votes.get)
 
 
-# Read by eye. This label shows its M only as a picture, on the side without the 0552.
-BY_EYE = {'928227bf-89c5-4c64-9823-0e84cc669388|M;0552': 'two'}
+# Read by eye on the labels. The first shows its M only as a picture, on the side without the 0552.
+# flat means both marks on one side and the score on the other. A bar splits the sides when there are three marks.
+BY_EYE = {
+    '928227bf-89c5-4c64-9823-0e84cc669388|M;0552': 'two',
+    '1ba8c407-9613-4319-ac40-0a429cb0f3f4|EP;127': 'one',
+    'fd85395e-6a0b-4072-a80b-36095c0c6dd6|AN;361': 'flat',
+    '768563dc-a619-44dc-b97f-1a7e71fd56a0|SP;IT;50': 'SP;IT|50',
+}
 
 out, seen = dict(BY_EYE), {'two': 0, 'one': 0, None: 0}
 for n, p in enumerate(pills):

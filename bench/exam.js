@@ -1,4 +1,4 @@
-// Score the refill exam in bench/exam.json, for this tool, its older versions and three simpler methods.
+// Score the refill exam in bench/exam.json, for this tool, its older versions and five simpler methods.
 // usage: node bench/exam.js [folder for the wrong answers]
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -46,9 +46,16 @@ function closest(stamp) {
 const label = p => p.dose + p.rel
 const named = (list, bottle) => list.some(p => label(p) === label(bottle)) ? 'yes' : 'no'
 
+const sameLook = ([stamp, color, shape]) => (stamps.get(flat(stamp)) ?? []).filter(p => p.color === color && long(p.shape) === long(shape))
+
 const tool = f => (bottle, [stamp, color, shape]) => f(bottle, { stamp, color, shape }, pills)
 const methods = {
   'exact stamp': (bottle, [stamp]) => ({ answer: stamps.has(flat(stamp)) ? named(stamps.get(flat(stamp)), bottle) : 'unknown' }),
+  'stamp, color and shape': (bottle, hand) => { const m = sameLook(hand); return { answer: m.length ? named(m, bottle) : 'unknown' } },
+  'stamp, color and shape, if all matches agree': (bottle, hand) => {
+    const m = sameLook(hand), right = m.filter(p => label(p) === label(bottle)).length
+    return { answer: !m.length || right && right < m.length ? 'unknown' : right ? 'yes' : 'no' }
+  },
   'color, shape and size': (bottle, [, color, shape], hand) => ({ answer: color === bottle.color && long(shape) === long(bottle.shape) && Math.abs(hand.mm - bottle.mm) <= 2 ? 'yes' : 'no' }),
   'closest stamp': (bottle, [stamp]) => ({ answer: named(closest(flat(stamp)).flatMap(s => stamps.get(s)), bottle) }),
   'Same Pill, first version': tool(await version('52a0965')),

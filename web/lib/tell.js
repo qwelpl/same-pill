@@ -75,13 +75,15 @@ export function tell(pill, others) {
   return null
 }
 
-const colors = p => String(p.color).toUpperCase().split(/;\s*/).sort().join('/')
+const colors = p => String(p.color).toUpperCase().split(/;\s*/).sort()
+// Two colors on a capsule are its two halves. On a tablet they usually mean a shade in between, so either one can match.
+const sameColor = (a, b) => a.kind === 'T' && b.kind === 'T' ? colors(a).some(c => colors(b).includes(c)) : colors(a).join() === colors(b).join()
 
 // Makers file the same long tablet as either one.
 export const shapeClass = s => /^(OVAL|CAPSULE)$/i.test(s) ? 'LONG' : String(s).toUpperCase()
 
 export const alike = (a, b, mm = 2) =>
-  colors(a) === colors(b) &&
+  sameColor(a, b) &&
   shapeClass(a.shape) === shapeClass(b.shape) &&
   Math.abs(parseFloat(a.size) - parseFloat(b.size)) <= mm
 

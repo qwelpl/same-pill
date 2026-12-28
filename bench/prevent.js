@@ -3,7 +3,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { choose, clashes, makers, sameFace, sameLook, twins } from '../web/lib/shelf.js'
 import { fixed } from '../web/lib/swap.js'
-import { swappable } from '../web/lib/refill.js'
 
 const pills = JSON.parse(readFileSync('data/pills.json'))
 const [building, testing] = process.argv.slice(2, 4).map(f => JSON.parse(readFileSync(f)))
@@ -53,7 +52,9 @@ function counter(k, oneSupplier) {
       add('Same Pill', picks, before)
       picks.forEach((p, i) => {
         if (p !== usual[i] && fixed(p)) throw Error('changed a medicine it must leave alone')
-        if (p !== before[i] && swappable(before[i], p) !== true) throw Error('not interchangeable')
+        // Read straight from the Orange Book codes, not from the rule the page uses.
+        const codes = q => (q.te ?? '').split(',').filter(c => c[0] === 'A'), b = before[i]
+        if (p !== b && !(b.ob && b.ob === p.ob && (b.app === p.app || codes(b).some(c => codes(p).includes(c))))) throw Error('FDA has not rated this swap')
       })
     }
     return Object.fromEntries(Object.entries(sum).map(([n, s]) => [n, { people: s.people / w, pairs: s.pairs / w, look: s.look / s.pills }]))

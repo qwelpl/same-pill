@@ -3,11 +3,11 @@ import { byStamp, check, sameMedicine } from './lib/refill.js'
 import { fixed, OPIOID, oneRequest } from './lib/swap.js'
 import { choose, clashes, makers, sameFace, twins } from './lib/shelf.js'
 import { words } from './lib/words.js'
-import { closeUp, draw } from './lib/draw.js'
+import { draw } from './lib/draw.js'
 
 const $ = id => document.getElementById(id)
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
-const SAMPLE = ['U;135|CLONIDINE', 'APO;GLP;10|GLIPIZIDE', 'I;5|LOSARTAN', '16;0|FUROSEMIDE', 'LUPIN;20|LISINOPRIL', 'E;69|OMEPRAZOLE']
+const SAMPLE = ['AN;514|SPIRONOLACTONE', 'HH210|DONEPEZIL', '97|PANTOPRAZOLE', '20|ATORVASTATIN'], THIRD = 'AN;361|FOLIC ACID'
 const SPEED = { ER: 'extended release', DR: 'delayed release', ODT: 'dissolving or chewable' }
 
 const raw = await fetch('pills.json').then(r => r.json())
@@ -51,7 +51,8 @@ const extra = p => {
 let box = [], trying = location.hash === '#sample'
 try { box = JSON.parse(localStorage.box ?? '[]').map(k => pills.find(p => p.key === k)).filter(Boolean) } catch {}
 
-const sample = () => SAMPLE.map(s => byUse.find(p => s === p.imprint + '|' + p.base)).filter(Boolean)
+const pick = s => byUse.find(p => s === p.imprint + '|' + p.base)
+const sample = () => SAMPLE.map(pick)
 if (trying) box = sample()
 
 const SHORT = { hctz: 'hydrochlorothiazide', asa: 'aspirin', apap: 'acetaminophen', tmp: 'trimethoprim', smx: 'sulfamethoxazole', ntg: 'nitroglycerin' }
@@ -140,26 +141,38 @@ const cue = f => f.tell
   : '<span class="cant">The stamp can\'t settle this one.</span> Keep it in its own bottle and ask the pharmacist.'
 
 // The mark to check depends on everything else on the list, so say when a new pill moves it.
-let marksBefore = new Map()
+let marksBefore = new Map(), boxBefore = []
 function moved(found) {
   const now = new Map(found.filter(f => f.tell).map(f => [f.pill, f.tell.show.join(' and ')]))
-  const out = [...now].filter(([p, m]) => marksBefore.has(p) && marksBefore.get(p) !== m).map(([p, m]) => `The mark on ${title(p)} changed from ${marksBefore.get(p)} to ${m}.`)
+  const added = box.filter(p => !boxBefore.includes(p))
+  const out = [...now].filter(([p, m]) => marksBefore.has(p) && marksBefore.get(p) !== m).map(([p, m]) => {
+    const old = marksBefore.get(p), why = added.find(q => stampOf(q).includes(old))
+    return { pill: p, say: `${why ? `${plain(why)} says ${old} too. ` : ''}On ${plain(p).toLowerCase()}, look for ${m} now, not ${old}.` }
+  })
   marksBefore = now
-  return out
+  boxBefore = [...box]
+  return { added, out }
 }
+const stampOf = p => p.imprint.split(';')
+const COUNT = ['', '', 'two', 'three', 'four', 'five', 'six']
 
 function render() {
   counter()
   if (!trying) localStorage.box = JSON.stringify(box.map(p => p.key))
   $('start').hidden = box.length > 0
-  $('tray').innerHTML = box.length ? `${trying ? '<p>This is a sample. <button class="link" id="clear">Start your own</button></p>' : ''}<div class="pills">${box.map((p, i) => `<div class="slot"><button data-drop="${i}" aria-label="Take out ${esc(title(p))}">×</button><button class="look" data-big="${i}" aria-label="Enlarge ${esc(title(p))}">${draw(p, { scale: Math.min(7, 124 / (p.mm * 2.4)) })}</button><div>${esc(title(p))}</div></div>`).join('')}</div>` : ''
-  const found = lookalikes(box), sets = groups(found)
-
-  const changes = moved(found)
-  $('groups').innerHTML = box.length < 2 ? '' : (changes.length ? `<p class="careful"><b>${esc(changes.join(' '))}</b></p>` : '') + ( !sets.length ? '<div class="group"><h2>No look-alikes found.</h2><p>Each pair differs in color or shape, or by more than 2 mm.</p></div>' : sets.map(g => {
-    const scale = Math.min(20, 270 / (Math.max(...g.map(f => f.pill.mm)) * 2.2))
-    return `<div class="group"><h2>These ${g.length === 2 ? 'two' : g.length} look alike.</h2><div class="pair">${g.map(f => `<figure>${draw(f.pill, { circle: f.tell?.show ?? [], scale })}<figcaption>${cue(f)}<div class="name">${esc(title(f.pill))}</div><small>${esc(extra(f.pill))}</small></figcaption></figure>`).join('')}</div>${g.filter(f => OPIOID.test(f.pill.base)).map(f => `<p class="careful"><b>${esc(plain(f.pill))} is an opioid.</b> Keep it in its own bottle, locked up and away from the daily pills.</p>`).join('')}</div>`
-  }).join(''))
+  const found = lookalikes(box), sets = groups(found), change = moved(found)
+  const lay = (p, f) => {
+    const cls = [change.added.includes(p) && 'new', (change.added.includes(p) || change.out.some(o => o.pill === p)) && 'inked'].filter(Boolean).join(' ')
+    return `<div class="slot ${cls}"><button data-drop="${box.indexOf(p)}" aria-label="Take out ${esc(title(p))}">×</button>
+      <button class="look" data-big="${box.indexOf(p)}" aria-label="Enlarge ${esc(title(p))}">${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(15, 176 / (p.mm * (p.sides === 'two' || !p.sides && p.score !== 2 && stampOf(p).length === 2 ? 2.2 : 1.1))) })}</button>
+      <div class="tag"><b>${esc(plain(p))}</b>${esc(strength(p))}</div>${f ? `<div class="cue">${cue(f)}</div>` : ''}</div>`
+  }
+  const alone = box.filter(p => !found.some(f => f.pill === p))
+  $('groups').innerHTML = !box.length ? '' : `${change.out.length ? `<p class="careful"><b>${esc(change.out.map(o => o.say).join(' '))}</b></p>` : ''}
+    <div class="spread">${sets.map(g => `<section class="group" style="--n:${g.length}"><h3>These ${COUNT[g.length] ?? g.length} look alike</h3><div>${g.map(f => lay(f.pill, f)).join('')}</div></section>`).join('')}
+    ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'Easy to tell apart' : alone.length > 1 ? 'Nothing looks alike' : 'Add another pill to compare'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
+    ${found.filter(f => OPIOID.test(f.pill.base)).map(f => `<p class="careful"><b>${esc(plain(f.pill))} is an opioid.</b> Keep it in its own bottle, locked up and away from the daily pills.</p>`).join('')}
+    ${trying ? `<p class="after">${box.length === SAMPLE.length ? '<button class="main" id="third">Add folic acid</button>' : ''}<button class="link" id="clear">Use your own pills</button></p>` : ''}`
 
   const ask = sets.length ? oneRequest(box, pills) : null
   const say = $('request').lastElementChild
@@ -175,7 +188,7 @@ function render() {
   }
 
   $('card').hidden = box.length < 2
-  $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. Stop using this card if a pill looks different from its drawing. Shop-bought pills and vitamins aren't checked.</p>
+  $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. Make a new card whenever a medicine is added, dropped or looks different. Shop-bought pills and vitamins aren't checked.</p>
     <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><small>${esc(extra(p))}</small></td><td>${f ? cue(f) : 'No look-alike found among the pills on this card'}</td></tr>` }).join('')}</table>
     <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
 }
@@ -201,11 +214,25 @@ document.addEventListener('click', e => {
   if (t.id === 'bigger') size(SIZES[(SIZES.indexOf(localStorage.size ?? '1') + 1) % SIZES.length])
   if (t.id === 'clear') { trying = false; box = []; history.replaceState(null, '', location.pathname); render(); $('find').focus() }
   if (t.id === 'print') print()
-  if (t.id === 'sample' || t.dataset.try !== undefined) { trying = true; box = sample(); render() }
+  if (t.dataset.try !== undefined) { trying = true; box = sample(); render() }
+  if (t.id === 'third') { box.push(pick(THIRD)); render() }
+  if (t.id === 'sample') {
+    // One at a time, so you can see each pill being compared with the rest.
+    trying = true
+    const next = sample(), slow = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const add = () => {
+      if (!trying || !next.length || box.includes(next[0])) return
+      box.push(next.shift())
+      render()
+      if (next.length) slow ? setTimeout(add, 1100) : add()
+    }
+    add()
+  }
   if (t.dataset.tab) open(t.dataset.tab)
 })
 function open(tab) {
   if (tab === 'home') guess()
+  document.body.dataset.on = tab
   document.querySelectorAll('main').forEach(m => { m.hidden = m.id !== tab })
   document.querySelectorAll('nav [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab))
   scrollTo(0, 0)
@@ -232,7 +259,7 @@ $('stocklist').innerHTML = `<p>These ten changes helped the most in our simulati
 const stock = new Map()
 const shelfFor = p => {
   const all = makers(p, byUse), options = [...new Set([p, ...all])].slice(0, 7), key = options.map(q => q.key).sort().join()
-  if (!stock.has(key)) stock.set(key, new Set([p, ...all.slice(0, 2)]))
+  if (!stock.has(key)) stock.set(key, new Set([p, ...all.slice(0, 3)]))
   return { options: options.sort((a, b) => b.rx - a.rx), have: stock.get(key) }
 }
 let shown = []
@@ -242,15 +269,14 @@ function counter() {
   const choices = shown.map(({ options, have }, i) => { const c = options.filter(q => have.has(q)); return c.length ? c : [box[i]] })
   const { picks } = choose(choices, box)
   const was = clashes(box), now = clashes(picks)
-  const row = list => `<div class="pills">${list.map((p, i) => `<div class="slot${p !== box[i] ? ' swapped' : ''}">${draw(p, { scale: Math.min(6.6, 138 / (p.mm * 2.2)) })}<div>${esc(title(p))}</div></div>`).join('')}</div>`
+  const row = list => `<div class="pills">${list.map((p, i) => `<div class="slot${p !== box[i] ? ' swapped' : ''}">${draw(p, { scale: Math.min(10.5, 172 / (p.mm * (p.imprint.includes(';') && p.sides !== 'one' && p.sides !== 'flat' ? 2.2 : 1.1))) })}<div>${esc(title(p))}${p !== box[i] ? `<span class="from">${esc(maker(p))}</span>` : ''}</div></div>`).join('')}</div>`
   const near = picks.flatMap((p, i) => picks.slice(0, i).filter(q => sameFace(p, q) && !twins(p, q)).map(q => `${title(q)} and ${title(p)}`))
   const pairs = n => n === 0 ? 'No look-alikes' : `${n} look-alike ${n === 1 ? 'pair' : 'pairs'}`
   const changed = picks.map((p, i) => [p, box[i]]).filter(([p, q]) => p !== q)
   $('fill').innerHTML = `<div class="turn"><section><h3>${pairs(was)} now</h3>${row(box)}</section>
     <section><h3>${now < was ? `${pairs(now)} this way` : was ? 'Nothing in stock improves this' : 'Nothing to change'}</h3>${row(picks)}</section></div>
-    ${changed.length ? `<ul class="plain">${changed.map(([p, q]) => `<li><b>${esc(title(p))}</b> from ${esc(maker(p))}, not ${esc(maker(q))}</li>`).join('')}</ul>` : ''}
     ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}.</p>` : ''}
-    <p>You make the final call. ${changed.length ? 'Tell the person the look will change. ' : ''}Coverage and allergies aren't checked.</p>`
+    <p>You make the final call. ${changed.length ? 'Tell the person the look will change. ' : ''}Coverage, allergies and interactions aren't checked.</p>`
   $('shelf').hidden = false
   $('shelf').lastElementChild.innerHTML = `<div class="shelves">${shown.map(({ options, have }, i) => `<fieldset><legend>${esc(title(box[i]))}</legend>${fixed(box[i]) ? '<p>Left with the usual maker. A small change can matter with this one, or it is a controlled medicine.</p>' : options.map((q, k) => `<label class="tick"><input type="checkbox" data-shelf="${i},${k}"${have.has(q) ? ' checked' : ''}> <span>${draw(q, { scale: Math.min(4, 80 / (q.mm * 2.2)) })}</span> ${esc(maker(q))}</label>`).join('')}</fieldset>`).join('')}</div>`
 }
@@ -262,28 +288,29 @@ document.addEventListener('change', e => {
   document.querySelector(`[data-shelf="${i},${k}"]`).focus()
 })
 
-// The opening. All four pills are on the market and drawn from their labels, one side at a time.
-const PILL = {
-  clonidine: { color: 'WHITE', mark: ['U', '135'], line: 'down', ring: '135', name: 'Clonidine', use: 'blood pressure' },
-  apo: { color: 'WHITE', mark: 'APO', ring: 'APO', name: 'Glipizide', use: 'diabetes' },
-  glp: { color: 'WHITE', mark: ['GLP', '10'], line: 'across', ring: 'GLP', name: 'Glipizide', use: 'diabetes' },
-  tizanidine: { color: 'WHITE', mark: ['APO', 'TI-4'], ring: 'TI-4', name: 'Tizanidine', use: 'muscle spasms' },
-  orange: { color: 'ORANGE', mark: 'R127', name: 'Clonidine', use: 'blood pressure', small: true }
-}
+// The opening uses the same records and the same rules as the rest of the page.
+// Each of these has all its letters on one side, read on its label.
+const record = (stamp, setid, more) => ({ ...pills.find(p => p.imprint === stamp && p.setid === setid), ...more })
+const HEART = record('AN;514', '951b8948-dc0f-4aef-9910-82c252de936d', { use: 'heart failure' })
+const MEMORY = record('HH210', '042a59ea-131a-4806-b0f4-2f791d4414e2', { use: 'memory' })
+const FOLIC = record('AN;361', 'fd85395e-6a0b-4072-a80b-36095c0c6dd6', { use: 'vitamin', score: 1 })
+const OTHER = record('661', '99bbc053-0e41-4b4d-979a-db610908f2de', { use: 'heart failure' })
 const STEPS = [
-  { say: 'Which one is for blood pressure?', more: 'Tap a pill.', two: ['clonidine', 'apo'] },
-  { say: 'Only the stamp tells you.', more: 'Both are white, round and 8 mm wide.', two: ['clonidine', 'apo'], next: 'Add another pill' },
-  { say: 'One new pill, and the mark moves.', more: 'Two pills say APO now. A search looks up one pill. This compares all of yours.', two: ['clonidine', 'glp', 'tizanidine'], next: 'Try another maker' },
-  { say: 'Same medicine, different look.', more: 'Another maker sells clonidine in orange. FDA rates it interchangeable.', two: ['orange', 'glp', 'tizanidine'] }
+  { head: 'Which one is the heart pill?', say: 'Tap the one you would take.', lay: [HEART, MEMORY] },
+  { head: 'Only the stamp tells you.', say: 'Both are round and yellow, and close to the same size. Look for AN and you have the heart pill.', lay: [HEART, MEMORY], next: 'Add a third pill' },
+  { head: 'Now AN doesn\'t work.', say: 'The folic acid says AN too, so the mark to look for is 514. Looking up one pill at a time can\'t tell you that. Same Pill compares all of them.', lay: [HEART, MEMORY, FOLIC], next: 'Is there a better way?' },
+  { head: 'Pick a different maker.', say: 'This is the same heart medicine from another maker. FDA rates the two as interchangeable. Same Pill finds swaps like this for the pharmacy.', lay: [OTHER, MEMORY, FOLIC] }
 ]
 function guess(step = 0, picked) {
-  const { say, more, two, next } = STEPS[step]
-  $('home').innerHTML = `<h2>${picked ? 'That one is for diabetes.' : say}</h2><p>${picked ? 'Only the stamp tells you. Both are white, round and 8 mm wide.' : more}</p>
-    <div class="two">${two.map((k, i) => {
-      const p = PILL[k], pill = closeUp(p, p.mark, { circle: step > 0 && p.ring, line: p.line })
-      return `<div class="${p.small ? 'six' : ''}">${step ? `${pill}<div class="name">${p.name}</div>${p.use}` : `<button data-guess="${i}" aria-label="The pill stamped ${[p.mark].flat().join(' ')}">${pill}</button>`}</div>`
+  const { head, say, lay, next } = STEPS[step]
+  const found = step ? lookalikes(lay) : []
+  $('home').innerHTML = `<h2>${picked ? 'That one is for memory.' : head}</h2>
+    <div class="lay${lay.length > 2 ? ' three' : ''}">${lay.map((p, i) => {
+      const pill = draw(p, { circle: found.find(f => f.pill === p)?.tell?.show ?? [] })
+      if (!step) return `<button data-guess="${i}" aria-label="The pill stamped ${p.imprint.replace(';', ' ')}">${pill}</button>`
+      return `<div class="${step > 1 && !STEPS[step - 1].lay.includes(p) ? 'new' : ''}">${pill}<div class="tag"><b>${esc(generic(p).split(' ').slice(0, p === FOLIC ? 2 : 1).join(' ').replace(/^./, c => c.toUpperCase()))}</b>${p.use}</div></div>`
     }).join('')}</div>
-    <div class="go">${next ? `<button class="main" data-step="${step + 1}">${next}</button>` : step ? '<button class="main" data-tab="box">Check my pills</button><button class="link" data-tab="counter">I work at a pharmacy</button>' : '<button class="link" data-tab="box">Skip to my pills</button>'}</div>`
+    <div class="said"><p>${say}</p><div class="go">${next ? `<button class="main" data-step="${step + 1}">${next}</button>` : step ? '<button class="main" data-tab="box">Check my pills</button><button class="link" data-tab="counter">I work at a pharmacy</button>' : '<button class="link" data-tab="box">Skip to my pills</button>'}</div></div>`
 }
 open(box.length ? 'box' : 'home')
 
@@ -294,14 +321,22 @@ picker($('bottle'), $('bottles'), p => {
   $('hand').hidden = false
   wipe()
   $('chosen').innerHTML = `Bottle says <b>${esc(title(p))}</b><small>${esc(extra(p))}</small>`
+  hold()
   $('stamp').focus()
 })
 const SHAPES = [['', 'Not sure'], ['ROUND', 'round'], ['OVAL', 'long or oval'], ['TRIANGLE', 'triangle'], ['SQUARE', 'square'], ['RECTANGLE', 'rectangle'], ['DIAMOND', 'diamond'], ['PENTAGON', 'five sides'], ['HEXAGON', 'six sides'], ['OCTAGON', 'eight sides']]
 $('shape').innerHTML = SHAPES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')
-const small = (list, more) => `<div class="pair">${list.map(p => `<figure>${draw(p, { scale: Math.min(16, 230 / (p.mm * 2.2)) })}<figcaption><div class="name">${esc(title(p))}</div><small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' '))}${more ? `<br>${esc(more(p))}` : ''}</small></figcaption></figure>`).join('')}</div>`
+const small = (list, more) => `<div class="pair">${list.map(p => `<figure><div class="drawn">${draw(p, { scale: Math.min(16, 230 / (p.mm * 2.2)) })}</div><figcaption><div class="name">${esc(title(p))}</div><small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' '))}${more ? `<br>${esc(more(p))}` : ''}</small></figcaption></figure>`).join('')}</div>`
 
 const wipe = () => { $('answer').className = $('answer').innerHTML = '' }
 for (const id of ['stamp', 'color', 'shape']) $(id).addEventListener('input', wipe)
+
+// The pill in your hand, drawn as you describe it. The size is a guess, so none is shown.
+function hold() {
+  const shape = $('shape').value || 'ROUND', typed = $('stamp').value.trim().toUpperCase().split(/[;\s]+/).slice(0, 4).join(';')
+  $('hold').innerHTML = draw({ color: $('color').value || 'WHITE', shape, imprint: typed, mm: shape === 'ROUND' ? 10 : 15, score: 1, sides: 'one' }, { scale: 22 }).replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true"')
+}
+for (const id of ['stamp', 'color', 'shape']) $(id).addEventListener('input', hold)
 
 function answer(ruledOut = [], looked = false) {
   // An old answer must never outlive the pill it was about.

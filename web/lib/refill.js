@@ -26,6 +26,9 @@ export function swappable(a, b) {
   return a.rel === 'IR' ? true : null
 }
 
+// Only suggest a swap when FDA has rated both products.
+export const rated = (a, b) => !!(a.ob && b.ob) && swappable(a, b) === true
+
 export const sameMedicine = (a, b) => a === b || swappable(a, b) === true
 
 const shelves = new WeakMap()

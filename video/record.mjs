@@ -47,14 +47,14 @@ const doing = {
   groups: async () => {
     // The rest of the box is the same example the page offers.
     await page.evaluate(() => { const d = app().document; d.querySelector('[data-drop]').click(); d.querySelector('#sample').click(); document.querySelector('#cursor').style.opacity = 0 })
+    await at('near', 1)
     await wait(300)
     await at('look', '#groups')
   },
   card: async () => at('look', '#card'),
-  request: async () => at('look', '#request'),
+  request: async () => { await at('near', 1.4); await at('look', '#request') },
   bottle: async () => {
-    await at('point', '[data-tab=refill]')
-    await page.evaluate(() => app().scrollTo(0, 0))
+    await page.evaluate(() => { app().document.querySelector('[data-tab=refill]').click(); app().scrollTo(0, 0) })
     await at('type', '#bottle', 'clopidogrel 75 sun')
     await wait(300)
     await at('point', '#bottles li[data-i]')
@@ -62,17 +62,18 @@ const doing = {
     await at('type', '#stamp', '894')
     await page.evaluate(() => { app().document.querySelector('#color').value = 'PINK' })
   },
-  ask: async () => { await at('point', '#ask'); await at('look', '#answer') },
+  ask: async () => { await at('look', '#color'); await wait(450); await at('point', '#ask'); await at('look', '#answer') },
   no: async () => {
     await at('look', '#chosen')
     await wait(400)
     await at('type', '#stamp', '894 5')
+    await at('look', '#color')
+    await wait(450)
     await at('point', '#ask')
     await at('look', '#answer')
   },
   how: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'how') },
   lists: async () => at('show', 'lists'),
-  refills: async () => at('show', 'refills'),
   limits: async () => at('show', 'limits'),
   end: async () => at('show', 'end')
 }

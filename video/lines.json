@@ -13,9 +13,9 @@
  },
  {
   "id": "real",
-  "say": "Both pills are sold in the United States. Both are white, round, and six millimeters wide. The stamp tells them apart, but nobody tells her which part to look at.",
-  "show": "Both are white, round and 6 mm wide. Nobody tells her which mark to check.",
-  "seconds": 5.5
+  "say": "Both pills are sold in the United States. Both are white, round, and six millimeters wide. The stamp tells them apart.",
+  "show": "Both are white, round and 6 mm wide. The stamp tells them apart.",
+  "seconds": 4.5
  },
  {
   "id": "lancet",
@@ -43,9 +43,9 @@
  },
  {
   "id": "request",
-  "say": "It also writes one request for the pharmacist. Here, a different maker for one medicine cuts six look-alike pairs to three.",
-  "show": "It writes one request for the pharmacist. Here, one change of maker cuts 6 look-alike pairs to 3.",
-  "seconds": 8
+  "say": "It also writes one request for the pharmacist, and it skips medicines where a new maker is risky.",
+  "show": "It writes one request for the pharmacist, and skips medicines where a new maker is risky.",
+  "seconds": 7.5
  },
  {
   "id": "bottle",
@@ -63,31 +63,25 @@
   "id": "no",
   "say": "There is a 5. So this is not what the bottle says, and she calls the pharmacy.",
   "show": "She turns it over and finds the 5. It's the wrong medicine, so she calls the pharmacy.",
-  "seconds": 8
+  "seconds": 6.5
  },
  {
   "id": "how",
   "say": "Behind this are 15,606 prescription pills from government records. The solver looks for marks that still work when a pill is upside down, or a letter is worn, and that can't be confused, like a zero and a C. When no mark is safe, it says so.",
   "show": "",
-  "seconds": 9
+  "seconds": 8
  },
  {
   "id": "lists",
-  "say": "I tested it on the real medicine lists of 2,049 older adults. 39 percent had at least two pills that look alike. It found a mark for 98 percent of those pills, and a separate checking program found no wrong marks.",
+  "say": "I tested it on medicine lists from 2,049 older adults, with strengths and makers drawn by how common they are. 39 percent had at least two pills that look alike, and it found a mark for 98 percent of those pills.",
   "show": "",
-  "seconds": 9
- },
- {
-  "id": "refills",
-  "say": "I also graded about 78,000 refill answers against a separate government list. More than 99 percent agreed.",
-  "show": "",
-  "seconds": 7
+  "seconds": 9.5
  },
  {
   "id": "limits",
   "say": "It doesn't cover pills you buy without a prescription. It won't name a loose pill. And nobody has measured yet how many mistakes it prevents. When it isn't sure, it sends you to a pharmacist.",
   "show": "",
-  "seconds": 8.5
+  "seconds": 7.5
  },
  {
   "id": "end",

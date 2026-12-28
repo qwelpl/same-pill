@@ -38,7 +38,7 @@ The held-out run was done once. About 13% of the medicines on the lists have no 
 
 ## Shared stamps
 
-15,534 distinct prescription pills. We looked for different medicines filed with the same stamp, color, shape and kind, within 2 mm, where Medicaid paid for each more than 1,000 times in 2025. That gave 68 pairs. We then read both labels for every pair, once.
+This part was done on an earlier build with 15,534 pills. The file has 15,606 now. We looked for different medicines filed with the same stamp, color, shape and kind, within 2 mm, where Medicaid paid for each more than 1,000 times in 2025. That gave 68 pairs. We then read both labels for every pair, once.
 
 | After reading the labels | Pairs |
 |---|---|
@@ -75,6 +75,12 @@ All 693 pills on a shared stamp get "can't tell". So do all but 17 of 10,102 tri
 This grading was used to find and fix those mistakes, so it isn't a held-out score.
 
 After that we noticed the tool also said "can't tell" when every pill with the typed stamp was some other medicine. It now says no to those. That turned 3,034 of the 10,372 cases into a no, and none into a yes.
+
+**What the reviewer broke next.** This one was on the page, where no test was looking. Check a levothyroxine bottle against `L16` and you get a yes. Change the stamp to `0552`, which is oxycodone, and check again. The page hit an error and left the old green yes on the screen. Now the old answer is cleared as soon as anything changes, and one side of a stamp gets a real answer. `bench/page.mjs` clicks through the page itself and covers this case.
+
+A yes also comes with a warning now when another medicine is one easily misread letter away. Topiramate 50 mg is `ZD 15` and paroxetine 10 mg is `ZC 15`, both small white round pills from the same maker.
+
+**Still wrong.** It says no to some true refills when two makers file the ingredient names or strengths differently. Two examples are oseltamivir 75 mg `H;5` given `S2`, and mixed amphetamine salts 5 mg `NP007;5` given `5;M`.
 
 ## Against a chatbot
 

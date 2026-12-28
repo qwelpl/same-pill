@@ -1,6 +1,7 @@
-import { lookalikes } from './lib/tell.js'
+import { distance, lookalikes } from './lib/tell.js'
 import { byStamp, check, sameMedicine } from './lib/refill.js'
-import { oneRequest } from './lib/swap.js'
+import { OPIOID, oneRequest } from './lib/swap.js'
+import { words } from './lib/words.js'
 import { closeUp, draw } from './lib/draw.js'
 
 const $ = id => document.getElementById(id)
@@ -52,14 +53,23 @@ try { box = JSON.parse(localStorage.box ?? '[]').map(k => pills.find(p => p.key 
 const sample = () => SAMPLE.map(s => byUse.find(p => s === p.imprint + '|' + p.base)).filter(Boolean)
 if (trying) box = sample()
 
+const SHORT = { hctz: 'hydrochlorothiazide', asa: 'aspirin', apap: 'acetaminophen', tmp: 'trimethoprim', smx: 'sulfamethoxazole', ntg: 'nitroglycerin' }
+const SHOP = /^(tylenol|advil|motrin|aleve|aspirin|bayer|excedrin|benadryl|claritin|zyrtec|allegra|vitamin|calcium|iron|melatonin|tums|pepto|imodium|sudafed|mucinex|dulcolax|colace|senna|fish oil|magnesium)\b/i
+const names = new Set(byUse.map(p => generic(p).split(/[ ,]/)[0]))
+
 function search(q) {
-  const words = q.toLowerCase().replace(/(\d)\s*(mg|mcg|g|meq)\b/g, '$1').trim().split(/\s+/).filter(Boolean)
-  if (!words.length) return []
+  const asked = q.toLowerCase().replace(/(\d)\s*(mg|mcg|g|meq)\b/g, '$1').trim().split(/\s+/).filter(Boolean).map(w => SHORT[w] ?? w)
+  if (!asked.length) return []
   // A bare number is a strength or a whole mark on the pill, so 5 never finds 2.5 or 50.
   const has = (p, w) => /^[\d.]+$/.test(w) ? p.amounts.includes(+w) || p.marks.includes(w) : p.words.includes(w)
   const stamped = byStamp(q, byUse)
-  const starts = p => generic(p).startsWith(words[0]) || p.brand.toLowerCase().startsWith(words[0])
-  const rest = byUse.filter(p => words.every(w => has(p, w)))
+  const starts = p => generic(p).startsWith(asked[0]) || p.brand.toLowerCase().startsWith(asked[0])
+  let rest = byUse.filter(p => asked.every(w => has(p, w)))
+  if (!rest.length && !stamped.length && asked[0].length > 5) {
+    // One or two wrong letters in the name.
+    const close = [...names].map(n => [distance(asked[0], n), n]).filter(([d]) => d <= 2).sort((a, b) => a[0] - b[0])
+    if (close.length) rest = byUse.filter(p => generic(p).startsWith(close[0][1]) && asked.slice(1).every(w => has(p, w)))
+  }
   return [...new Set([...stamped, ...rest.filter(starts), ...rest])]
 }
 
@@ -72,7 +82,8 @@ function picker(input, list, pick) {
     const mixed = stamped.some(p => !sameMedicine(p, stamped[0]) && p.base !== stamped[0].base)
     list.innerHTML = (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
       hits.map((p, i) => `<li role="option" data-i="${i}">${draw(p, { scale: Math.min(6, 80 / (p.mm * 2.4)) })}<span>${esc(title(p))}<small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</small></span></li>`).join('') +
-      (input.value.trim().length > 2 && !hits.length ? '<li class="warn">Nothing found. Try only the first letters of the name.</li>' : '')
+      (input.value.trim().length > 2 && !hits.length ? '<li class="warn">Nothing found. Try only the first letters of the name.</li>' : '') +
+      (SHOP.test(input.value.trim()) ? '<li class="warn">Pills sold without a prescription aren\'t in these records, so this can\'t check them.</li>' : '')
     input.setAttribute('aria-expanded', hits.length > 0)
   }
   const take = i => { const p = hits[i]; input.value = ''; show(); pick(p) }
@@ -89,6 +100,8 @@ function picker(input, list, pick) {
     list.querySelectorAll('[data-i]').forEach((li, i) => li.setAttribute('aria-selected', i === at))
   }
 }
+
+const list = words => { const s = words.join(', ').replace(/, ([^,]*)$/, ' and $1'); return s[0].toUpperCase() + s.slice(1) }
 
 function groups(found) {
   const left = new Set(found), out = []
@@ -114,7 +127,7 @@ function render() {
 
   $('groups').innerHTML = box.length < 2 ? '' : !sets.length ? '<div class="group"><h2>No look-alikes found among these.</h2><p>Every pair has a different color or shape on record, or is more than 2 mm apart in size.</p></div>' : sets.map(g => {
     const scale = Math.min(20, 270 / (Math.max(...g.map(f => f.pill.mm)) * 2.2))
-    return `<div class="group"><h2>These ${g.length === 2 ? 'two' : g.length} look alike.</h2><div class="pair">${g.map(f => `<figure>${draw(f.pill, { circle: f.tell?.show ?? [], scale })}<figcaption>${cue(f)}<div class="name">${esc(title(f.pill))}</div><small>${esc(extra(f.pill))}</small></figcaption></figure>`).join('')}</div></div>`
+    return `<div class="group"><h2>These ${g.length === 2 ? 'two' : g.length} look alike.</h2><div class="pair">${g.map(f => `<figure>${draw(f.pill, { circle: f.tell?.show ?? [], scale })}<figcaption>${cue(f)}<div class="name">${esc(title(f.pill))}</div><small>${esc(extra(f.pill))}</small></figcaption></figure>`).join('')}</div>${g.filter(f => OPIOID.test(f.pill.base)).map(f => `<p class="careful"><b>${esc(plain(f.pill))} is an opioid.</b> Keep it in its own bottle, locked up and away from the daily pills.</p>`).join('')}</div>`
   }).join('')
 
   const ask = sets.length ? oneRequest(box, pills) : null
@@ -123,9 +136,10 @@ function render() {
   else {
     const { from, makers, left } = ask.best
     const names = [...new Set(makers.map(m => maker(m.pill)))]
+    const still = lookalikes(box.map(p => p === from ? { ...makers[0].pill, size: makers[0].pill.mm } : p)).map(f => plain(f.pill).toLowerCase())
     $('request').innerHTML = `<h2>One request could make it easier.</h2><p>Read this to the pharmacist at your next refill.</p>
       <p class="say">My ${esc(plain(from).toLowerCase())} ${esc(strength(from))} looks like another pill I take. Could you fill it with ${esc(names.join(', or '))}?</p>
-      <p>${left ? `That would leave ${left} look-alike ${left === 1 ? 'pair' : 'pairs'} instead of ${ask.now}.` : 'Then none of these would look alike.'} The pharmacy may not stock them. If not, ask for packs sorted by day and time. Don't change anything yourself.</p>`
+      <p>${left ? `That would leave ${left} look-alike ${left === 1 ? 'pair' : 'pairs'} instead of ${ask.now}. ${esc(list(still))} would still look alike, so keep using the marks.` : 'Then none of these would look alike.'} The pharmacy may not stock them. If not, ask for packs sorted by day and time. Don't change anything yourself.</p>`
   }
 
   $('card').innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. Stop using this card if a pill looks different from its drawing. Shop-bought pills and vitamins aren't checked.</p>
@@ -173,7 +187,7 @@ $('color').innerHTML = '<option value="">Not sure</option>' + [...new Set(byUse.
 picker($('bottle'), $('bottles'), p => {
   bottle = p
   $('hand').hidden = false
-  $('answer').className = $('answer').innerHTML = ''
+  wipe()
   $('chosen').innerHTML = `Bottle says <b>${esc(title(p))}</b><small>${esc(extra(p))}</small>`
   $('stamp').focus()
 })
@@ -181,25 +195,26 @@ const SHAPES = [['', 'Not sure'], ['ROUND', 'round'], ['OVAL', 'long or oval'], 
 $('shape').innerHTML = SHAPES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')
 const small = list => `<div class="pair">${list.map(p => `<figure>${draw(p, { scale: Math.min(16, 230 / (p.mm * 2.2)) })}<figcaption><div class="name">${esc(title(p))}</div><small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' '))}</small></figcaption></figure>`).join('')}</div>`
 
+const wipe = () => { $('answer').className = $('answer').innerHTML = '' }
+for (const id of ['stamp', 'color', 'shape']) $(id).addEventListener('input', wipe)
+
 function answer(ruledOut = []) {
+  // An old answer must never outlive the pill it was about.
+  wipe()
   const r = check(bottle, { stamp: $('stamp').value, color: $('color').value, shape: $('shape').value, ruledOut }, pills)
   if (r.ask) {
     $('answer').className = 'unknown'
     // Too many to look through honestly, so narrow it down first.
     $('answer').innerHTML = r.ask.length > 6
       ? `<h2>Can't tell yet.</h2><p>${r.ask.length} other pills have this stamp and something more. Turn the pill over and type everything on it, then pick its color and shape. If that is already done, ask the pharmacy.</p>`
-      : `<h2>Turn the pill over. Is it one of these?</h2><p>These have the same stamp and something more.</p>${small(r.ask)}<button class="main" id="none">No, my pill says only ${esc($('stamp').value.toUpperCase())}</button><p>If it is one of these, type everything stamped on it and check again.</p>`
+      : `<h2>Turn the pill over. Is it one of these?</h2><p>These say ${esc($('stamp').value.toUpperCase())} and something more. If yours does too, type all of it and check again.</p>${small(r.ask)}<button class="main" id="none">I looked at the back. There is nothing else on it</button>`
     if ($('none')) $('none').onclick = () => answer([...ruledOut, ...r.ask.map(p => p.imprint)])
     return
   }
-  const head = { yes: 'This matches the bottle.', no: 'This is not what the bottle says.', unknown: 'Can\'t tell.' }[r.answer]
-  const next = {
-    yes: `Same medicine and strength${r.found[0].ob && bottle.ob ? ', and FDA rates them as interchangeable' : ''}. A new look can just mean a new maker.`,
-    no: `Don't take it yet. The stamp belongs to ${r.found.length > 1 ? 'one of these pills' : 'the pill below'}. ${esc(r.reason[0].toUpperCase() + r.reason.slice(1))}. Call the pharmacy and read them the stamp.`,
-    unknown: `${esc(r.reason[0].toUpperCase() + r.reason.slice(1))}. Call the pharmacy and read them the stamp.`
-  }[r.answer]
+  const { head, next } = words(r, bottle)
+  const near = (r.near ?? []).slice(0, 3)
   $('answer').className = r.answer
-  $('answer').innerHTML = `<h2>${head}</h2><p>${next}</p>${r.found.length ? small(r.found.slice(0, 3)) : ''}`
+  $('answer').innerHTML = `<h2>${head}</h2><p>${esc(next)}</p>${near.length ? `<p class="careful"><b>Read the stamp once more.</b> ${near.map(p => `${esc(p.imprint.replaceAll(';', ' '))} is ${esc(title(p))}`).join('. ')}. They are easy to misread.</p>` : ''}${r.found.length ? small(r.found.slice(0, 3)) : ''}`
 }
 $('ask').onclick = () => answer()
 render()

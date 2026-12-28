@@ -1,4 +1,4 @@
-import { shapeClass } from './tell.js'
+import { misread, shapeClass } from './tell.js'
 
 const WATER = /\b(ANHYDROUS|HEMIHYDRATE|MONOHYDRATE|DIHYDRATE|TRIHYDRATE|SESQUIHYDRATE)\b/g
 
@@ -64,14 +64,19 @@ function fuller(stamp, pills) {
 // Is the pill in your hand what the bottle says? Only "yes" when nothing else on record fits.
 export function check(bottle, seen, pills) {
   let found = byStamp(seen.stamp, pills)
-  if (!found.length) return { answer: 'unknown', reason: 'no pill on record has this stamp', found }
   const right = p => (!seen.color || p.color === seen.color) && (!seen.shape || shapeClass(p.shape) === shapeClass(seen.shape))
   const close = found.filter(right)
   const meds = list => list.filter((p, i) => list.findIndex(q => sameMedicine(p, q)) === i)
 
+  const more = fuller(seen.stamp, pills).filter(right)
+  if (!found.length) {
+    if (!more.length) return { answer: 'unknown', reason: 'no pill on record has this stamp', found }
+    return more.some(p => p.base === bottle.base)
+      ? { answer: 'unknown', reason: 'that is only part of a stamp', found: [], more: true }
+      : { answer: 'no', reason: 'different medicine', found: meds(more) }
+  }
   if (!close.length)
     return { answer: 'unknown', reason: 'the stamp is on record but not with this color and shape', found: meds(found) }
-  const more = fuller(seen.stamp, pills).filter(right)
   const maybe = [...close, ...more]
   if (maybe.length > 1 && maybe.every(p => p.base !== bottle.base))
     return { answer: 'no', reason: 'different medicine', found: meds(maybe) }
@@ -86,8 +91,18 @@ export function check(bottle, seen, pills) {
   if (all[0] !== bottle && swappable(all[0], bottle) === null)
     return { answer: 'unknown', reason: 'same drug and strength, but FDA has not rated them as interchangeable', found: all }
   return sameMedicine(all[0], bottle)
-    ? { answer: 'yes', reason: 'same medicine, strength and release', found: all }
+    ? { answer: 'yes', reason: 'same medicine, strength and release', found: all, near: nearly(all[0], pills).filter(right) }
     : { answer: 'no', reason: why(all[0], bottle), found: all }
+}
+
+// Other medicines this one would become if a single worn letter were misread.
+const lengths = new WeakMap()
+function nearly(pill, pills) {
+  const key = p => p.color + joined(p.imprint).length
+  if (!lengths.has(pills)) lengths.set(pills, Map.groupBy(pills, key))
+  const out = lengths.get(pills).get(key(pill)).filter(p => shapeClass(p.shape) === shapeClass(pill.shape) && Math.abs(p.mm - pill.mm) <= 2 &&
+    p.base !== pill.base && misread(joined(p.imprint), joined(pill.imprint)))
+  return out.filter((p, i) => out.findIndex(q => sameMedicine(p, q)) === i)
 }
 
 function why(a, b) {

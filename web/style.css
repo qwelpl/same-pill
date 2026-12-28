@@ -15,6 +15,7 @@ nav button { all: unset; cursor: pointer; padding: 6px 0; color: var(--soft); bo
 nav button[aria-pressed=true] { color: var(--ink); border-color: var(--pen); }
 main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 40px; }
 h2 { font-size: 30px; line-height: 1.15; letter-spacing: -.015em; margin: 0 0 16px; text-wrap: balance; }
+main p { max-width: 700px; }
 label { display: block; margin: 16px 0 6px; }
 input:not([type=checkbox]), select { width: 100%; max-width: 620px; font: inherit; font-size: 22px; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 3px; background: #fff; color: var(--ink); }
 .tick { display: flex; gap: 12px; align-items: center; min-height: 44px; }
@@ -63,6 +64,7 @@ small { color: var(--soft); font-size: 16px; display: block; }
 .pair figcaption { margin-top: 6px; }
 .mark { color: var(--pen); font: 700 1.25em Helvetica, Arial, sans-serif; }
 .name { font-weight: 700; font-size: 22px; line-height: 1.2; }
+.careful { border-left: 6px solid var(--amber); padding: 4px 0 4px 16px; margin: 20px 0 0; max-width: 700px; }
 .cant { color: var(--amber); font-weight: 700; }
 
 #request:not(:empty) { border-top: 2px solid var(--ink); padding-top: 18px; margin-bottom: 40px; }

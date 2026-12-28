@@ -21,6 +21,9 @@ export function flipped(mark) {
   return out
 }
 
+// Same stamp except for characters that are easy to misread, like ZD 15 and ZC 15.
+export const misread = (a, b) => a !== b && a.length === b.length && [...a].every((c, i) => c === b[i] || TWINS.some(t => t.includes(c) && t.includes(b[i])))
+
 const swap = (a, b) => a === b ? 0 : TWINS.some(t => t.includes(a) && t.includes(b)) ? TWIN_COST : 1
 
 export function distance(a, b) {

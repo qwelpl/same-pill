@@ -4,7 +4,7 @@
 
 ![Two white round pills side by side, one stamped L16 and one stamped 0552](shots/open.png)
 
-Both are sold in the US. Both are white, round and 6 mm wide. The stamp is how you tell them apart, and nobody tells you which part of it to look at.
+Both are sold in the US. Both are white, round and 6 mm wide. The stamp is how you tell them apart. A label may describe the pill in its own bottle, but it doesn't compare it with everything else you take.
 
 Same Pill finds the look-alikes among the pills you take, circles the one mark to check on each, and prints a card to keep with them.
 
@@ -33,8 +33,8 @@ We don't know how many mistakes this prevents. Nobody has tested that.
 1. **Records.** `data/pills.py` reads color, shape, size and stamp out of the labels on DailyMed. `data/build.py` joins them to the FDA product list and the Orange Book, which gives 15,606 distinct prescription pills.
    `data/sides.py` reads which side of the pill each mark is on, for the 492 common pills whose label says so clearly.
 2. **Fewest marks.** `web/lib/tell.js` looks for one mark no look-alike has, then for two. It allows for pills held upside down, worn stamps and characters that look the same, such as 0 and C. When nothing is safe it says so.
-3. **Refills.** `web/lib/refill.js` says yes only when the drug, strength and release match, FDA rates the two as interchangeable where it has a rating, and no other medicine fits the stamp.
-4. **One request.** `web/lib/swap.js` tries every maker of every medicine on the list and picks the single change that leaves the fewest look-alikes. It never suggests a new maker for medicines like levothyroxine or warfarin, where a small change in dose can matter, or for opioids.
+3. **Refills.** `web/lib/refill.js` says yes only when the drug, strength and release match, FDA rates the two as interchangeable where it has a rating, and no other medicine fits the stamp. If another medicine is one misread letter away, it says which one.
+4. **One request.** `web/lib/swap.js` tries every maker of every medicine on the list and picks the single change that leaves the fewest look-alikes. It leaves out medicines where a small change in dose can matter, such as levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. The list is in the code and no pharmacist has reviewed it.
 
 ## Tests
 
@@ -43,9 +43,10 @@ The pass marks were written before the first run. [TESTS.md](TESTS.md) has them,
 ```
 node --test
 node bench/traps.js
+node bench/page.mjs http://localhost:8000/
 ```
 
-`bench/traps.js` needs `data/pills.json`, which `data/build.py` makes from the raw files.
+`bench/traps.js` needs `data/pills.json`, which `data/build.py` makes from the raw files. `bench/page.mjs` clicks through the real page and needs playwright-core and Chrome.
 
 ## Limits
 

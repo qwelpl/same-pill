@@ -1,12 +1,13 @@
 // Plays the story in stage.html, with the real app in a frame, and saves it as a video.
-// usage: node video/record.mjs <folder of spoken lines as .wav> <out.mp4>
+// usage: node video/record.mjs <out.mp4> [folder of spoken lines as .wav]
+// Without a voice it runs on the text on screen, with music from music.py.
 // needs playwright-core, Chrome and ffmpeg, and `python3 -m http.server 8148` in the repo folder
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 
-const [voice, out] = process.argv.slice(2)
+const [out, voice] = process.argv.slice(2)
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright-core')
 const lines = JSON.parse(readFileSync(new URL('lines.json', import.meta.url)))
 const tmp = mkdtempSync(tmpdir() + '/samepill-')
@@ -54,7 +55,7 @@ const doing = {
   bottle: async () => {
     await at('point', '[data-tab=refill]')
     await page.evaluate(() => app().scrollTo(0, 0))
-    await at('type', '#bottle', 'clopidogrel 75 894')
+    await at('type', '#bottle', 'clopidogrel 75 sun')
     await wait(300)
     await at('point', '#bottles li[data-i]')
     await at('look', '#chosen')
@@ -78,13 +79,14 @@ const doing = {
 const hold = { open: 1.4, reveal: 0.7, no: 2, end: 2 }
 
 const spoken = []
-for (const [id, text] of lines) {
-  const wav = `${voice}/${id}.wav`
+for (const { id, say, show, seconds } of lines) {
+  const wav = `${voice}/${id}.wav`, text = voice ? say : show
+  const secs = voice ? length(wav) + 0.25 + (hold[id] ?? 0.45) : seconds
   const start = Date.now()
   await at('say', text)
   const act = doing[id]?.()
-  spoken.push([wav, start / 1000 + 0.25, text])
-  await Promise.all([act, wait((length(wav) + 0.25 + (hold[id] ?? 0.45)) * 1000)])
+  spoken.push([wav, start / 1000 + 0.25, text, secs])
+  await Promise.all([act, wait(secs * 1000)])
 }
 await cdp.send('Page.stopScreencast')
 const stop = Date.now() / 1000
@@ -93,8 +95,17 @@ await browser.close()
 const zero = frames[0][1]
 writeFileSync(tmp + '/list.txt', frames.map(([f, t], i) => `file '${f}'\nduration ${((frames[i + 1]?.[1] ?? stop) - t).toFixed(4)}`).join('\n') + `\nfile '${frames.at(-1)[0]}'`)
 const stamp = s => new Date(s * 1000).toISOString().slice(11, 23).replace('.', ',')
-writeFileSync(out.replace(/\.mp4$/, '.srt'), spoken.map(([w, t, text], i) => `${i + 1}\n${stamp(t - zero)} --> ${stamp(t - zero + length(w))}\n${text}\n`).join('\n'))
-execFileSync('ffmpeg', ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', tmp + '/list.txt', ...spoken.flatMap(([w]) => ['-i', w]),
-  '-filter_complex', spoken.map(([, t], i) => `[${i + 1}]adelay=${Math.max(0, Math.round((t - zero) * 1000))}:all=1[a${i}]`).join(';') + ';' + spoken.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${spoken.length}:normalize=0,loudnorm=I=-16:TP=-1.5[a]`,
-  '-map', '0:v', '-map', '[a]', '-r', '30', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', out])
-console.log(frames.length, 'frames', (stop - zero).toFixed(1), 's')
+const total = stop - zero
+const picture = ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', tmp + '/list.txt']
+const encode = ['-r', '30', '-c:v', 'libx264', '-crf', '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', String(total), '-movflags', '+faststart', out]
+if (voice) {
+  writeFileSync(out.replace(/\.mp4$/, '.srt'), spoken.map(([w, t, text], i) => `${i + 1}\n${stamp(t - zero)} --> ${stamp(t - zero + length(w))}\n${text}\n`).join('\n'))
+  execFileSync('ffmpeg', [...picture, ...spoken.flatMap(([w]) => ['-i', w]),
+    '-filter_complex', spoken.map(([, t], i) => `[${i + 1}]adelay=${Math.max(0, Math.round((t - zero) * 1000))}:all=1[a${i}]`).join(';') + ';' + spoken.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${spoken.length}:normalize=0,loudnorm=I=-16:TP=-1.5[a]`,
+    '-map', '0:v', '-map', '[a]', ...encode])
+} else {
+  const reveal = spoken[1][1] - 0.25 - zero
+  execFileSync('python3', [new URL('music.py', import.meta.url).pathname, total.toFixed(2), reveal.toFixed(2), tmp + '/music.wav'])
+  execFileSync('ffmpeg', [...picture, '-i', tmp + '/music.wav', '-af', 'loudnorm=I=-18:TP=-1.5', ...encode])
+}
+console.log(frames.length, 'frames', total.toFixed(1), 's')

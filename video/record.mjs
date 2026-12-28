@@ -32,32 +32,35 @@ cdp.on('Page.screencastFrame', f => {
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 2 })
 
 const doing = {
-  open: async () => at('show', 'tray'),
-  reveal: async () => at('reveal'),
-  moves: async () => at('tray', 'clonidine', 'glp', 'tizanidine'),
-  orange: async () => at('tray', 'orange', 'glp', 'tizanidine'),
+  open: async () => { await at('tray'); await at('show', 'tray') },
+  reveal: async () => at('next'),
+  moves: async () => at('next'),
+  swap: async () => at('next'),
   counter: async () => {
-    await page.evaluate(() => { const d = app().document; d.querySelector('nav [data-tab=counter]').click(); d.querySelector('[data-try]').click() })
+    await page.evaluate(() => { const d = app().document; d.querySelector('nav [data-tab=box]').click(); d.querySelector('#fill [data-try]').click(); d.querySelector('#third').click(); d.querySelector('nav [data-tab=counter]').click() })
     await at('show', 'app')
     await wait(200)
     await at('look', '#fill')
   },
-  picks: async () => { await wait(300); await at('look', '.turn section + section'); await wait(3600); await at('look', '#fill > .plain') },
+  picks: async () => { await wait(300); await at('look', '.turn section + section') },
   stock: async () => {
     await page.evaluate(() => { app().document.querySelector('#shelf').open = true })
     await at('look', '.shelves')
     await wait(800)
-    await at('point', '[data-shelf="0,1"]')
+    await at('point', '[data-shelf="0,2"]')
     await wait(900)
     await at('look', '.turn section + section')
   },
   result: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'result') },
   groups: async () => {
-    await page.evaluate(() => app().document.querySelector('nav [data-tab=box]').click())
+    await page.evaluate(() => { const d = app().document; d.querySelector('nav [data-tab=box]').click(); d.querySelector('#clear').click(); app().scrollTo(0, 0) })
     await at('show', 'app')
-    await wait(200)
+    await wait(500)
+    await page.evaluate(() => app().document.querySelector('#sample').click())
+    await wait(300)
     await at('look', '#groups')
   },
+  vitamin: async () => { await at('point', '#third'); await at('look', '#groups') },
   card: async () => { await page.evaluate(() => { app().document.querySelector('#card').open = true }); await at('look', '#card > div') },
   bottle: async () => {
     await page.evaluate(() => { app().document.querySelector('nav [data-tab=refill]').click(); app().scrollTo(0, 0) })

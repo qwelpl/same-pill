@@ -1,24 +1,24 @@
 # Same Pill
 
-**Which one is for blood pressure?**
+**Which one is the heart pill?**
 
-![Two white round pills side by side, one stamped U 135 and one stamped APO](shots/open.png)
+![Two yellow round pills side by side, one stamped AN 514 and one stamped HH210](shots/open.png)
 
-Both are sold in the US. Both are white, round and 8 mm wide. Look for APO and you know which is the diabetes pill, until a third pill says APO too.
+One is for heart failure and one is for memory. Both are yellow and round, and they are 9 and 8 mm wide. Look for AN and you have the heart pill, until a vitamin on the same list says AN too.
 
-![Three white pills with 135, GLP and TI-4 circled](shots/moves.png)
+![Three yellow pills with 514, HH210 and 361 circled](shots/moves.png)
 
 A search can look up one pill. Which mark is safe to check depends on every other pill the person takes, and it changes when one is added. Same Pill works that out.
 
-It can also stop the problem before the bottle is filled. Another maker sells the same blood pressure pill in orange, and FDA rates the two as interchangeable.
+It can also stop the problem before the bottle is filled. Another maker sells the same heart medicine as a white oval, and FDA rates the two as interchangeable.
 
-![The blood pressure pill is now orange](shots/orange.png)
+![The heart pill is now a white oval](shots/swap.png)
 
 Same Pill looks at everything one person takes. For the pharmacy, it picks among the makers in stock so that fewer of that person's pills look alike. At home, it finds the look-alikes that are left and circles the one mark to check on each.
 
-![Six pills with two look-alike pairs, then the same list with none after two maker changes](shots/pharmacy.png)
+![Five pills with four look-alike pairs, then the same list with one pair after two maker changes](shots/pharmacy.png)
 
-In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Picking one medicine at a time got that to 28%. Same Pill, looking at the whole list at once, got it to 23%.
+In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Picking one medicine at a time got that to 28%. Same Pill, looking at the whole list at once, got it to 23%. The strength and the maker of each medicine are drawn at random, because the survey doesn't record them. If size doesn't count and only color and shape do, it goes from 52% to 42%.
 
 Try it at https://same-pill.vercel.app. It is not medical advice and no pharmacist has reviewed it.
 
@@ -46,20 +46,22 @@ We don't know how many mistakes this prevents. Nobody has tested that.
    `data/sides.py` reads which side of the pill each mark is on, for the 492 common pills whose label says so clearly.
 2. **Fewest marks.** `web/lib/tell.js` looks for one mark no look-alike has, then for two. It allows for pills held upside down, worn stamps and characters that look the same, such as 0 and C. When nothing is safe it says so.
 3. **Refills.** `web/lib/refill.js` says yes only when the drug, strength and release match, FDA rates the two as interchangeable where it has a rating, and no other medicine fits the stamp. If another medicine has the same stamp in a different color or shape, it shows that pill and asks before saying yes. If misreading a letter or two would make it another medicine, it says which one.
-4. **Choosing makers.** `web/lib/shelf.js` searches every combination of the makers in stock for the one with the fewest look-alikes, then the fewest pills that change. It only swaps pills FDA rates as interchangeable. It leaves alone medicines where a small change in dose can matter, such as levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. That list is in `web/lib/swap.js` and no pharmacist has reviewed it.
+4. **Choosing makers.** `web/lib/shelf.js` searches every combination of the makers in stock for the one with the fewest look-alikes, then the fewest pills that change. It only swaps pills FDA rates as interchangeable, and a pill with no rating is never offered. It leaves alone medicines where a small change in dose can matter, such as levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. That list is in `web/lib/swap.js` and no pharmacist has reviewed it.
 5. **One request.** For people whose pharmacy doesn't use it, `web/lib/swap.js` finds the single maker change that helps most and writes the sentence to read to the pharmacist.
 
 ## Tests
 
-The refill check was scored on 5,121 cases that were saved before the tool saw them. The right answers come from RxNorm.
+The refill check was scored on 5,121 cases that were saved before the tool saw them. In 4,245 of them the pill in the hand is the wrong one. The right answers come from RxNorm.
 
 | Method | Wrong pill gets a yes | Right pill gets a no | No answer yet |
 |---|---|---|---|
-| Same Pill | 0 of 4,245 | 0.8% | 9.0% |
-| Exact stamp lookup | 84 of 4,245 | 4.7% | 0% |
-| Matching color, shape and size | 1,791 of 4,245 | 53.8% | 0% |
+| Same Pill | 0 of 4,245 | 0.8% | 9.9% |
+| Same stamp, color and shape | 32 of 4,245 | 4.7% | 0% |
+| The same, if every match agrees | 22 of 4,245 | 4.7% | 1.2% |
+| Same stamp | 84 of 4,245 | 4.7% | 0% |
+| Same color, shape and size | 1,791 of 4,245 | 53.8% | 0% |
 
-It pays for the zero by sending people to the pharmacist when it isn't sure. The pass marks were written before the first run. [TESTS.md](TESTS.md) has them, the results, and what the tool got wrong along the way. Two of those mistakes would have been dangerous. It also has a 24 question comparison with a chatbot, which did well.
+So matching three things against a list already gets close, and the refill check is the smaller part of this project. It pays for the zero by sending people to the pharmacist when it isn't sure. The pass marks were written before the first run. One rule changed after it, which moved the unanswered share from 9.0% to 9.9%. [TESTS.md](TESTS.md) has them, the results, and what the tool got wrong along the way. Two of those mistakes would have been dangerous. It also has a 24 question comparison with a chatbot, which did well.
 
 ```
 node --test

@@ -1,57 +1,63 @@
 [
  {
   "id": "open",
-  "say": "Which one of these is for blood pressure?",
-  "show": "Which one is for blood pressure?",
+  "say": "Which one of these is the heart pill?",
+  "show": "Which one is the heart pill?",
   "seconds": 4.5
  },
  {
   "id": "reveal",
-  "say": "Only the stamp tells you. Both are white, round and eight millimeters wide. The other one is for diabetes.",
-  "show": "Only the stamp tells you. Both are white, round and 8 mm wide.",
+  "say": "Only the stamp tells you. Both are yellow, round, and about the same size. The other one is for memory.",
+  "show": "Only the stamp tells you. Both are yellow, round and about the same size.",
   "seconds": 5
  },
  {
   "id": "moves",
-  "say": "Now add a muscle relaxer. It says APO too, so APO stops working, and the mark to check moves. A search looks up one pill. Same Pill compares all of yours.",
-  "show": "Add one more pill. Two say APO now, so the mark to check moves. A search looks up one pill. This compares them all.",
+  "say": "Now add a vitamin. It says AN too, so AN stops working, and the mark to check moves. A search looks up one pill. Same Pill compares all of yours.",
+  "show": "Add a vitamin. It says AN too, so the mark to check moves. A search looks up one pill. This compares them all.",
   "seconds": 8.5
  },
  {
-  "id": "orange",
-  "say": "Better still, make them look different. Another maker sells the same blood pressure pill in orange. The FDA rates the two as interchangeable.",
-  "show": "Or make them look different. Another maker sells the same blood pressure pill in orange.",
+  "id": "swap",
+  "say": "Better still, make them look different. Another maker sells the same heart medicine as a white oval. The FDA rates the two as interchangeable.",
+  "show": "Or make them look different. Another maker sells the same heart pill as a white oval.",
   "seconds": 6.5
  },
  {
   "id": "counter",
-  "say": "At the pharmacy, Same Pill looks at everything one person takes. This list has two pairs that look alike.",
-  "show": "At the pharmacy, Same Pill looks at everything one person takes. This list has two look-alike pairs.",
+  "say": "At the pharmacy, Same Pill looks at everything one person takes. This list has four pairs that look alike.",
+  "show": "At the pharmacy, Same Pill looks at everything one person takes. This list has four look-alike pairs.",
   "seconds": 6.5
  },
  {
   "id": "picks",
-  "say": "It searches the makers in stock and finds the set with the fewest look-alikes. Two swaps, and there are none left.",
-  "show": "It searches the makers in stock for the set with the fewest look-alikes. Two swaps, and none are left.",
-  "seconds": 7.5
+  "say": "It searches every mix of the makers in stock for the one with the fewest look-alikes. Two swaps take it from four pairs to one.",
+  "show": "It tries every mix of makers in stock. Two swaps take it from four look-alike pairs to one.",
+  "seconds": 8
  },
  {
   "id": "stock",
   "say": "If one isn't on the shelf, untick it, and it finds the next best set. It never swaps medicines where a small change can matter, or controlled ones.",
-  "show": "Out of stock? Untick it and it finds the next best. It never swaps medicines where a small change can matter.",
+  "show": "Out of stock? Untick it and it finds the next best. It leaves alone medicines where a small change can matter.",
   "seconds": 9
  },
  {
   "id": "result",
   "say": "I tested this on the medicine lists of 2,076 older adults, with two makers of each medicine in stock. With the most common maker, 37 percent had pills that look alike. Choosing one medicine at a time got that to 28. Same Pill, looking at the whole list, got it to 23. This is a simulation, because real shelves aren't public.",
   "show": "",
-  "seconds": 11
+  "seconds": 12
  },
  {
   "id": "groups",
-  "say": "At home, it finds the look-alikes that are left, and circles the one mark to check on each.",
-  "show": "At home, it finds any look-alikes that are left and circles the one mark to check on each.",
-  "seconds": 7
+  "say": "At home, watch the same list go in one pill at a time. It groups the ones that look alike, and circles the mark to check on each.",
+  "show": "At home, add your pills one at a time. It groups the look-alikes and circles the mark to check.",
+  "seconds": 8
+ },
+ {
+  "id": "vitamin",
+  "say": "Add the vitamin, and it tells you what changed. Look for 514 now, not AN.",
+  "show": "Add the vitamin and it says what changed. Look for 514 now, not AN.",
+  "seconds": 6.5
  },
  {
   "id": "card",
@@ -61,21 +67,21 @@
  },
  {
   "id": "bottle",
-  "say": "And when a refill looks different, she can check it against the bottle. This one says quetiapine, and the new pill is white and says 50.",
+  "say": "And when a refill looks different, check it against the bottle. This one says quetiapine, and the new pill is white and says 50.",
   "show": "A refill looks different. The bottle says quetiapine. The new pill is white and says 50.",
   "seconds": 9
  },
  {
   "id": "refuse",
-  "say": "It won't say yes. Hydroxyzine is also white, round, and stamped 50. So it says it can't tell, and sends her to the pharmacist.",
-  "show": "It refuses to answer. Hydroxyzine is also white, round and stamped 50. So she calls the pharmacy.",
-  "seconds": 9
+  "say": "It won't say yes. Hydroxyzine is also white, round, and stamped 50. So it says it can't tell, and to call the pharmacy.",
+  "show": "It won't say yes. Hydroxyzine is also white, round and stamped 50. So call the pharmacy.",
+  "seconds": 8
  },
  {
   "id": "exam",
-  "say": "I gave it 4,245 wrong pills it had never been tested on. Looking up the exact stamp passed 84 of them. Matching by color and shape passed 1,791. Same Pill passed none. It pays for that by not answering 9 percent of the time.",
+  "say": "I ran 4,245 tests with the wrong pill in the hand. Looking up the stamp said yes to 84. Matching the stamp, color and shape said yes to 32. Same Pill said yes to none. It pays for that by not answering 9.9 percent of the time.",
   "show": "",
-  "seconds": 12
+  "seconds": 11
  },
  {
   "id": "limits",

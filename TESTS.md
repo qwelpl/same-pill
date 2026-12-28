@@ -116,15 +116,17 @@ Written 2026-12-28, before running it on the test group.
 | | Most common maker in stock | Same maker as before | Same Pill |
 |---|---|---|---|
 | 1 maker in stock | 38.0% | 38.0% | 38.0% |
-| 2 makers | 37.0% | 37.7% | **22.9%** (22.7 to 23.0 across seeds) |
-| 3 makers | 36.4% | 37.8% | **17.4%** (17.3 to 17.5) |
-| 2 makers, one main supplier | 36.9% | 37.7% | **23.1%** (23.0 to 23.3) |
+| 2 makers | 37.1% | 37.8% | **23.0%** (23.0 to 23.2 across seeds) |
+| 3 makers | 36.5% | 37.8% | **17.5%** (17.4 to 17.7) |
+| 2 makers, one main supplier | 37.0% | 37.8% | **23.2%** (23.0 to 23.4) |
 
-Each number is the share of people left with at least one look-alike pair. With two makers in stock, pairs per person fell from 0.72 to 0.37, and 20.8% of pills changed their look from last time against 28.2% with the most common maker. All the pass marks were met.
+Each number is the share of people left with at least one look-alike pair. With two makers in stock, pairs per person fell from 0.72 to 0.38, and 20.7% of pills changed their look from last time against 28.2% with the most common maker. All the pass marks were met.
 
-**One stock list for everyone.** With only the most common maker of each medicine, 35.8% of people have look-alikes. Ten changes to that list bring it to 31.9%, forty bring it to 26.6%, and every change that helps brings it to 22.7%. The page shows the ten.
+**One stock list for everyone.** With only the most common maker of each medicine, 35.8% of people have look-alikes. Ten changes to that list bring it to 32.0%, forty bring it to 26.7%, and every change that helps brings it to 22.8%. The page shows the ten.
 
-**One change after the first run.** Part of the gain came from pills that were just over the 2 mm line. The chooser now prefers a different color or shape over a different size. The table is from after that change, and the first run gave the same 22.9% and 17.4%. If size is ignored completely, so any two pills of the same color and shape count, the most common maker leaves 52.1% and Same Pill 41.5%. The page warns when only size separates two pills.
+**One change after the first run.** Part of the gain came from pills that were just over the 2 mm line. The chooser now prefers a different color or shape over a different size. The first run gave 22.9% and 17.4%, and so did the run after that change. If size is ignored completely, so any two pills of the same color and shape count, the most common maker leaves 52.2% and Same Pill 41.6%. The page warns when only size separates two pills.
+
+**Two stricter rules after a review.** A reviewer read the code and found that it could offer a pill FDA has not rated, and that some controlled medicines were missing from the list it leaves alone. Both are fixed, and `bench/prevent.js` now checks every swap against the Orange Book codes itself. We also found that a tablet filed as two colors, such as folic acid that is "yellow to orange", was never compared with plain yellow ones. Now it is. The table above is from after all of this. Nothing moved by more than 0.2 points.
 
 **What this isn't.** It is a simulation. The stock is made up, everything is filled on the same day, and all makers cost the same. A new look can also make people stop a medicine, so the chooser keeps the current maker when it can. Nobody has measured whether fewer look-alikes means fewer mistakes at home.
 
@@ -138,12 +140,12 @@ Anyone can look up a pill by its stamp. So `bench/simple.js` replaces each solve
 
 | Rule | |
 |---|---|
-| Most common maker | 37.0% |
+| Most common maker | 37.1% |
 | Any color but white, if there is one | 34.5% |
-| One medicine at a time, avoiding the pills already picked | 27.8% |
-| Same Pill, the whole list at once | 22.9% |
+| One medicine at a time, avoiding the pills already picked | 28.0% |
+| Same Pill, the whole list at once | 23.1% |
 
-So about two thirds of the gain comes from looking at the person's other pills at all, and one third from searching the whole list at once.
+The last row differs from the table above by 0.1 because the shelves are drawn with another seed. So about two thirds of the gain comes from looking at the person's other pills at all, and one third from searching the whole list at once.
 
 ## How much the 39% depends on our guesses
 
@@ -204,6 +206,15 @@ Every pass mark was met on the first run. Brackets are 95% intervals.
 | One side only | 0 of 3,326 | 5 of 625, 0.8% | 72.2% |
 | One letter wrong | 0 of 4,245 | 27 of 876, 3.1% | 96.8% |
 | Color a shade off | 0 of 3,869 | 21 of 796, 2.6% | 96.6% |
+
+**A fairer rival, added later.** A reviewer pointed out that anyone could match the stamp, color and shape together. We added that after the run, so it had no pass mark.
+
+| Stamp, color and shape together | Wrong pill gets a yes | Right pill gets a no | No answer yet |
+|---|---|---|---|
+| Yes if any match is the bottle's medicine | 32 of 4,245, 0.8% (0.5 to 1.1) | 41 of 876, 4.7% | 0 |
+| Yes only if every match is | 22 of 4,245, 0.5% (0.3 to 0.8) | 41 of 876, 4.7% | 63 of 5,121, 1.2% |
+
+That simple rule gets most of the way. What Same Pill adds here is the last half a percent and fewer wrong noes, and it leaves more people without an answer.
 
 **What this shows.** Looking up the exact stamp is already a good method. It wrongly said yes to 1 wrong pill in 50, and Same Pill to none. 55 of its 84 mistakes are different medicines that happen to share a stamp. 28 are the same drug and strength in another form, such as a tablet for a capsule. The color and shape row looks bad partly by design, since a third of the cases were picked to look the same.
 

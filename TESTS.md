@@ -268,3 +268,9 @@ Three of the 76 reports are methotrexate and folic acid, all from 2019. [One of 
 Written on 2026-12-28 before running it. I take the same 58 pairs, and for each one every mix of makers that looks alike within 2 mm, weighted the same way. The solver has to find a safe mark on both pills. A pair's score is the share of its look-alike mixes where it does. The second program checks every mark.
 
 Pass marks. The mean score over the pairs that have a look-alike mix is 95% or more, and no mark is on the other pill.
+
+### Results
+
+It missed. 49 of the 58 pairs have at least one look-alike mix of makers. On average the solver found a safe mark on both pills for 93.8% of a pair's look-alike mixes, and I had asked for 95%. The second program found no mark that was also on the other pill.
+
+The misses are mixes where no mark can be trusted. The worst real one is ibuprofen and sevelamer, which came up in nine of the reports. One maker's ibuprofen 800 mg is stamped I8, and one maker's sevelamer 800 mg is stamped I and 8. Same Pill says it can't tell those apart by the letters. I left the solver alone after this, because a mark that might be wrong is worse than no mark.

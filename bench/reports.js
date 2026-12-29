@@ -1,9 +1,9 @@
 // Are medicines that people really mixed up more likely to look alike here than chance? TESTS.md has the plan.
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { unpack } from '../web/lib/records.js'
-import { alike } from '../web/lib/tell.js'
+import { alike, tell } from '../web/lib/tell.js'
 
-const pills = unpack(JSON.parse(readFileSync('web/pills.json'))).filter(p => p.rx > 0)
+const pills = unpack(JSON.parse(readFileSync('web/pills.json'))).map((p, i) => ({ ...p, i })).filter(p => p.rx > 0)
 const reports = JSON.parse(readFileSync('data/reports.json'))
 const ROUNDS = 10000
 
@@ -46,7 +46,7 @@ function run(name, rows) {
   const usable = rows.filter(r => r.pair.every(s => pillsFor(s).length) && id(r.pair[0]) !== id(r.pair[1]))
   const pairs = [...new Map(usable.map(r => [r.pair.map(id).sort().join(' / '), r.pair])).values()]
   console.log(`\n${name}: ${rows.length} reports with two medicines, ${usable.length} where both are pills on record, ${pairs.length} different pairs`)
-  if (pairs.length < 2) return
+  if (pairs.length < 2) return pairs
   for (const [rule, mm] of Object.entries(RULES)) {
     const real = mean(pairs.map(([a, b]) => chance(a, b, mm))), next = seeded(20261228)
     const slots = pairs.flat(), sums = []
@@ -61,7 +61,27 @@ function run(name, rows) {
   }
   if (process.argv[2] === 'list') for (const [a, b] of [...pairs].sort((x, y) => chance(...y, 2) - chance(...x, 2)).slice(0, 25))
     console.log(`    ${(100 * chance(a, b, 2)).toFixed(0).padStart(3)}%  ${id(a)} / ${id(b)}  ${usable.filter(r => r.pair.map(id).sort().join() === [a, b].map(id).sort().join()).map(r => r.id + (r.hospital ? ' hospital' : '')).join(', ')}`)
+  return pairs
 }
 
-run('Reported as confusing to look at', reports.looks.two)
+// For every look-alike mix of makers in a reported pair, is there a safe mark on both pills?
+function helped(pairs, file) {
+  const cues = [], shares = []
+  for (const [a, b] of pairs) {
+    let all = 0, told = 0
+    for (const p of pillsFor(a)) for (const q of pillsFor(b)) if (alike(p, q)) {
+      const one = tell(p, [q]), two = tell(q, [p]), w = p.rx * q.rx
+      all += w
+      if (one && two) told += w
+      cues.push({ pill: p.i, others: [q.i], marks: one?.show ?? null }, { pill: q.i, others: [p.i], marks: two?.show ?? null })
+    }
+    if (all) shares.push([told / all, id(a), id(b)])
+  }
+  console.log(`\n${shares.length} of ${pairs.length} pairs have a look-alike mix. A safe mark on both pills: ${(100 * mean(shares.map(s => s[0]))).toFixed(1)}% of mixes, averaged over pairs`)
+  for (const [s, a, b] of shares.sort((x, y) => x[0] - y[0]).slice(0, 6)) console.log(`    ${(100 * s).toFixed(0).padStart(3)}%  ${a} / ${b}`)
+  if (file) writeFileSync(file, JSON.stringify(cues))
+}
+
+const looked = run('Reported as confusing to look at', reports.looks.two)
 run('Wrong medicine given, no name mix-up mentioned', reports.wrong.two.filter(r => !r.names))
+helped(looked, process.argv[3])

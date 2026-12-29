@@ -16,17 +16,17 @@ Same Pill compares all the pills one person takes, finds the ones that look alik
 
 In 2019 someone in the US took methotrexate every day and folic acid every Monday, the wrong way round. They had low platelets and went to the hospital. That is [a report to FDA](https://api.fda.gov/drug/event.json?search=safetyreportid:16887039), filed under "product appearance confusion". A report doesn't prove the cause.
 
-It isn't the only one. I took every US report like it that names exactly two medicines, both pills I have records for. They make 58 pairs. By Same Pill's rule those pairs are look-alikes 15.4% of the time, averaged over makers, against 7.7% when the same medicines are paired at random. None of 10,000 shuffles scored as high. I wrote the pass mark before running it, and [TESTS.md](TESTS.md) has the details.
+It isn't the only one. Every US report like it that names exactly two medicines, both of them pills in these records, makes 58 pairs. By Same Pill's rule those pairs are look-alikes 15.4% of the time, averaged over makers, against 7.7% when the same medicines are paired at random. None of 10,000 shuffles scored as high. The pass mark was written before the run, and [TESTS.md](TESTS.md) has the details.
 
 The [official label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8) says methotrexate tablets taken daily by mistake "have resulted in death". There are many reasons people take it too often. One that was reported to the Institute for Safe Medication Practices is [a mix-up with folic acid](https://nabp.pharmacy/wp-content/uploads/2023/06/August-2021-Missouri-State-Newsletter.pdf), because both are round yellow tablets. The two are often prescribed together, since folic acid makes methotrexate easier to take. In [a study of 2,467 US veterans over 65](https://pmc.ncbi.nlm.nih.gov/articles/PMC5158188/) who started low dose methotrexate, all but 27% got folic acid from the same pharmacy system within 30 days.
 
-It isn't one unlucky pair. I lined up every maker of the 2.5 mg methotrexate tablet that Medicaid paid for in 2025 with every maker of the 1 mg folic acid tablet, weighted by how common each one is. About 6 in 10 mixes have the same color and shape and are within 2 mm. The weekly pill is usually the smaller one by 2 mm, which you can see side by side but not with one pill in your hand. If only pills within 1 mm count, almost none of the mixes match. For 6 in 100 mixes there is no mark I trust, and Same Pill says so and looks for a folic acid maker that would give one.
+It isn't one unlucky pair. Take every maker of the 2.5 mg methotrexate tablet that Medicaid paid for in 2025 and every maker of the 1 mg folic acid tablet, weighted by how common each one is. About 6 in 10 mixes have the same color and shape and are within 2 mm. The weekly pill is usually the smaller one by 2 mm, which you can see side by side but not with one pill in your hand. If only pills within 1 mm count, almost none of the mixes match. For 6 in 100 mixes there is no safe mark, and Same Pill says so and looks for a folic acid maker that would give one.
 
 ## The whole list
 
-Other pills look alike too. On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. Counting only pills of the same size in whole millimeters, it is 14%. Same Pill found a mark for 97.6% of those pills. I had changed the solver after first seeing those lists, so at the end I froze it and ran it once on 2,689 people from older surveys. There it was 98.1%. A second program that shares no code with it found none of the marks on the other pill.
+Other pills look alike too. On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. Counting only pills of the same size in whole millimeters, it is 14%. Same Pill found a mark for 97.6% of those pills. The solver had changed after its first run on those lists, so at the end it was frozen and run once on 2,689 people from older surveys. There it was 98.1%. A second program that shares no code with it found none of the marks on the other pill.
 
-The survey doesn't say the strength or the maker, so I draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%. The 39% comes from a rerun after I fixed the solver, and [TESTS.md](TESTS.md) has the first run too.
+The survey doesn't say the strength or the maker, so those are drawn by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%. The 39% comes from a rerun after the solver was fixed, and [TESTS.md](TESTS.md) has the first run too.
 
 ## At the pharmacy
 
@@ -44,20 +44,20 @@ Try it at https://same-pill.vercel.app. It is not medical advice.
 
 Weekly methotrexate on the left, daily folic acid on the right, at the same scale. By the ruler in the photo they are about 6.4 and 7.4 mm, so 1 mm apart. The folic acid is an older maker that isn't in today's records, so the video describes it by hand, and there folic acid is mostly 8 mm. Photos courtesy of the U.S. National Library of Medicine.
 
-Same Pill draws pills from written records, so I checked it against that library's photos of 195 real pills. An AI model wrote down what it saw without being told the medicine or the mark. The circled mark was there on 188 of the 195, and it was never on the look-alike in 1,570 pairings. [TESTS.md](TESTS.md) lists every miss. One of them was a real fault, which I fixed.
+Same Pill draws pills from written records, so it was checked against that library's photos of 195 real pills. An AI model wrote down what it saw without being told the medicine or the mark. The circled mark was there on 188 of the 195, and it was never on the look-alike in 1,570 pairings. [TESTS.md](TESTS.md) lists every miss. One of them was a real fault, now fixed.
 
-## What a pharmacist told me, and what I changed
+## What a pharmacist said, and what changed
 
-I emailed David Lee, PharmD, PhD, a geriatric pharmacist who runs [MyRxPro](https://myrxpro.com), and asked what on the page or the card could mislead someone.
+David Lee, PharmD, PhD, is a geriatric pharmacist who runs [MyRxPro](https://myrxpro.com). The question sent by email was what on the page or the card could mislead someone.
 
 > "When someone takes multiple medications, two different pills often look nearly identical, and pharmacies frequently swap generic manufacturers, changing a pill's color or shape without warning. This tool helps someone spot look-alike pills in a regimen and print a visual reference card before filling a weekly pill organizer."
 >
 > David Lee, MyRxPro. "MyRxPro and I are providing educational feedback only; this is not an endorsement of the app or its accuracy. Always direct users to confirm any medication question or refill discrepancy with their dispensing pharmacist or treating physician."
 
-| What Dr. Lee said | What I changed |
+| What Dr. Lee said | What changed |
 |---|---|
 | A real pill may be missing from the records, because they can be late or have gaps and wholesalers switch makers. | The search says so under every list of results, and says to ask the pharmacist. |
-| Real pills can look different from the drawings. | Every page says the pills are drawings, and I checked the records against photos of real pills. |
+| Real pills can look different from the drawings. | Every page says the pills are drawings, and the records were checked against photos of real pills. |
 | A printed list can make someone think it was checked for safety. | The card says nobody has checked these medicines for safety. |
 | If a stamp is unclear or a refill looks different, hold the dose and call the pharmacy. | The page and the card both say that now, and the card says to check the stamps again after every refill. |
 | Put a prompt at the top of the card to ask before loading anything unfamiliar into the weekly pill box. | It is the first line on the card. |
@@ -79,7 +79,7 @@ Look-alikes have caused trouble at home before. In 2005 [a case report in The La
 
 A changed look has a cost too. In [a study of 11,513 heart attack patients](https://doi.org/10.7326/M13-2381), people were more likely to stop a medicine after its pill changed color or shape. So Same Pill keeps the current maker unless a change removes a look-alike. In the simulation 18.5% of pills changed their look at a refill, against 17.9% when a pharmacy always keeps the same maker if it can.
 
-I don't know how many mistakes this prevents. Nobody has tested that.
+Nobody has tested how many mistakes this prevents.
 
 ## How it works
 
@@ -97,7 +97,7 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 |---|---|
 | Mixes of makers where weekly methotrexate and daily folic acid look alike | 62% |
 | Pairs reported to FDA as confusing to look at that are look-alikes here, against the same medicines shuffled | 15.4% against 7.7% |
-| Look-alike mixes of those reported pairs with a safe mark on both pills, where I was aiming for 95% | 93.8% |
+| Look-alike mixes of those reported pairs with a safe mark on both pills, where the aim was 95% | 93.8% |
 | Marks that turned out to be on the look-alike too, checked by a second program | 0 |
 | Look-alike pills given a mark, in one clean run on lists nothing had used | 98.1% |
 | The first mark on a pill, if you just use that, is also on the look-alike or one misread letter away | 13.3% |
@@ -105,7 +105,7 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 | Real look-alikes that also had the mark, in 1,570 pairings | 0 |
 | People with look-alikes after the pharmacy step, simulated | 37% down to 23% |
 
-[TESTS.md](TESTS.md) has the pass marks I wrote first and everything the tool got wrong along the way.
+[TESTS.md](TESTS.md) has the pass marks, written first, and everything the tool got wrong along the way.
 
 ```
 node --test
@@ -123,7 +123,7 @@ Pill finders such as the ones on Drugs.com and WebMD look up one loose pill from
 
 [Second Look](https://devpost.com/software/second-look-uoge01) checks a photo of a pill against its label. [Same Pill, New Look](https://github.com/perezamadorluisenrique-gif/same-pill-new-look) warns when a refill comes from a new maker and will look different, and it is a separate project despite the name. Both look at one medicine at a time.
 
-The idea that look-alikes should be judged across a whole list isn't new. [Momo and others](https://www.imrpress.com/journal/Pharmazie/74/5/10.1691/ph.2019.8924) scored how alike blister sheets look in Japan and found similar ones for 18% of the cancer patients they checked. [A US pharmacy board column](https://nabp.pharmacy/?p=462364) tells pharmacies to consider buying one of two products from another maker when their bottles look alike on the shelf. I didn't find a tool that picks makers by comparing all of one person's pills with each other.
+The idea that look-alikes should be judged across a whole list isn't new. [Momo and others](https://www.imrpress.com/journal/Pharmazie/74/5/10.1691/ph.2019.8924) scored how alike blister sheets look in Japan and found similar ones for 18% of the cancer patients they checked. [A US pharmacy board column](https://nabp.pharmacy/?p=462364) tells pharmacies to consider buying one of two products from another maker when their bottles look alike on the shelf. A search didn't turn up a tool that picks makers by comparing all of one person's pills with each other.
 
 ## Limits
 
@@ -132,10 +132,10 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 - No pharmacist has checked the swap rules or the list of medicines it leaves alone, and the pharmacy page says so.
 - The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
 - Grandma's pills were picked to show the problem. Methotrexate from Teva, the most common maker, is oval and doesn't look like folic acid.
-- Nobody in the survey lists takes methotrexate and folic acid together, so my numbers don't count this pair. The veterans study says it is common among people who start methotrexate, but not how often the two pills they get look alike.
-- The records cover prescription pills only. You can describe a store-bought pill by its color, shape and letters and it gets compared with the rest, but that is only as good as what you type, and none of the numbers above include it. I looked for shop folic acid on DailyMed to test this and found only three, which is too few to say much. One has no letters and looks like most of the methotrexate, so there the page names the letters on the methotrexate. With no size given, it counts as a match at any size.
+- Nobody in the survey lists takes methotrexate and folic acid together, so these numbers don't count this pair. The veterans study says it is common among people who start methotrexate, but not how often the two pills they get look alike.
+- The records cover prescription pills only. You can describe a store-bought pill by its color, shape and letters and it gets compared with the rest, but that is only as good as what you type, and none of the numbers above include it. A DailyMed search for shop folic acid to test this found only three, which is too few to say much. One has no letters and looks like most of the methotrexate, so there the page names the letters on the methotrexate. With no size given, it counts as a match at any size.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
-- It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones I read.
+- It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones found.
 - A pharmacist gave feedback, but nobody has checked the tool's accuracy or measured how many mistakes it prevents.
 - The photo check used clear library photos from the 2010s and an AI reader. No person has tried it with worn pills in their hand.
 - The records may be late or have gaps, so a real pill can be missing.

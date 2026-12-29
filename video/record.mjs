@@ -3,7 +3,7 @@
 // Without a voice it runs on the text on screen, with music from music.py.
 // needs playwright-core, Chrome and ffmpeg, and `python3 -m http.server 8148` in the repo folder
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 
@@ -105,4 +105,5 @@ if (voice) {
   execFileSync('python3', [new URL('music.py', import.meta.url).pathname, total.toFixed(2), reveal.toFixed(2), tmp + '/music.wav'])
   execFileSync('ffmpeg', [...picture, '-i', tmp + '/music.wav', '-af', 'loudnorm=I=-18:TP=-1.5', ...encode])
 }
+rmSync(tmp, { recursive: true })
 console.log(frames.length, 'frames', total.toFixed(1), 's')

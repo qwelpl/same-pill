@@ -67,7 +67,9 @@ export function tell(pill, others, rest = []) {
   const elsewhere = new Set(rest.flatMap(p => marks(p.imprint)))
   const spread = set => Math.min(...set.map(m => pill.often?.[m] ?? 0))
   // A lone I or 1 can pass for a scratch, so it only counts next to another mark.
-  const alone = all.length > 1 ? all.filter(m => !/^[I1]$/.test(m)) : all
+  // Records split stamps up. A real pill filed as U;L;7;5 says UL and 7.5, so none of those go alone.
+  const split = [/^[A-Z]$/, /^\d$/].filter(one => all.filter(m => one.test(m)).length > 1)
+  const alone = all.length > 1 ? all.filter(m => !/^[I1]$/.test(m) && !split.some(one => one.test(m))) : all
   for (const sets of [alone.map(m => [m]), pairs(all)]) {
     const scored = sets.map(set => ({
       marks: set,

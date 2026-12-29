@@ -164,3 +164,34 @@ Pass marks:
 3. The length read off the ruler is within 1 mm of the record for at least 90%.
 
 Color and shape have no pass mark, since both are judgment calls, but I report how often they differ. Every miss gets looked at and listed.
+
+### What happened
+
+Two readings, each by a new reader, of 195 pills.
+
+| | First reading | Second reading | Pass mark |
+|---|---|---|---|
+| Circled mark read on the real pill | 188 of 195 (96.4%) | 188 of 195 (96.4%) | 95%, passed |
+| Mark read on the other pill, 1,570 pairings with both photos | 0 | 0 | 0, passed |
+| Length within 1 mm of the record | 191 of 195 | 192 of 195 | 90%, passed |
+| Shape differs from the record | 1 | 1 | none set |
+| Color word differs from the record | 34 | 31 | none set |
+
+My first scoring gave 185 and 184, just under the pass mark. It used a file of marks saved before a change to how marks are picked, so it wasn't testing what the page shows. The table uses the marks the page shows. Both are here because I changed the scoring after seeing the first result.
+
+Every pill where the mark wasn't read, in either reading:
+
+- Amlodipine E57. The E is stamped as a round Є, and one reading left it as unreadable.
+- Sotalol. The mark is SO and one reading took it for S0.
+- Losartan 112. The stamp is faint and split by the score line.
+- Diazepam 3926. One digit was unclear in one reading.
+- Meloxicam 7.5. The record splits the stamp into U, L, 7 and 5. The page circled a lone U, but the pill says UL.
+- Ramipril and temazepam capsules. The words wrap around, so neither photo shows them whole.
+- Dexlansoprazole. TAP is printed as a logo and neither reading made out the letters.
+- Metoclopramide. The photo shows BL 92 and today's record says TV 2204, so the pill has changed since the photo or one of them is wrong.
+
+The meloxicam one was a real fault. Letters or digits that a record splits up are no longer circled alone. That left 97.6% of look-alike pills with a mark, and the second program still found none on the other pill.
+
+The color words differ a lot, mostly between neighbors such as brown and orange or orange and peach. Same Pill decides what looks alike from the record's color, so it can miss a pair that looks alike in real life. That is why it also warns about near colors.
+
+The 99 phone-style photos show how hard a stamp is to read. Most show one side from a distance. The reader could make out some lettering in about half (54 and 53), and in 6 of those it didn't match the record. So Same Pill asks for the letters and doesn't try to read a photo.

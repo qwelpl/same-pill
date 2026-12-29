@@ -79,3 +79,8 @@ test('a yellow to orange tablet can look like a yellow one, but a two-color caps
 test('a lone I is not a mark on its own', () => {
   assert.deepEqual(tell(pill('I;5'), [pill('M;23')]).marks.length > 1 || tell(pill('I;5'), [pill('M;23')]).marks[0] !== 'I', true)
 })
+
+test('two letters the record split up are shown together or not at all', () => {
+  assert.deepEqual(tell(pill('U;L;15'), [pill('M;7')]).show, ['15'])
+  assert.deepEqual(tell(pill('U;L'), [pill('M;7')]).show, ['U', 'L'])
+})

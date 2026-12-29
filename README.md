@@ -32,7 +32,32 @@ A pharmacy can stop some mix-ups before the bottle is filled, by picking a maker
 
 In a simulation on the medicine lists of 2,076 other older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Checking the whole list first brought that to 23%. A simpler version that changes one medicine at a time until nothing helps gets to 24%, so the gain comes from comparing the pills with each other more than from the search itself. If size doesn't count and only color and shape do, it goes from 52% to 47%.
 
-Try it at https://same-pill.vercel.app. It is not medical advice and no pharmacist has reviewed it.
+Try it at https://same-pill.vercel.app. It is not medical advice.
+
+## Does it hold up on real pills?
+
+![A real weekly methotrexate tablet beside a real daily folic acid tablet, both round and yellow](web/real/methotrexate-folic-acid.jpg)
+
+Weekly methotrexate on the left, daily folic acid on the right, at the same scale. Photos courtesy of the U.S. National Library of Medicine.
+
+Same Pill draws pills from written records, so I checked it against that library's photos of 195 real pills. An AI model wrote down what it saw without being told the medicine or the mark. The circled mark was there on 188 of the 195, and it was never on the look-alike in 1,570 pairings. [TESTS.md](TESTS.md) lists every miss. One of them was a real fault, which I fixed.
+
+## What a pharmacist told me, and what I changed
+
+I emailed David Lee, PharmD, PhD, a geriatric pharmacist who runs [MyRxPro](https://myrxpro.com), and asked what on the page or the card could mislead someone.
+
+> "When someone takes multiple medications, two different pills often look nearly identical, and pharmacies frequently swap generic manufacturers, changing a pill's color or shape without warning. This tool helps someone spot look-alike pills in a regimen and print a visual reference card before filling a weekly pill organizer."
+>
+> David Lee, MyRxPro. "MyRxPro and I are providing educational feedback only; this is not an endorsement of the app or its accuracy. Always direct users to confirm any medication question or refill discrepancy with their dispensing pharmacist or treating physician."
+
+| What Dr. Lee said | What I changed |
+|---|---|
+| A real pill may be missing from the records, because they can be late or have gaps and wholesalers switch makers. | The search says so under every list of results, and says to ask the pharmacist. |
+| Real pills can look different from the drawings. | Every page says the pills are drawings, and I checked the records against photos of real pills. |
+| A printed list can make someone think it was checked for safety. | The card says nobody has checked these medicines for safety. |
+| If a stamp is unclear or a refill looks different, hold the dose and call the pharmacy. | The page and the card both say that now. |
+| Put a prompt at the top of the card to ask before loading anything unfamiliar into the weekly pill box. | It is the first line on the card. |
+| Say what each pill treats, in large type, without clutter. | Each pill has a line for what it's for, the type is bigger, and the maker's name is gone. |
 
 ## Run it
 
@@ -70,6 +95,8 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 | Marks that turned out to be on the look-alike too, checked by a second program | 0 |
 | Look-alike pills given a mark, after changes made since the first held-out run gave 98.6% | 97.6% |
 | The first mark on a pill, if you just use that, is also on the look-alike or one misread letter away | 13.3% |
+| Real pills where the circled mark could be read, from photos of 195 pills | 96.4% |
+| Real look-alikes that also had the mark, in 1,570 pairings | 0 |
 | People with look-alikes after the pharmacy step, simulated | 37% down to 23% |
 
 [TESTS.md](TESTS.md) has the pass marks I wrote first and everything the tool got wrong along the way.
@@ -97,7 +124,10 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 - Prescription pills only. Aspirin, Tylenol and store-bought vitamins, folic acid included, aren't covered.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
 - It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones I read.
-- A pharmacist should settle any doubt. Keep taking your medicine while you ask.
+- A pharmacist gave feedback, but nobody has checked the tool's accuracy or measured how many mistakes it prevents.
+- The photo check used clear library photos from the 2010s and an AI reader. No person has tried it with worn pills in their hand.
+- The records may be late or have gaps, so a real pill can be missing.
+- A pharmacist should settle any doubt. If a pill looks different or its stamp is unclear, hold that dose and call the pharmacy. Don't stop a medicine because of this page.
 
 ## Sources
 

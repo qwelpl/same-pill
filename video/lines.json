@@ -42,6 +42,12 @@
   "seconds": 10.5
  },
  {
+  "id": "real",
+  "say": "These are the real pills. The weekly one is on the left, and the daily vitamin is on the right.",
+  "show": "These are real photos. The weekly pill is on the left. The daily vitamin is on the right.",
+  "seconds": 6.5
+ },
+ {
   "id": "makers",
   "say": "It isn't one unlucky pair. Across every mix of makers, weighted by how common they are, about 6 in 10 look alike if you allow 2 millimeters in size. Almost none are within 1.",
   "show": "Across every mix of makers, about 6 in 10 have the same color and shape and are within 2 mm. Within 1 mm, almost none are.",
@@ -60,10 +66,22 @@
   "seconds": 5
  },
  {
-  "id": "found",
-  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike. Same Pill found a mark to check for 97.6 percent of those pills.",
+  "id": "lee",
+  "say": "I asked a geriatric pharmacist, David Lee of MyRxPro, what could mislead someone. Dr. Lee said, this tool helps someone spot look-alike pills in a regimen and print a visual reference card before filling a weekly pill organizer. That's educational feedback, not an endorsement.",
   "show": "",
   "seconds": 10
+ },
+ {
+  "id": "changed",
+  "say": "Dr. Lee also said what to fix. So the card now starts with a warning to ask before adding anything unfamiliar, and it says what each pill is for.",
+  "show": "Dr. Lee also said what to fix. Now the card starts with a warning, and it says what each pill is for.",
+  "seconds": 9
+ },
+ {
+  "id": "found",
+  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike. Same Pill found a mark to check for 97.6 percent of those pills. Then I checked photos of 195 real pills. The mark could be read on 188, and it was never on the look-alike.",
+  "show": "",
+  "seconds": 13
  },
  {
   "id": "counter",
@@ -85,7 +103,7 @@
  },
  {
   "id": "limits",
-  "say": "No swap fixes methotrexate and folic acid, so the marks and the card matter most there. Nobody has measured yet how many mistakes this prevents, and no pharmacist has reviewed it.",
+  "say": "No swap fixes methotrexate and folic acid, so the marks and the card matter most there. Nobody has measured yet how many mistakes this prevents, and the pharmacist gave feedback but didn't check its accuracy.",
   "show": "",
   "seconds": 9.5
  },

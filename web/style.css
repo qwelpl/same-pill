@@ -234,3 +234,7 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center; mar
   .use input { outline: 0; }
   #card tr { break-inside: avoid; }
 }
+
+figure { margin: 0 0 1.5rem; }
+figure img { width: 100%; height: auto; display: block; }
+figcaption { margin-top: .5rem; font-size: 1rem; }

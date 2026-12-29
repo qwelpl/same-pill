@@ -38,6 +38,7 @@ const doing = {
   again: async () => { await at('pick', null, 2) },
   yes: async () => { await at('pick', '3') },
   harm: async () => at('show', 'harm'),
+  real: async () => at('show', 'real'),
   makers: async () => at('show', 'makers'),
   groups: async () => {
     await page.evaluate(() => { app().document.querySelector('nav [data-tab=box]').click(); app().scrollTo(0, 0) })
@@ -52,6 +53,15 @@ const doing = {
     await at('look', '#groups')
   },
   card: async () => { await page.evaluate(() => { app().document.querySelector('#card').open = true }); await at('look', '#card > div') },
+  lee: async () => at('show', 'lee'),
+  changed: async () => {
+    await at('show', 'app')
+    await at('look', '#card .first', 60)
+    await wait(3800)
+    await at('type', '#card [data-use]', 'arthritis')
+    await wait(500)
+    await page.evaluate(() => { app().document.activeElement.blur() })
+  },
   found: async () => at('show', 'found'),
   counter: async () => {
     await page.evaluate(() => app().document.querySelector('nav [data-tab=counter]').click())

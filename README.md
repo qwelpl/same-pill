@@ -125,7 +125,7 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 - The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
 - Grandma's pills were picked to show the problem. Methotrexate from Teva, the most common maker, is oval and doesn't look like folic acid.
 - Nobody in the survey lists takes methotrexate and folic acid together, so my numbers don't count this pair. The veterans study says it is common among people who start methotrexate, but not how often the two pills they get look alike.
-- The records cover prescription pills only. You can describe a store-bought pill by its color, shape and letters and it gets compared with the rest, but that is only as good as what you type, and none of the test numbers include it. With no size given, it counts as a match at any size.
+- The records cover prescription pills only. You can describe a store-bought pill by its color, shape and letters and it gets compared with the rest, but that is only as good as what you type, and none of the numbers above include it. I looked for shop folic acid on DailyMed to test this and found only three, which is too few to say much. One has no letters and looks like most of the methotrexate, so there the page names the letters on the methotrexate. With no size given, it counts as a match at any size.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
 - It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones I read.
 - A pharmacist gave feedback, but nobody has checked the tool's accuracy or measured how many mistakes it prevents.

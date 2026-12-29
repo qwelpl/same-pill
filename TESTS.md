@@ -212,3 +212,19 @@ Pass marks:
 2. That mark is never on the shop pill, checked by a second program.
 
 I also report how many shop pills have no stamp, how often the two look alike, and how many mixes have no safe mark for the vitamin. If fewer than 10 shop pills can be used, I'll say the test is too small to mean much.
+
+### What happened
+
+DailyMed has 434 labels that mention folic acid, and 95 of them list nothing else in the title. I downloaded those 95. Only three are shop tablets with folic acid alone. That is under the ten I set, so this test is too small to mean much. I haven't widened it to get a bigger number.
+
+| Shop pill | Look alike with methotrexate, within 2 mm | Within 1 mm | Methotrexate gets a mark | Vitamin gets a mark |
+|---|---|---|---|---|
+| Marlex 400 mcg, F4, 9 mm | 0% | 0% | | |
+| Marlex 800 mcg, F8, 9 mm | 0% | 0% | | |
+| Trivia 400 mcg, no stamp, 5 mm | 61.8% | 61.8% | every look-alike mix | never |
+
+All three are round and yellow. Both pass marks were met, though only one of the three pills ever looked alike, so they were barely tested. None of the marks was on the shop pill.
+
+The Trivia one is worth knowing about. It is 1 mm smaller than most methotrexate, where the prescription vitamins are 2 mm bigger, so size doesn't help. It also has no stamp. The page used to say "The stamp can't settle this one" beside it, which wasn't much help when the methotrexate does have a mark. Now it says the vitamin has no letters and names the ones on the other pill.
+
+Shop vitamins don't have to be on DailyMed and most aren't, so I can't say how common any of this is. `node bench/shop.js` runs it.

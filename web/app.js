@@ -153,6 +153,8 @@ function groups(found) {
 
 const cue = f => f.tell
   ? `Look for <span class="mark">${f.tell.show.map(esc).join('</span> and <span class="mark">')}</span>${f.tell.close ? `<small>Look closely. The other says ${esc(f.others.map(o => o.imprint.replaceAll(';', ' ')).join(', or '))}</small>` : ''}${f.also.length ? `<small><b>${esc(list(f.also.map(plain)))} ${f.also.length > 1 ? 'say' : 'says'} ${esc(f.tell.show.join(' '))} too</b>, but looks different: ${esc(f.also.map(o => `${o.color.toLowerCase().replaceAll(';', ' and ')}, ${o.mm} mm`).join('; '))}</small>` : ''}`
+  : !f.pill.imprint && f.others.every(o => o.imprint)
+  ? `<span class="cant">No letters on this one.</span> If you see ${f.others.map(o => `<span class="mark">${esc(o.imprint.replaceAll(';', ' '))}</span>, it's ${esc(plain(o).toLowerCase())}`).join('. If you see ')}. Worn letters can look blank, so keep it in its own bottle.`
   : '<span class="cant">The stamp can\'t settle this one.</span> Keep it in its own bottle and ask the pharmacist.'
 
 // The mark to check depends on everything else on the list, so say when a new pill moves it.

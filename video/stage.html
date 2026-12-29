@@ -9,6 +9,8 @@
   #app { padding: 0; display: block; place-content: normal; }
   iframe { border: 0; width: 1140px; height: 552.2px; transform: scale(1.68421); transform-origin: 0 0; transition: transform .7s ease-in-out; }
   #words { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: var(--ink); color: #fff; display: grid; place-content: center; text-align: center; font-size: 46px; line-height: 1.22; padding: 0 130px; transition: transform .3s; text-wrap: balance; }
+  .bare #words { transform: translateY(150px); }
+  .bare .view.on:not(#app, #tray) { bottom: 0; }
   .on .step { animation: rise .5s both; }
   @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
   h2 { font-size: 92px; margin: 0 0 40px; }
@@ -20,7 +22,7 @@
   #tray .tag b { font-size: 56px; }
   .big { font-size: 210px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
   .row { display: flex; gap: 22px; align-items: center; background: var(--tray); padding: 26px 34px; --mm: 17px; min-height: 190px; }
-  #sim .fact b { width: 800px; font-size: 150px; }
+  #sim .fact b { width: 1000px; font-size: 150px; white-space: nowrap; }
   .row svg { height: auto; }
   .wide { --mm: 40px; width: 1660px; align-items: end; justify-content: space-around; padding: 60px 34px; font-size: 44px; color: #fff; text-align: center; }
   .wide b { display: block; margin-top: 30px; }

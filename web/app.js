@@ -106,6 +106,9 @@ function picker(input, list, pick) {
 
 const list = words => { const s = words.join(', ').replace(/, ([^,]*)$/, ' and $1'); return s[0].toUpperCase() + s.slice(1) }
 
+// Same color and shape, but more than 2 mm apart, so they aren't counted as look-alikes.
+const sizeOnly = pills => pills.flatMap((p, i) => pills.slice(0, i).filter(q => sameFace(p, q) && !twins(p, q)).map(q => `${title(q)} and ${title(p)}`))
+
 function groups(found) {
   const left = new Set(found), out = []
   for (const f of found) {
@@ -153,9 +156,11 @@ function render() {
       <div class="tag"><b>${esc(plain(p))}</b>${esc(strength(p))}</div>${f ? `<div class="cue">${cue(f)}</div>` : ''}</div>`
   }
   const alone = box.filter(p => !found.some(f => f.pill === p))
+  const near = sizeOnly(box)
   $('groups').innerHTML = !box.length ? '' : `${change.out.length ? `<p class="careful"><b>${esc(change.out.map(o => o.say).join(' '))}</b></p>` : ''}
     <div class="spread">${sets.map(g => `<section class="group" style="--n:${g.length}"><h3>These ${COUNT[g.length] ?? g.length} look alike</h3><div>${g.map(f => lay(f.pill, f)).join('')}</div></section>`).join('')}
-    ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'Easy to tell apart' : alone.length > 1 ? 'Nothing looks alike' : 'Add another pill to compare'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
+    ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'The rest' : alone.length < 2 ? 'Add another pill to compare' : near.length ? 'Close, but not the same size' : 'Nothing looks alike'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
+    ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}. Check the stamp too.</p>` : ''}
     ${found.filter(f => OPIOID.test(f.pill.base)).map(f => `<p class="careful"><b>${esc(plain(f.pill))} is an opioid.</b> Keep it in its own bottle, locked up and away from the daily pills.</p>`).join('')}
     ${trying ? `<p class="after">${box.length === SAMPLE.length ? '<button class="main" id="third">Add folic acid</button>' : ''}<button class="link" id="clear">Use your own pills</button></p>` : ''}`
 
@@ -257,7 +262,7 @@ function counter() {
   const { picks } = choose(choices, box)
   const was = clashes(box), now = clashes(picks)
   const row = list => `<div class="pills">${list.map((p, i) => `<div class="slot${p !== box[i] ? ' swapped' : ''}">${draw(p, { scale: Math.min(10.5, 172 / (p.mm * (p.imprint.includes(';') && p.sides !== 'one' && p.sides !== 'flat' ? 2.2 : 1.1))) })}<div>${esc(title(p))}${p !== box[i] ? `<span class="from">${esc(maker(p))}</span>` : ''}</div></div>`).join('')}</div>`
-  const near = picks.flatMap((p, i) => picks.slice(0, i).filter(q => sameFace(p, q) && !twins(p, q)).map(q => `${title(q)} and ${title(p)}`))
+  const near = sizeOnly(picks)
   const pairs = n => n === 0 ? 'No look-alikes' : `${n} look-alike ${n === 1 ? 'pair' : 'pairs'}`
   const changed = picks.map((p, i) => [p, box[i]]).filter(([p, q]) => p !== q)
   $('fill').innerHTML = `<div class="turn"><section><h3>${pairs(was)} now</h3>${row(box)}</section>
@@ -304,7 +309,7 @@ function guess(step = 0, missed) {
     : ask ? '<button class="link" data-tab="box">Check your own pills</button>'
     : `<button class="main" data-tab="box">Check my pills</button><button class="link" ${STEPS[step + 1] ? `data-step="${step + 1}">What if she adds a pill?` : 'data-tab="counter">I work at a pharmacy'}</button>`
   $('home').innerHTML = `<h2>${missed ? wrong : head}</h2>
-    <div class="lay${lay.length > 3 ? ' five' : lay.length > 2 ? ' three' : ''}${step ? '' : ' faint'}">${lay.map(p => {
+    <div class="lay${lay.length > 3 ? ' five' : lay.length > 2 ? ' three' : ''}${step < 3 ? ' faint' : ''}">${lay.map(p => {
       const pill = draw(p, { circle: found.find(f => f.pill === p)?.tell?.show ?? [] })
       if (ask) return `<button data-guess="${p === HEART ? step + 1 : -step - 1}" aria-label="The pill stamped ${p.imprint.replace(';', ' ')}">${pill}</button>`
       return `<div class="${step > 3 && !STEPS[step - 1].lay.includes(p) ? 'new' : ''}">${pill}<div class="tag"><b>${esc(generic(p).split(' ').slice(0, p === FOLIC ? 2 : 1).join(' ').replace(/^./, c => c.toUpperCase()))}</b>${p.use}</div></div>`

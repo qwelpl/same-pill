@@ -37,9 +37,9 @@
  },
  {
   "id": "harm",
-  "say": "This has happened. The official label says people have died after taking methotrexate daily by mistake. In 2021 a US drug safety group reported a mix-up between it and folic acid, the vitamin, because the yellow tablets look alike.",
+  "say": "This has happened. The official label says people have died after taking methotrexate daily by mistake. In 2021 a US drug safety group reported a mix-up between it and folic acid, the vitamin, because the yellow tablets look alike. They're often taken together. In a study of 2,467 veterans over 65 who started methotrexate, about 7 in 10 got folic acid within 30 days.",
   "show": "",
-  "seconds": 10.5
+  "seconds": 15
  },
  {
   "id": "real",
@@ -103,7 +103,7 @@
  },
  {
   "id": "limits",
-  "say": "No swap fixes methotrexate and folic acid, so the marks and the card matter most there. Nobody has measured yet how many mistakes this prevents, and the pharmacist gave feedback but didn't check its accuracy.",
+  "say": "No swap fixes methotrexate and folic acid, so the marks and the card matter most there. Nobody has measured yet how many mistakes this prevents, and the pharmacist gave feedback but didn't check its accuracy. Nobody in my survey lists takes this exact pair.",
   "show": "",
   "seconds": 9.5
  },

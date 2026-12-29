@@ -14,7 +14,7 @@ Same Pill compares all the pills one person takes, finds the ones that look alik
 
 ## This has happened
 
-The [official label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8) says methotrexate tablets taken daily by mistake "have resulted in death". There are many reasons people take it too often. One that was reported to the Institute for Safe Medication Practices is [a mix-up with folic acid](https://nabp.pharmacy/wp-content/uploads/2023/06/August-2021-Missouri-State-Newsletter.pdf), because both are round yellow tablets. The two are often prescribed together, since folic acid makes methotrexate easier to take.
+The [official label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8) says methotrexate tablets taken daily by mistake "have resulted in death". There are many reasons people take it too often. One that was reported to the Institute for Safe Medication Practices is [a mix-up with folic acid](https://nabp.pharmacy/wp-content/uploads/2023/06/August-2021-Missouri-State-Newsletter.pdf), because both are round yellow tablets. The two are often prescribed together, since folic acid makes methotrexate easier to take. In [a study of 2,467 US veterans over 65](https://pmc.ncbi.nlm.nih.gov/articles/PMC5158188/) who started low dose methotrexate, all but 27% got folic acid from the same pharmacy system within 30 days.
 
 It isn't one unlucky pair. I lined up every maker of the 2.5 mg methotrexate tablet that Medicaid paid for in 2025 with every maker of the 1 mg folic acid tablet, weighted by how common each one is. About 6 in 10 mixes have the same color and shape and are within 2 mm. The weekly pill is usually the smaller one by 2 mm, which you can see side by side but not with one pill in your hand. If only pills within 1 mm count, almost none of the mixes match. For 6 in 100 mixes there is no mark I trust, and Same Pill says so and looks for a folic acid maker that would give one.
 
@@ -122,7 +122,7 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 
 - The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
 - Grandma's pills were picked to show the problem. Methotrexate from Teva, the most common maker, is oval and doesn't look like folic acid.
-- Nobody in the survey lists takes methotrexate and folic acid together, so I can't say how many people have this pair.
+- Nobody in the survey lists takes methotrexate and folic acid together, so my numbers don't count this pair. The veterans study says it is common among people who start methotrexate, but not how often the two pills they get look alike.
 - The records cover prescription pills only. You can describe a store-bought pill by its color, shape and letters and it gets compared with the rest, but that is only as good as what you type, and none of the test numbers include it. With no size given, it counts as a match at any size.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
 - It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones I read.

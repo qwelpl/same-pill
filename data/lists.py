@@ -17,6 +17,8 @@ for c in cycles:
     a, b = c.split(',')
     r, d = (pd.read_sas(f'{folder}/{f}.xpt', encoding='latin1') for f in (a, b))
     r.columns, d.columns = r.columns.str.upper(), d.columns.str.upper()
+    if 'RXDDRUG' not in r:  # the first surveys only give a code
+        r = r.merge(pd.read_sas(f'{folder}/DRUG.xpt', encoding='latin1')[['RXDDRGID', 'RXDDRUG']], on='RXDDRGID')
     rx.append(r[['SEQN', 'RXDDRUG']])
     who.append(d[['SEQN', 'RIDAGEYR', next(w for w in ('WTINTPRP', 'WTINT2YR') if w in d)]].set_axis(['SEQN', 'age', 'w'], axis=1))
 r = pd.concat(rx).merge(pd.concat(who))

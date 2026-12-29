@@ -274,3 +274,9 @@ Pass marks. The mean score over the pairs that have a look-alike mix is 95% or m
 It missed. 49 of the 58 pairs have at least one look-alike mix of makers. On average the solver found a safe mark on both pills for 93.8% of a pair's look-alike mixes, and I had asked for 95%. The second program found no mark that was also on the other pill.
 
 The misses are mixes where no mark can be trusted. The worst real one is ibuprofen and sevelamer, which came up in nine of the reports. One maker's ibuprofen 800 mg is stamped I8, and one maker's sevelamer 800 mg is stamped I and 8. Same Pill says it can't tell those apart by the letters. I left the solver alone after this, because a mark that might be wrong is worse than no mark.
+
+## One clean run at the end
+
+Written on 2026-12-28 before running it. The solver changed after its first held-out run, so the 97.6% isn't a clean score. The code in `web/lib/tell.js` is now frozen at commit 98fb2e6, and I run it once on the 1999 to 2004 surveys, which nothing here has used. People aged 65 and over on two or more prescriptions, 20 draws each, seed 1, the same as before. Those lists are old, so some medicines have left the market and won't match a pill.
+
+Pass marks. 95% or more of look-alike pills get a mark, and the second program rejects none.

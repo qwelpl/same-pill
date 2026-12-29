@@ -1,98 +1,92 @@
 [
  {
   "id": "open",
-  "say": "Which one of these is the heart pill?",
-  "show": "Which one is the heart pill?",
+  "say": "Grandma takes both of these every day. One is for her heart, and one is for memory. Which one is for her heart?",
+  "show": "Grandma takes both of these every day. One is for memory. Which one is for her heart?",
+  "seconds": 6
+ },
+ {
+  "id": "wrong",
+  "say": "That's her memory pill. Mix them up, and she misses one and takes the other twice.",
+  "show": "That's her memory pill. Mix them up, and she misses one and takes the other twice.",
+  "seconds": 6
+ },
+ {
+  "id": "mark",
+  "say": "One mark tells them apart. Her heart pill says AN.",
+  "show": "One mark tells them apart. Her heart pill says AN.",
   "seconds": 4.5
  },
  {
-  "id": "reveal",
-  "say": "Only the stamp tells you. Both are yellow, round, and about the same size. The other one is for memory.",
-  "show": "Only the stamp tells you. Both are yellow, round and about the same size.",
+  "id": "again",
+  "say": "Try again. Now it's easy.",
+  "show": "Try again. Now it's easy.",
   "seconds": 5
  },
  {
-  "id": "moves",
-  "say": "Now add a vitamin. It says AN too, so AN stops working, and the mark to check moves. A search looks up one pill. Same Pill compares all of yours.",
-  "show": "Add a vitamin. It says AN too, so the mark to check moves. A search looks up one pill. This compares them all.",
-  "seconds": 8.5
- },
- {
-  "id": "swap",
-  "say": "Better still, make them look different. Another maker sells the same heart medicine as a white oval. The FDA rates the two as interchangeable.",
-  "show": "Or make them look different. Another maker sells the same heart pill as a white oval.",
-  "seconds": 6.5
- },
- {
-  "id": "counter",
-  "say": "At the pharmacy, Same Pill looks at everything one person takes. This list has four pairs that look alike.",
-  "show": "At the pharmacy, Same Pill looks at everything one person takes. This list has four look-alike pairs.",
-  "seconds": 6.5
- },
- {
-  "id": "picks",
-  "say": "It searches every mix of the makers in stock for the one with the fewest look-alikes. Two swaps take it from four pairs to one.",
-  "show": "It tries every mix of makers in stock. Two swaps take it from four look-alike pairs to one.",
-  "seconds": 8
- },
- {
-  "id": "stock",
-  "say": "If one isn't on the shelf, untick it, and it finds the next best set. It never swaps medicines where a small change can matter, or controlled ones.",
-  "show": "Out of stock? Untick it and it finds the next best. It leaves alone medicines where a small change can matter.",
-  "seconds": 9
- },
- {
-  "id": "result",
-  "say": "I tested this on the medicine lists of 2,076 older adults, with two makers of each medicine in stock. With the most common maker, 37 percent had pills that look alike. Choosing one medicine at a time got that to 28. Same Pill, looking at the whole list, got it to 23. This is a simulation, because real shelves aren't public.",
-  "show": "",
-  "seconds": 12
- },
- {
   "id": "groups",
-  "say": "At home, watch the same list go in one pill at a time. It groups the ones that look alike, and circles the mark to check on each.",
-  "show": "At home, add your pills one at a time. It groups the look-alikes and circles the mark to check.",
-  "seconds": 8
+  "say": "That's what Same Pill does. Add someone's pills, and it finds the ones that look alike, and circles the one mark to check on each.",
+  "show": "That's Same Pill. Add someone's pills. It finds the look-alikes and circles the one mark to check on each.",
+  "seconds": 9
  },
  {
   "id": "vitamin",
-  "say": "Add the vitamin, and it tells you what changed. Look for 514 now, not AN.",
-  "show": "Add the vitamin and it says what changed. Look for 514 now, not AN.",
-  "seconds": 6.5
+  "say": "The right mark can change. Her new prescription vitamin says AN too. So now she looks for 514. A search that looks up one pill can't tell her that.",
+  "show": "Her new prescription vitamin says AN too, so now she looks for 514. Looking up one pill can't tell her that.",
+  "seconds": 8.5
  },
  {
   "id": "card",
-  "say": "It prints them on a card to keep with the pills.",
-  "show": "It prints a card to keep with the pills. The list never leaves the device.",
-  "seconds": 5.5
+  "say": "It prints a card to keep with her pills.",
+  "show": "It prints a card to keep with her pills.",
+  "seconds": 5
  },
  {
-  "id": "bottle",
-  "say": "And when a refill looks different, check it against the bottle. This one says quetiapine, and the new pill is white and says 50.",
-  "show": "A refill looks different. The bottle says quetiapine. The new pill is white and says 50.",
+  "id": "white",
+  "say": "A pharmacy could stop the mix-up earlier, by using a maker whose pill looks different. This one is white. But she takes two white pills too, so now those get mixed up.",
+  "show": "A pharmacy could pick a maker whose pill looks different. But this one matches two white pills she takes.",
   "seconds": 9
  },
  {
+  "id": "counter",
+  "say": "So Same Pill compares her whole list. She starts with four pairs that look alike.",
+  "show": "So Same Pill compares her whole list. She starts with four look-alike pairs.",
+  "seconds": 5.5
+ },
+ {
+  "id": "picks",
+  "say": "It tries every mix of the makers in stock. Two swaps the FDA rates as interchangeable take her from four pairs to one.",
+  "show": "It tries every mix of makers in stock. Two swaps FDA rates as interchangeable leave one pair.",
+  "seconds": 8
+ },
+ {
+  "id": "result",
+  "say": "I tested this on the medicine lists of 2,076 older adults. With the most common maker, 37 percent had pills that look alike. Choosing one medicine at a time got that to 28. Same Pill, looking at the whole list, got it to 23. This is a simulation, because real shelves aren't public.",
+  "show": "",
+  "seconds": 11
+ },
+ {
   "id": "refuse",
-  "say": "It won't say yes. Hydroxyzine is also white, round, and stamped 50. So it says it can't tell, and to call the pharmacy.",
-  "show": "It won't say yes. Hydroxyzine is also white, round and stamped 50. So call the pharmacy.",
+  "say": "It checks refills too. When two medicines share a stamp and a look, it won't guess. It sends you to the pharmacist.",
+  "show": "It checks refills too. When two medicines share a stamp and a look, it won't guess.",
   "seconds": 8
  },
  {
   "id": "exam",
-  "say": "I ran 4,245 tests with the wrong pill in the hand. Looking up the stamp said yes to 84. Matching the stamp, color and shape said yes to 32. Same Pill said yes to none. It pays for that by not answering 9.9 percent of the time.",
+  "say": "In 4,245 tests with the wrong pill, looking up the stamp said yes to 84. Matching stamp, color and shape said yes to 32. Same Pill said yes to none. The cost is that it often won't answer, and one mistyped letter nearly always means asking the pharmacist.",
   "show": "",
-  "seconds": 11
+  "seconds": 12
  },
  {
   "id": "limits",
   "say": "Nobody has measured yet how many mistakes this prevents. No pharmacist has reviewed it. And it doesn't cover pills you buy without a prescription.",
   "show": "",
-  "seconds": 8
+  "seconds": 7.5
  },
  {
   "id": "end",
-  "say": "Same Pill. Fix the mix-up before the bottle is filled.",
+  "say": "Same Pill. The one mark that tells them apart.",
   "show": "",
-  "seconds": 4.5
+  "seconds": 6
  }
 ]

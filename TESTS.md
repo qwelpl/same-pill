@@ -14,7 +14,7 @@ Written 2026-12-27, before the solver has seen a single real medicine list.
 | Look-alike pills that get a mark to look for | 95% or more |
 
 The first check is done by a second program that shares no code with the solver. It uses the same records and the same idea of upside down, so it checks the logic. It can't say whether a person can read the mark on a real pill.
-This list had two more checks, for a refill checker that I built, tested and then took out so the tool does one thing. The code and its results are in the git history under the tag `before-photos`.
+This list had two more checks, for a refill checker that was built, tested and then taken out so the tool does one thing. The code and its results are in the git history under the tag `before-photos`.
 Whatever fails gets listed here with the pills involved.
 
 ## Results, 2026-12-27
@@ -33,7 +33,7 @@ The held-out run was done once. About 13% of the medicines on the lists have no 
 
 **A second change, after seeing the page.** The sample box said to look for `C` on one pill when the other one had a `0`. On a worn pill those look the same, so the solver now treats C, G, O, Q, D and 0 as easy to confuse, and also 1 with 7, 3 with 8, and 4 with 9. It gives up a little more often. The same lists run again give a mark for 97.3% of building cases and 97.6% of the held-out ones, with none rejected. The second number is no longer a clean held-out score, because the solver changed after the first run.
 
-**A third change, after a review.** Makers file the same long tablet as either oval or capsule shaped, and I never compared the two. Now I do. On the same lists, 39.8% of building lists and 39.0% of held-out lists have a look-alike pair, 97.3% and 97.6% of those pills get a mark, and none are rejected. Some marks are only one worn character away from the other pill. The page now says to look closely at those and shows what the other pill says.
+**A third change, after a review.** Makers file the same long tablet as either oval or capsule shaped, and the two were never compared. Now they are. On the same lists, 39.8% of building lists and 39.0% of held-out lists have a look-alike pair, 97.3% and 97.6% of those pills get a mark, and none are rejected. Some marks are only one worn character away from the other pill. The page now says to look closely at those and shows what the other pill says.
 
 **A fourth change, after a review.** The solver used to pick `AN` over `514` because it is shorter, but `AN` is on 44 different medicines, so it was likely to stop working when one more pill was added. Between marks that are equally hard to misread, it now skips ones that are on another pill in the list, then takes the one the fewest medicines carry. On the 2009 to 2012 lists, taking one pill off and putting it back broke the mark on a look-alike 4.9% of the time before and 3.9% now. The share of pills given a mark didn't change, and the second program still rejects none.
 
@@ -43,7 +43,7 @@ The held-out run was done once. About 13% of the medicines on the lists have no 
 
 ## Shared stamps
 
-This part was done on an earlier build with 15,534 pills. The file has 15,606 now. I looked for different medicines filed with the same stamp, color, shape and kind, within 2 mm, where Medicaid paid for each more than 1,000 times in 2025. That gave 68 pairs. I then read both labels for every pair, once.
+This part was done on an earlier build with 15,534 pills. The file has 15,606 now. The search was for different medicines filed with the same stamp, color, shape and kind, within 2 mm, where Medicaid paid for each more than 1,000 times in 2025. That gave 68 pairs. Both labels were then read for every pair, once.
 
 | After reading the labels | Pairs |
 |---|---|
@@ -94,9 +94,9 @@ Each number is the share of people left with at least one look-alike pair. With 
 
 **One change after the first run.** Part of the gain came from pills that were just over the 2 mm line. So for a while the chooser changed makers to avoid pairs that differ only in size. A later review found that this made it suggest a new maker for lists with no look-alikes at all, and a new look has its own risk. Now it only changes a pill to remove a look-alike pair, or when the old maker is out of stock. People with look-alikes stayed at 23.1%, and pills that change look went from 20.7% to 18.5%. If size is ignored completely, so any two pills of the same color and shape count, the most common maker leaves 52.2% and Same Pill 46.6%, up from 41.7% before that fix. The page warns when only size separates two pills.
 
-**Two stricter rules after an AI review.** An AI reviewer read the code and found that it could offer a pill FDA has not rated, and that some controlled medicines were missing from the list it leaves alone. Both are fixed, and `bench/prevent.js` now checks every swap against the Orange Book codes itself. I also found that a tablet filed as two colors, such as folic acid that is "yellow to orange", was never compared with plain yellow ones. Now it is. The table above is from after all of this. A later AI review noticed that gabapentin, a seizure drug, was missing from the list too, and it is on it now. Nothing moved by more than 0.3 points.
+**Two stricter rules after an AI review.** An AI reviewer read the code and found that it could offer a pill FDA has not rated, and that some controlled medicines were missing from the list it leaves alone. Both are fixed, and `bench/prevent.js` now checks every swap against the Orange Book codes itself. It also turned out that a tablet filed as two colors, such as folic acid that is "yellow to orange", was never compared with plain yellow ones. Now it is. The table above is from after all of this. A later AI review noticed that gabapentin, a seizure drug, was missing from the list too, and it is on it now. Nothing moved by more than 0.3 points.
 
-**Pills left with no mark.** An AI reviewer found a list where methotrexate had no safe mark, and the page suggested changing a harmless pair instead. Now a pill with no mark comes first, and methotrexate counts most. The pharmacy chooser also tries one more change to get a mark for any pill that is left without one. I ran the simulation again after that, and the numbers above stayed the same to one decimal.
+**Pills left with no mark.** An AI reviewer found a list where methotrexate had no safe mark, and the page suggested changing a harmless pair instead. Now a pill with no mark comes first, and methotrexate counts most. The pharmacy chooser also tries one more change to get a mark for any pill that is left without one. The simulation was run again after that, and the numbers above stayed the same to one decimal.
 
 **What this isn't.** It is a simulation. The stock is made up, everything is filled on the same day, and all makers cost the same. A new look can also make people stop a medicine, so the chooser keeps the current maker when it can. Nobody has measured whether fewer look-alikes means fewer mistakes at home.
 
@@ -120,9 +120,9 @@ Anyone can look up a pill by its stamp. So `bench/simple.js` replaces each solve
 
 The last row differs from the table above by 0.1 because the shelves are drawn with another seed. Every method leaves the same medicines alone. Nearly all of the gain comes from comparing the person's pills with each other. Searching every combination adds one more point. An earlier version of this table left out the fourth row and let the simple rules change medicines that Same Pill has to leave alone, and an AI reviewer caught both.
 
-## How much the 39% depends on my guesses
+## How much the 39% depends on guesses
 
-The survey names the medicine but not the strength or the maker, so I have to draw those. `bench/range.py` runs the 2013 to 2016 lists again with other ways to draw them. The brackets are 95% intervals that allow for how the survey picks people.
+The survey names the medicine but not the strength or the maker, so those have to be drawn. `bench/range.py` runs the 2013 to 2016 lists again with other ways to draw them. The brackets are 95% intervals that allow for how the survey picks people.
 
 | How strengths and makers are drawn | People with a look-alike pair |
 |---|---|
@@ -147,15 +147,15 @@ Written 2026-12-28. `bench/weekly.js` lines up every maker of methotrexate 2.5 m
 | Within 1 mm | 0.2% | 0.0% |
 | Exactly the same | 0.0% | 0.0% |
 
-So the size line decides this one. The weekly pill is usually 6 mm and the vitamin 8 mm, and side by side you can see it. I count them as alike because a person sorting pills often has one in hand, and because a mix-up between these two was reported to the Institute for Safe Medication Practices. The most common methotrexate, from Teva, is oval and doesn't look like any of the vitamins. When the solver has no safe mark, as with `L2` next to `EP 127`, it says so.
+So the size line decides this one. The weekly pill is usually 6 mm and the vitamin 8 mm, and side by side you can see it. They count as alike because a person sorting pills often has one in hand, and because a mix-up between these two was reported to the Institute for Safe Medication Practices. The most common methotrexate, from Teva, is oval and doesn't look like any of the vitamins. When the solver has no safe mark, as with `L2` next to `EP 127`, it says so.
 
 The NHANES lists can't say how many people take both. None of them has the two together, most likely because folic acid is often bought or recorded as a supplement.
 
 ## Real pill photos
 
-Written on 2026-12-28 before opening any photo in the set except one simvastatin that I used to check the file format.
+Written on 2026-12-28 before opening any photo in the set except one simvastatin that was used to check the file format.
 
-The page draws pills from written records. This checks those records against photos of real pills from the US National Library of Medicine's pill image library, which stopped in the 2010s. I take the look-alike pills that got a mark on the 2,049 lists, most common first, and keep the first 195 whose product code has a photo of both sides with a ruler. I add five photos of methotrexate and folic acid, and 99 phone-style photos of 50 of the same pills, drawn at random.
+The page draws pills from written records. This checks those records against photos of real pills from the US National Library of Medicine's pill image library, which stopped in the 2010s. The set is the look-alike pills that got a mark on the 2,049 lists, most common first, keeping the first 195 whose product code has a photo of both sides with a ruler. Added to that are five photos of methotrexate and folic acid, and 99 phone-style photos of 50 of the same pills, drawn at random.
 
 The reader is an AI model that sees only numbered photos. It isn't told the medicine, the record or the mark. It writes down the letters, color, shape and length. Then code compares that with the record. A person hasn't done this reading.
 
@@ -165,7 +165,7 @@ Pass marks:
 2. When both pills in a look-alike pair have photos, the mark is never read on the other pill.
 3. The length read off the ruler is within 1 mm of the record for at least 90%.
 
-Color and shape have no pass mark, since both are judgment calls, but I report how often they differ. Every miss gets looked at and listed.
+Color and shape have no pass mark, since both are judgment calls, but how often they differ is reported. Every miss gets looked at and listed.
 
 ### What happened
 
@@ -179,7 +179,7 @@ Two readings, each by a new reader, of 195 pills.
 | Shape differs from the record | 1 | 1 | none set |
 | Color word differs from the record | 34 | 31 | none set |
 
-My first scoring gave 185 and 184, just under the pass mark. It used a file of marks saved before a change to how marks are picked, so it wasn't testing what the page shows. The table uses the marks the page shows. Both are here because I changed the scoring after seeing the first result.
+The first scoring gave 185 and 184, just under the pass mark. It used a file of marks saved before a change to how marks are picked, so it wasn't testing what the page shows. The table uses the marks the page shows. Both are here because the scoring changed after seeing the first result.
 
 Every pill where the mark wasn't read, in either reading:
 
@@ -204,18 +204,18 @@ Written on 2026-12-28 before opening or searching for any of these records.
 
 The numbers above only cover folic acid sold on prescription. Many people buy it off the shelf, and those pills aren't in Same Pill's records. The person has to describe the pill by hand. This checks what happens when they do.
 
-I take every DailyMed label that isn't a prescription label, where folic acid is the only active ingredient and the product is a tablet or capsule to swallow. Repeats with the same maker, color, shape, size and stamp count once. A label with no color or no shape can't be compared, so it is counted and left out. Each one is typed in the way a person would, with the color, shape, size and stamp from its label, and lined up with every maker of methotrexate 2.5 mg, weighted by how common that maker is. There is no sales data for the shop pills, so they all count the same.
+The set is every DailyMed label that isn't a prescription label, where folic acid is the only active ingredient and the product is a tablet or capsule to swallow. Repeats with the same maker, color, shape, size and stamp count once. A label with no color or no shape can't be compared, so it is counted and left out. Each one is typed in the way a person would, with the color, shape, size and stamp from its label, and lined up with every maker of methotrexate 2.5 mg, weighted by how common that maker is. There is no sales data for the shop pills, so they all count the same.
 
 Pass marks:
 
 1. When the two look alike within 2 mm, Same Pill gives a mark for the methotrexate in at least 95% of the mixes.
 2. That mark is never on the shop pill, checked by a second program.
 
-I also report how many shop pills have no stamp, how often the two look alike, and how many mixes have no safe mark for the vitamin. If fewer than 10 shop pills can be used, I'll say the test is too small to mean much.
+Also reported are how many shop pills have no stamp, how often the two look alike, and how many mixes have no safe mark for the vitamin. If fewer than 10 shop pills can be used, the write-up will say the test is too small to mean much.
 
 ### What happened
 
-DailyMed has 434 labels that mention folic acid, and 95 of them list nothing else in the title. I downloaded those 95. Only three are shop tablets with folic acid alone. That is under the ten I set, so this test is too small to mean much. I haven't widened it to get a bigger number.
+DailyMed has 434 labels that mention folic acid, and 95 of them list nothing else in the title. Those 95 were downloaded. Only three are shop tablets with folic acid alone. That is under the ten that was set, so this test is too small to mean much. It wasn't widened to get a bigger number.
 
 | Shop pill | Look alike with methotrexate, within 2 mm | Within 1 mm | Methotrexate gets a mark | Vitamin gets a mark |
 |---|---|---|---|---|
@@ -227,27 +227,27 @@ All three are round and yellow. Both pass marks were met, though only one of the
 
 The Trivia one is worth knowing about. It is 1 mm smaller than most methotrexate, where the prescription vitamins are 2 mm bigger, so size doesn't help. It also has no stamp. The page used to say "The stamp can't settle this one" beside it, which wasn't much help when the methotrexate does have a mark. Now it says the vitamin has no letters and names the ones on the other pill.
 
-Shop vitamins don't have to be on DailyMed and most aren't, so I can't say how common any of this is. `node bench/shop.js` runs it.
+Shop vitamins don't have to be on DailyMed and most aren't, so this can't say how common any of this is. `node bench/shop.js` runs it.
 
 ## Do real mix-ups happen between pills this calls look-alikes?
 
-Written on 2026-12-28 before looking at which medicines were reported together. I had already counted the reports and seen the yearly totals and the medicines named most often.
+Written on 2026-12-28 before looking at which medicines were reported together. The reports had already been counted, along with the yearly totals and the medicines named most often.
 
 Everything above checks records against records or photos. This one asks if "look alike" here means anything for real people. FDA collects reports from patients, pharmacists and doctors, and some are filed under "product appearance confusion".
 
-I take every US report with that term where exactly two different medicines are listed as suspects and both are pills in Same Pill's records. Each pair of medicines counts once. A pair's score is the chance that the two look alike by the rule used everywhere else, same color and shape and within 2 mm, if the makers and strengths are drawn by how often Medicaid paid for each one in 2025.
+The set is every US report with that term where exactly two different medicines are listed as suspects and both are pills in Same Pill's records. Each pair of medicines counts once. A pair's score is the chance that the two look alike by the rule used everywhere else, same color and shape and within 2 mm, if the makers and strengths are drawn by how often Medicaid paid for each one in 2025.
 
-To compare, I shuffle which medicine goes with which, 10,000 times, among the same reported medicines. So a medicine that is common, or white and round, counts the same on both sides.
+To compare, which medicine goes with which is shuffled 10,000 times among the same reported medicines. So a medicine that is common, or white and round, counts the same on both sides.
 
-Pass mark. The mean score of the reported pairs is higher than at least 95% of the shuffles. With fewer than 20 pairs I'll say it is too small to mean much.
+Pass mark. The mean score of the reported pairs is higher than at least 95% of the shuffles. With fewer than 20 pairs the write-up will say it is too small to mean much.
 
-I also report the same thing with a 1 mm limit, and with color and shape only. As a second, larger set I take US reports of a wrong product or wrong drug given, leaving out any that mention confusing names, scored the same way.
+Also reported is the same thing with a 1 mm limit, and with color and shape only. A second, larger set is US reports of a wrong product or wrong drug given, leaving out any that mention confusing names, scored the same way.
 
 These reports are sent in by choice. They don't prove what caused a mistake or show how common one is, and they don't say which maker's pill it was.
 
 ### Results
 
-`data/reports.py` reads the reports and `bench/reports.js` scores them. FDA had 637 US reports with the term on the day I looked. 249 named exactly two medicines as suspects, and 76 of those had both as pills in Same Pill's records. They make 58 different pairs.
+`data/reports.py` reads the reports and `bench/reports.js` scores them. FDA had 637 US reports with the term on the day of the search. 249 named exactly two medicines as suspects, and 76 of those had both as pills in Same Pill's records. They make 58 different pairs.
 
 | Counts as a look-alike | Pairs from real reports | Same medicines, shuffled | Shuffles it beat |
 |---|---|---|---|
@@ -257,27 +257,27 @@ These reports are sent in by choice. They don't prove what caused a mistake or s
 
 It passed. Pills that real people found confusing are about twice as likely to be look-alikes here as the same medicines paired at random.
 
-It isn't close to 100%, for two reasons. The reports don't name the maker, so I average over every maker, and most makers of a pair don't match. Some reports are also about bottles or labels that look alike, not pills.
+It isn't close to 100%, for two reasons. The reports don't name the maker, so each pair is averaged over every maker, and most makers of a pair don't match. Some reports are also about bottles or labels that look alike, not pills.
 
 The second set, wrong medicine given with no name mix-up mentioned, has 243 pairs. They look alike 10.5% of the time against 6.4% shuffled, again higher than every shuffle.
 
-Three of the 76 reports are methotrexate and folic acid, all from 2019. [One of them](https://api.fda.gov/drug/event.json?search=safetyreportid:16887039) says methotrexate was taken daily and folic acid every Monday, which is the wrong way round. The person had a low platelet count and went to the hospital. Reports can repeat the same event, so I count the pair once.
+Three of the 76 reports are methotrexate and folic acid, all from 2019. [One of them](https://api.fda.gov/drug/event.json?search=safetyreportid:16887039) says methotrexate was taken daily and folic acid every Monday, which is the wrong way round. The person had a low platelet count and went to the hospital. Reports can repeat the same event, so the pair counts once.
 
 ## Does Same Pill help with the pairs people reported?
 
-Written on 2026-12-28 before running it. I take the same 58 pairs, and for each one every mix of makers that looks alike within 2 mm, weighted the same way. The solver has to find a safe mark on both pills. A pair's score is the share of its look-alike mixes where it does. The second program checks every mark.
+Written on 2026-12-28 before running it. The set is the same 58 pairs, and for each one every mix of makers that looks alike within 2 mm, weighted the same way. The solver has to find a safe mark on both pills. A pair's score is the share of its look-alike mixes where it does. The second program checks every mark.
 
 Pass marks. The mean score over the pairs that have a look-alike mix is 95% or more, and no mark is on the other pill.
 
 ### Results
 
-It missed. 49 of the 58 pairs have at least one look-alike mix of makers. On average the solver found a safe mark on both pills for 93.8% of a pair's look-alike mixes, and I had asked for 95%. The second program found no mark that was also on the other pill.
+It missed. 49 of the 58 pairs have at least one look-alike mix of makers. On average the solver found a safe mark on both pills for 93.8% of a pair's look-alike mixes, and the pass mark was 95%. The second program found no mark that was also on the other pill.
 
-The misses are mixes where no mark can be trusted. The worst real one is ibuprofen and sevelamer, which came up in nine of the reports. One maker's ibuprofen 800 mg is stamped I8, and one maker's sevelamer 800 mg is stamped I and 8. Same Pill says it can't tell those apart by the letters. I left the solver alone after this, because a mark that might be wrong is worse than no mark.
+The misses are mixes where no mark can be trusted. The worst real one is ibuprofen and sevelamer, which came up in nine of the reports. One maker's ibuprofen 800 mg is stamped I8, and one maker's sevelamer 800 mg is stamped I and 8. Same Pill says it can't tell those apart by the letters. The solver was left alone after this, because a mark that might be wrong is worse than no mark.
 
 ## One clean run at the end
 
-Written on 2026-12-28 before running it. The solver changed after its first held-out run, so the 97.6% isn't a clean score. The code in `web/lib/tell.js` is now frozen at commit 98fb2e6, and I run it once on the 1999 to 2004 surveys, which nothing here has used. People aged 65 and over on two or more prescriptions, 20 draws each, seed 1, the same as before. Those lists are old, so some medicines have left the market and won't match a pill.
+Written on 2026-12-28 before running it. The solver changed after its first held-out run, so the 97.6% isn't a clean score. The code in `web/lib/tell.js` is now frozen at commit 98fb2e6, and it runs once on the 1999 to 2004 surveys, which nothing here has used. People aged 65 and over on two or more prescriptions, 20 draws each, seed 1, the same as before. Those lists are old, so some medicines have left the market and won't match a pill.
 
 Pass marks. 95% or more of look-alike pills get a mark, and the second program rejects none.
 

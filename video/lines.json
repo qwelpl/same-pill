@@ -1,115 +1,71 @@
 [
  {
   "id": "open",
-  "say": "It's Tuesday, and you're getting out Grandma's pills. Is this her daily vitamin?",
-  "show": "It's Tuesday, and you're getting out Grandma's pills. Is this her daily vitamin?",
-  "seconds": 5.5
+  "show": "One of these yellow pills is a daily vitamin. The other can kill you if you take it every day.",
+  "seconds": 6
  },
  {
-  "id": "danger",
-  "say": "She also takes a yellow arthritis pill, but only once a week. Taking it every day by mistake can kill her.",
-  "show": "She also takes a yellow arthritis pill, but only once a week. Taking it every day by mistake can kill her.",
-  "seconds": 7
- },
- {
-  "id": "wrong",
-  "say": "This is the weekly pill. Her vitamin is yellow and round too.",
-  "show": "This is the weekly pill. Her vitamin is yellow and round too.",
-  "seconds": 5.5
+  "id": "happened",
+  "show": "In 2019 someone in the US swapped them. They took the weekly pill every day and went to the hospital.",
+  "seconds": 9
  },
  {
   "id": "mark",
-  "say": "One mark tells them apart. The weekly pill says C7.",
-  "show": "One mark tells them apart. The weekly pill says C7.",
-  "seconds": 4.5
+  "show": "One mark tells them apart. The weekly pill says C7. The vitamin says C3.",
+  "seconds": 6
  },
  {
-  "id": "again",
-  "say": "Try again. Is this her daily vitamin?",
-  "show": "Try again. Is this her daily vitamin?",
-  "seconds": 3.5
- },
- {
-  "id": "yes",
-  "say": "Yes. It says C3. Always go by the bottle first. The mark is a second check.",
-  "show": "Yes. It says C3. Always go by the bottle first. The mark is a second check.",
-  "seconds": 5.5
- },
- {
-  "id": "harm",
-  "say": "This has happened. The official label says people have died after taking methotrexate daily by mistake. In 2021 a US drug safety group reported a mix-up between it and folic acid, the vitamin, because the yellow tablets look alike. They're often taken together. In a study of 2,467 veterans over 65 who started methotrexate, about 7 in 10 got folic acid within 30 days.",
-  "show": "",
-  "seconds": 15
+  "id": "name",
+  "show": "Same Pill finds that mark on every look-alike someone takes, and puts it on a card.",
+  "seconds": 6.5
  },
  {
   "id": "real",
-  "say": "These are real photos of the same two medicines from other makers. The weekly pill is on the left, and the vitamin is on the right.",
-  "show": "Real photos of the same two medicines, from other makers. The weekly pill is on the left.",
-  "seconds": 7
- },
- {
-  "id": "makers",
-  "say": "It isn't one unlucky pair. Across every mix of makers, weighted by how common they are, about 6 in 10 look alike if you allow 2 millimeters in size. Almost none are within 1. I picked Grandma's two because they show it clearly. The most common methotrexate is oval and doesn't match.",
-  "show": "About 6 in 10 mixes of makers look alike within 2 mm, and almost none within 1 mm. I picked Grandma's two to show it clearly.",
-  "seconds": 11
+  "show": "These are real photos of the same two medicines, from other makers. The weekly pill is on the left.",
+  "seconds": 6.5
  },
  {
   "id": "groups",
-  "say": "Pill finders look up one pill at a time. Add all her pills here, and Same Pill finds the ones that look alike, circles the one mark to check on each, and says to keep the weekly pill in its own bottle.",
-  "show": "Pill finders look up one pill. Same Pill compares all of hers and circles the one mark to check on each.",
+  "show": "Pill finders look up one pill. Same Pill compares all of them and circles the one mark to check on each.",
   "seconds": 16
  },
  {
   "id": "card",
-  "say": "It prints a card. The card says once a week, and to go by the bottle label first.",
-  "show": "It prints a card. The card says once a week, and to go by the bottle label first.",
-  "seconds": 5
+  "show": "The card works without a phone. It says once a week, and to go by the bottle label first.",
+  "seconds": 6
+ },
+ {
+  "id": "reports",
+  "show": "Do people really confuse pills that look alike? I checked against reports sent to FDA.",
+  "seconds": 13
+ },
+ {
+  "id": "found",
+  "show": "",
+  "seconds": 13
  },
  {
   "id": "lee",
-  "say": "I asked a geriatric pharmacist, David Lee of MyRxPro, what could mislead someone. Dr. Lee said, this tool helps someone spot look-alike pills in a regimen and print a visual reference card before filling a weekly pill organizer. That's educational feedback, not an endorsement.",
   "show": "",
   "seconds": 10
  },
  {
   "id": "changed",
-  "say": "Dr. Lee also said what to fix. So the card now starts with a warning to ask before adding anything unfamiliar, and it says what each pill is for.",
   "show": "Dr. Lee also said what to fix. Now the card starts with a warning, and it says what each pill is for.",
   "seconds": 9
  },
  {
-  "id": "found",
-  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike within 2 millimeters, and 14 percent have two at the same size. Same Pill found a mark to check for 97.6 percent of those pills. Then an AI reader that didn't know the answer looked at photos of 195 real pills. It could read the mark on 188, and it was never on the look-alike.",
-  "show": "",
-  "seconds": 14
- },
- {
   "id": "counter",
-  "say": "A pharmacy can fill a pill from another maker so it looks different. Same Pill finds the swaps that help.",
-  "show": "A pharmacy can fill a pill from another maker so it looks different. Same Pill finds the swaps that help.",
+  "show": "A pharmacy can also fill a pill from another maker so it looks different. Same Pill shows which swap helps.",
   "seconds": 7
  },
  {
-  "id": "worse",
-  "say": "The wrong maker makes it worse. This one's stomach pill is round and yellow too. That's why it checks the whole list.",
-  "show": "The wrong maker makes it worse. This stomach pill is round and yellow too. That's why it checks the whole list.",
-  "seconds": 7.5
- },
- {
-  "id": "sim",
-  "say": "I simulated that for 2,076 more older adults. The share with look-alike pills went from 37 to 23 percent. If size doesn't count, it went from 52 to 47.",
-  "show": "",
-  "seconds": 8
- },
- {
   "id": "limits",
-  "say": "No swap fixes methotrexate and folic acid, so the marks and the card matter most there. Nobody has measured yet how many mistakes this prevents, and the pharmacist gave feedback but didn't check its accuracy. Nobody in my survey lists takes this exact pair.",
   "show": "",
-  "seconds": 9.5
+  "seconds": 10
  },
  {
   "id": "end",
-  "say": "Same Pill. The one mark that tells them apart.",
   "show": "",
   "seconds": 6
  }

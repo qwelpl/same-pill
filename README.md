@@ -14,6 +14,10 @@ Same Pill compares all the pills one person takes, finds the ones that look alik
 
 ## This has happened
 
+In 2019 someone in the US took methotrexate every day and folic acid every Monday, the wrong way round. They had low platelets and went to the hospital. That is [a report to FDA](https://api.fda.gov/drug/event.json?search=safetyreportid:16887039), filed under "product appearance confusion". A report doesn't prove the cause.
+
+It isn't the only one. I took every US report like it that names exactly two medicines, both pills I have records for. They make 58 pairs. By Same Pill's rule those pairs are look-alikes 15.4% of the time, averaged over makers, against 7.7% when the same medicines are paired at random. None of 10,000 shuffles scored as high. I wrote the pass mark before running it, and [TESTS.md](TESTS.md) has the details.
+
 The [official label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8) says methotrexate tablets taken daily by mistake "have resulted in death". There are many reasons people take it too often. One that was reported to the Institute for Safe Medication Practices is [a mix-up with folic acid](https://nabp.pharmacy/wp-content/uploads/2023/06/August-2021-Missouri-State-Newsletter.pdf), because both are round yellow tablets. The two are often prescribed together, since folic acid makes methotrexate easier to take. In [a study of 2,467 US veterans over 65](https://pmc.ncbi.nlm.nih.gov/articles/PMC5158188/) who started low dose methotrexate, all but 27% got folic acid from the same pharmacy system within 30 days.
 
 It isn't one unlucky pair. I lined up every maker of the 2.5 mg methotrexate tablet that Medicaid paid for in 2025 with every maker of the 1 mg folic acid tablet, weighted by how common each one is. About 6 in 10 mixes have the same color and shape and are within 2 mm. The weekly pill is usually the smaller one by 2 mm, which you can see side by side but not with one pill in your hand. If only pills within 1 mm count, almost none of the mixes match. For 6 in 100 mixes there is no mark I trust, and Same Pill says so and looks for a folic acid maker that would give one.
@@ -92,6 +96,8 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 | Question | Result |
 |---|---|
 | Mixes of makers where weekly methotrexate and daily folic acid look alike | 62% |
+| Pairs reported to FDA as confusing to look at that are look-alikes here, against the same medicines shuffled | 15.4% against 7.7% |
+| Look-alike mixes of those reported pairs with a safe mark on both pills, where I was aiming for 95% | 93.8% |
 | Marks that turned out to be on the look-alike too, checked by a second program | 0 |
 | Look-alike pills given a mark, after changes made since the first held-out run gave 98.6% | 97.6% |
 | The first mark on a pill, if you just use that, is also on the look-alike or one misread letter away | 13.3% |
@@ -104,6 +110,7 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 ```
 node --test
 node bench/weekly.js
+node bench/reports.js
 node bench/page.mjs http://localhost:8000/
 node bench/access.mjs http://localhost:8000/
 ```
@@ -120,6 +127,7 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 
 ## Limits
 
+- The FDA reports are sent in by choice, don't name the maker and can repeat the same event. They show these mix-ups happen, not how often.
 - The bottle label comes first. The mark is a second check, and methotrexate should stay in its own bottle whatever the stamp says.
 - No pharmacist has checked the swap rules or the list of medicines it leaves alone, and the pharmacy page says so.
 - The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
@@ -135,6 +143,6 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 
 ## Sources
 
-DailyMed, the FDA National Drug Code Directory, the FDA Orange Book, Medicaid State Drug Utilization Data 2025, NHANES, and the NLM Pillbox file for grading. The typeface is Atkinson Hyperlegible Next from the Braille Institute.
+DailyMed, FDA adverse event reports through openFDA, the FDA National Drug Code Directory, the FDA Orange Book, Medicaid State Drug Utilization Data 2025, NHANES, and the NLM Pillbox file for grading. The typeface is Atkinson Hyperlegible Next from the Braille Institute.
 
 Built with help from Claude.

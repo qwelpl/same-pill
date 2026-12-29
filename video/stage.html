@@ -21,14 +21,22 @@
   #tray .tag { font-size: 40px; }
   #tray .tag b { font-size: 56px; }
   .big { font-size: 210px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
-  .row { display: flex; gap: 22px; align-items: center; background: var(--tray); padding: 26px 34px; --mm: 17px; min-height: 190px; }
-  #sim .fact b { width: 1000px; font-size: 150px; white-space: nowrap; }
+  #tray.unringed .tag { visibility: hidden; }
+  #happened table { border-spacing: 0; font-size: 44px; background: var(--tray); color: #fff; padding: 24px 30px; }
+  #happened th { font-weight: 400; width: 148px; }
+  #happened td { height: 160px; text-align: center; vertical-align: middle; }
+  #happened td:first-child { text-align: left; padding-left: 34px; width: 420px; font-size: 38px; }
+  #happened td b { display: block; font-size: 50px; }
+  #happened svg { height: auto; vertical-align: middle; }
+  #name { grid-template-columns: 800px 780px; gap: 60px; align-items: center; }
+  #name img { width: 780px; height: 800px; object-fit: cover; object-position: top; box-shadow: 0 12px 50px #0004; }
+  #reports h2 { font-size: 80px; margin-bottom: 20px; }
+  .bar { display: flex; align-items: center; gap: 40px; margin-top: 12px; }
+  .bar b { font-size: 150px; line-height: 1.1; letter-spacing: -.03em; width: 480px; }
+  .bar i { height: 90px; background: #d31b10; }
   #found h2 { font-size: 76px; margin-bottom: 24px; }
   #found .fact { font-size: 52px; margin-bottom: 18px; }
   #found .fact b { width: 800px; font-size: 140px; white-space: nowrap; }
-  .row svg { height: auto; }
-  .wide { --mm: 40px; width: 1660px; align-items: end; justify-content: space-around; padding: 60px 34px; font-size: 44px; color: #fff; text-align: center; }
-  .wide b { display: block; margin-top: 30px; }
   #tray .alone { --mm: 84px; }
   .fact { display: flex; align-items: baseline; gap: 44px; font-size: 60px; margin: 0 0 30px; }
   .fact b { font-size: 190px; line-height: 1; letter-spacing: -.03em; width: 660px; }
@@ -41,23 +49,19 @@
 <div class="fact step"><b>97.6%</b>of those pills got a mark to check</div>
 <div class="fact step"><b>188 of 195</b>real pill photos, read by an AI, showed the mark</div>
 <p><small style="font-size:32px">Medicine lists of 2,049 people aged 65 and over, from the US survey NHANES, with strength and maker drawn by how common they are, so this is an estimate. The same size means the same whole millimeter. 97.6% is after I improved the solver, and the first run gave 98.6%. The AI wasn't told the medicine or the mark. The photos are clear library ones, not worn pills.</small></p></div>
-<div class="view" id="harm"><h2>This has happened.</h2>
-<p class="step" style="font-size:60px">The official label says methotrexate tablets taken daily by mistake <b>have resulted in death.</b></p>
-<p class="step" style="font-size:60px">In 2021 a US drug safety group reported a <b>mix-up between the look-alike yellow tablets</b> of methotrexate and folic acid.</p>
-<p class="step" style="font-size:60px">Of 2,467 veterans over 65 who started methotrexate, <b>about 7 in 10 got folic acid too</b> within 30 days.</p>
-<p><small style="font-size:32px">Alembic methotrexate label, DailyMed. Institute for Safe Medication Practices, in the Missouri Board of Pharmacy newsletter, August 2021. Schmajuk and others, PLoS One, 2016.</small></p></div>
+<div class="view" id="happened"><h2>A real report to FDA, 2019</h2>
+<table><tr><th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
+<tr id="weekly"><td><b>Methotrexate</b>usually once a week</td></tr><tr id="daily"><td><b>Folic acid</b>usually every day</td></tr></table>
+<p class="step" style="font-size:60px;margin-top:44px;animation-delay:3s"><b>Low platelets. Hospital.</b> Filed under "product appearance confusion".</p>
+<p><small style="font-size:32px">FDA adverse event report 16887039. A report doesn't prove the cause, and it doesn't name the makers, so these are drawings of another maker's pills.</small></p></div>
+<div class="view" id="name"><div><h2 style="font-size:150px;margin-bottom:24px">Same Pill</h2><p style="font-size:60px;max-width:760px">The one mark that tells them apart.</p></div><img src="../shots/card.png"></div>
+<div class="view" id="reports"><h2>Reported mix-ups look alike twice as often as chance.</h2>
+<div class="bar step"><b>15.4%</b><i style="width:1000px"></i></div><p>of pairs people reported as confusing to look at</p>
+<div class="bar step"><b>7.7%</b><i style="width:500px;background:#8a99a5"></i></div><p>of the same medicines, paired at random</p>
+<p><small style="font-size:32px">The share that are look-alikes by Same Pill's rule. 58 pairs of medicines from US reports. The makers aren't named, so each pair is averaged over every maker, weighted by how common it is. The real pairs scored higher than all 10,000 shuffles. I set the pass mark before I ran it.</small></p></div>
 <div class="view" id="real"><img src="../web/real/methotrexate-folic-acid.jpg" style="width:1330px;display:block;margin:0 auto">
 <div style="display:flex;width:1330px;margin:22px auto 0;font-size:46px;text-align:center"><b style="flex:1">Weekly methotrexate</b><b style="flex:1">Folic acid</b></div>
 <p style="text-align:center;max-width:none;margin:14px 0 0"><small style="font-size:30px">Other makers than Grandma's, at the same scale. Photos courtesy of the U.S. National Library of Medicine.</small></p></div>
-<div class="view" id="makers"><h2>It isn't one unlucky pair.</h2>
-<p style="font-size:44px;margin:0 0 10px">Weekly methotrexate, nine makers</p><div class="row" id="weekly"></div>
-<p style="font-size:44px;margin:26px 0 10px">Daily folic acid, seven makers</p><div class="row" id="daily"></div>
-<p style="margin-top:30px"><small style="font-size:32px">US records, drawn from the written color, shape and size. The weekly pill is usually 2 mm smaller. The most common one, from Teva, is oval and doesn't match.</small></p></div>
-<div class="view" id="worse"><h2>Not just any maker works.</h2><div class="row wide" id="three"></div></div>
-<div class="view" id="sim"><h2>Older adults with look-alikes, simulated</h2>
-<div class="fact step"><b>37% to 23%</b>within 2 mm in size</div>
-<div class="fact step"><b>52% to 47%</b>if size doesn't count</div>
-<p><small style="font-size:32px">Medicine lists of 2,076 more people aged 65 and over. Two makers of each medicine in stock. Real pharmacy shelves aren't public, so the stock is made up.</small></p></div>
 <div class="view" id="limits"><h2>What it can't do yet</h2><p class="step">No swap fixes methotrexate and folic acid. The marks and the card matter most there.</p><p class="step">Nobody has measured how many mistakes this prevents.</p><p class="step">A pharmacist gave feedback, but hasn't checked its accuracy.</p><p><small style="font-size:32px">Grandma's pills were picked to show the problem clearly. Nobody in the survey lists takes this exact pair.</small></p></div>
 <div class="view" id="lee"><h2>I asked a geriatric pharmacist.</h2>
 <p style="font-size:62px;line-height:1.3;border-left:14px solid var(--tray);padding-left:44px">"This tool helps someone spot look-alike pills in a regimen and print a visual reference card before filling a weekly pill organizer."</p>
@@ -100,9 +104,8 @@
   document.querySelectorAll('.view').forEach(v => v.querySelectorAll('.step').forEach((s, i) => { s.style.animationDelay ||= .05 + i * 1.3 + 's' }))
   const { unpack } = await import('../web/lib/records.js'), { draw } = await import('../web/lib/draw.js')
   const pills = unpack(await fetch('../web/pills.json').then(r => r.json()))
-  for (const [id, base, dose] of [['weekly', 'METHOTREXATE', '2.5 mg'], ['daily', 'FOLIC ACID', '1 mg']])
-    $(id).innerHTML = pills.filter(p => p.base === base && p.dose.includes(dose) && p.rx > 0 && !p.repack).sort((a, b) => b.rx - a.rx).map(p => draw({ ...p, sides: 'flat' }, { scale: 17 })).join('')
-  const sample = [['C7', 'METHOTREXATE'], ['C3', 'FOLIC ACID'], ['R333', 'PANTOPRAZOLE']].map(([m, b]) => pills.filter(p => p.imprint === m && p.base === b).sort((a, b) => b.rx - a.rx)[0])
-  $('three').innerHTML = sample.map((p, i) => `<div>${draw({ ...p, sides: 'flat' }, { scale: 40 })}<b>${['Methotrexate', 'Folic acid', 'Stomach pill, another maker'][i]}</b></div>`).join('')
+  const find = (stamp, base) => pills.filter(p => p.imprint === stamp && p.base === base).sort((a, b) => b.rx - a.rx)[0]
+  for (const [id, p, days] of [['weekly', find('C7', 'METHOTREXATE'), 7], ['daily', find('C3', 'FOLIC ACID'), 1]])
+    for (let d = 0; d < 7; d++) $(id).insertAdjacentHTML('beforeend', `<td>${d < days ? `<span class="step" style="display:inline-block;animation-delay:${.2 + d * .25}s">${draw({ ...p, sides: 'flat' }, { scale: 14 })}</span>` : ''}</td>`)
   window.ready = true
 </script>

@@ -224,10 +224,10 @@ function render() {
   $('card').hidden = box.length < 2
   $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2>
     <p class="first">Something new or unfamiliar? Ask the pharmacist before it goes in the weekly pill box.</p>
-    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><label class="use">For <input data-use="${esc(p.key)}" value="${esc(uses[p.key] ?? '')}" aria-label="What ${esc(title(p))} is for"></label>${p.own ? '<small>Typed in by hand</small>' : ''}${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : `Stamped <span class="mark">${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</span>`}</td></tr>` }).join('')}</table>
+    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(15, 210 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><label class="use">For <input data-use="${esc(p.key)}" value="${esc(uses[p.key] ?? '')}" aria-label="What ${esc(title(p))} is for"></label>${p.own ? '<small>Typed in by hand</small>' : ''}${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : `Stamped <span class="mark">${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</span>`}</td></tr>` }).join('')}</table>
     <p><b>Go by the bottle label first.</b> These are drawings, and the mark is a second check. If a pill looks different or the stamp is unclear, hold that dose and call the pharmacy that filled it.</p>
     <p><b>After every refill, check the stamps again.</b> If one changed, call the pharmacy, then make a new card.</p>
-    <p class="fine">Made ${new Date().toLocaleDateString()} from public records. Nobody has checked these medicines for safety.</p>
+    <p class="fine">Made ${new Date().toLocaleDateString()} from public records. Not medical advice. Nobody has checked these medicines for safety.</p>
     <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
 }
 
@@ -344,7 +344,7 @@ const record = (stamp, setid, more) => ({ ...pills.find(p => p.imprint === stamp
 const WEEKLY = record('C7', '04a95db9-a124-4b97-bd71-1c37a6b3b0c8', { use: 'arthritis, once a week' })
 const DAILY = record('C3', '0eea15e4-7e5d-44e9-818b-a0bdf5271c78', { use: 'vitamin, every day' })
 const STEPS = [
-  { head: 'It\'s Tuesday. Is this her daily vitamin?', say: 'Grandma takes a yellow vitamin every day and a yellow arthritis pill once a week. Taking the weekly one every day by mistake can kill her.', lay: [WEEKLY], ask: 'No' },
+  { head: 'It\'s Tuesday. Is this her daily vitamin?', say: 'Grandma takes a yellow vitamin every day and a yellow arthritis pill once a week. Taking the weekly one every day can kill her. In 2019 someone swapped these two medicines and <a href="#about" data-tab="about">went to the hospital</a>.', lay: [WEEKLY], ask: 'No' },
   { head: 'Right. That\'s the weekly pill.', wrong: 'No. That\'s the weekly pill.', say: 'Both are round and yellow. The weekly one is 2 mm smaller, but you can\'t tell that from one pill in your hand. So Same Pill picks the mark to look for.', lay: [WEEKLY, DAILY], next: 'Let me try again' },
   { head: 'Is this her daily vitamin?', wrong: 'Look again. The vitamin says C3.', say: 'The weekly pill says C7. The vitamin says C3.', lay: [DAILY], ask: 'Yes' },
   { head: 'You got it.', say: 'Same Pill compares all of someone\'s pills and circles the one mark to check on each. Go by the bottle first. The mark is a second check.', lay: [WEEKLY, DAILY] }

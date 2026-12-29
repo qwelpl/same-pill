@@ -32,14 +32,12 @@ cdp.on('Page.screencastFrame', f => {
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 })
 
 const doing = {
-  open: async () => { await at('tray'); await at('show', 'tray') },
-  wrong: async () => { await at('pick', '-1'); await at('hide', true) },
-  mark: async () => at('hide', false),
-  again: async () => { await at('pick', null, 2) },
-  yes: async () => { await at('pick', '3') },
-  harm: async () => at('show', 'harm'),
+  open: async () => { await at('pick', '-1'); await at('hide', true); await at('show', 'tray') },
+  happened: async () => at('show', 'happened'),
+  mark: async () => { await at('hide', false); await at('show', 'tray') },
+  name: async () => at('show', 'name'),
   real: async () => at('show', 'real'),
-  makers: async () => at('show', 'makers'),
+  reports: async () => at('show', 'reports'),
   groups: async () => {
     await page.evaluate(() => { app().document.querySelector('nav [data-tab=box]').click(); app().scrollTo(0, 0) })
     await at('show', 'app')
@@ -69,16 +67,14 @@ const doing = {
     await wait(200)
     await at('look', '#fill')
   },
-  worse: async () => at('show', 'worse'),
-  sim: async () => at('show', 'sim'),
   limits: async () => at('show', 'limits'),
   end: async () => at('show', 'end')
 }
-const hold = { open: 1.4, end: 3 }
+const hold = { end: 3 }
 
 const spoken = []
-for (const { id, say, show, seconds } of lines) {
-  const wav = `${voice}/${id}.wav`, text = voice ? say : show
+for (const { id, show, seconds } of lines) {
+  const wav = `${voice}/${id}.wav`, text = show
   const secs = voice ? length(wav) + 0.25 + (hold[id] ?? 0.45) : seconds
   const start = Date.now()
   await at('say', text)

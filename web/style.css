@@ -231,8 +231,8 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center; mar
   main > input { width: calc(100cqw - 40px); }
 }
 @media print {
-  @page { margin: 12mm; }
-  dialog, .noprint { display: none !important; }
+  @page { margin: 11mm; }
+  dialog, .noprint, #notice { display: none !important; }
   body[data-on] { font-size: 14pt; display: block; }
   main { padding: 0; zoom: 1; }
   main > * { margin: 0; }

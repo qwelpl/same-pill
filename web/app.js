@@ -95,7 +95,8 @@ function picker(input, list, pick) {
     list.innerHTML = shop + (guessed && hits.length ? '<li class="warn"><b>No exact match. Did you mean one of these?</b> ' + (new Set(hits.map(p => p.base)).size > 1 ? 'They are different medicines, so go' : 'Go') + ' by the name on the bottle.</li>' : '') + (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
       hits.map((p, i) => `<li role="option" data-i="${i}">${draw(p, { scale: Math.min(6, 80 / (p.mm * 2.4)) })}<span>${esc(title(p))}<small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</small></span></li>`).join('') +
       (every.length > hits.length && !guessed ? `<li class="warn"><button class="link" data-more>Show ${every.length > 60 ? 60 : `all ${every.length}`}</button></li>` : '') +
-      (input.value.trim().length > 2 && !hits.length && SHOT.test(input.value.trim()) ? '<li class="warn">This only covers pills. Shots, inhalers and drops aren\'t here.</li>' : input.value.trim().length > 2 && !hits.length && !shop ? '<li class="warn">Nothing found. Try only the first letters of the name.</li>' : '')
+      (input.value.trim().length > 2 && !hits.length && SHOT.test(input.value.trim()) ? '<li class="warn">This only covers pills. Shots, inhalers and drops aren\'t here.</li>' : input.value.trim().length > 2 && !hits.length && !shop ? '<li class="warn">Nothing found. Try only the first letters of the name. These records have gaps, so a real pill can be missing. If yours is, ask the pharmacist.</li>' : '') +
+      (hits.length ? '<li class="warn">Yours isn\'t here? The records have gaps. Ask the pharmacist.</li>' : '')
     input.setAttribute('aria-expanded', hits.length > 0)
   }
   const take = i => { const p = hits[i]; input.value = ''; show(); pick(p) }
@@ -154,6 +155,8 @@ function moved(found) {
 const notDaily = p => /METHOTREXATE/.test(p.base) ? 'ONCE A WEEK for arthritis or psoriasis, unless your label says otherwise. Keep it in its own bottle.'
   : /^ALENDRON/.test(p.base) && p.amounts.some(n => n === 35 || n === 70) || /^RISEDRON/.test(p.base) && p.amounts.includes(35) ? 'Usually ONCE A WEEK, not every day. Check your label.'
   : /^(RISEDRON|IBANDRON)/.test(p.base) && p.amounts.includes(150) ? 'Usually ONCE A MONTH, not every day. Check your label.' : ''
+// What each pill is for, in the person's own words. It never leaves the device.
+const uses = JSON.parse(localStorage.uses ?? '{}')
 const stampOf = p => p.imprint.split(';')
 
 function render() {
@@ -176,7 +179,7 @@ function render() {
   $('groups').innerHTML = !box.length ? '' : `${change.out.length ? `<p class="careful"><b>${esc(change.out.map(o => o.say).join(' '))}</b></p>` : ''}
     <div class="spread">${sets.map(g => `<section class="group" style="--n:${g.length}"><h3>These ${COUNT[g.length] ?? g.length} look alike</h3><div>${g.map(f => lay(f.pill, f)).join('')}</div></section>`).join('')}
     ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'The rest' : alone.length < 2 ? 'Add another pill to compare' : 'No two match, if these are your exact pills'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
-    ${box.length > 1 && !trying ? '<p class="after">Check that each drawing matches your pill. No letters? Turn it over. Another maker\'s pill has other letters.</p>' : ''}
+    ${box.length > 1 && !trying ? '<p class="after">These are drawings, so check each one against your pill. No letters? Turn it over. If a pill looks different or the stamp is unclear, hold that dose and call the pharmacy.</p>' : ''}
     ${dose.length ? `<p class="careful"><b>A stamp is not a dose.</b> ${esc(dose.join(' '))}</p>` : ''}
     ${box.filter(p => notDaily(p) && !/METHOTREXATE/.test(p.base)).map(p => `<p class="careful"><b>${esc(title(p))} is ${notDaily(p).toLowerCase().replace('usually', 'usually taken').replace(' check your label.', '</b> Check your label.')}</p>`).join('')}
     ${box.some(p => /METHOTREXATE/.test(p.base)) ? '<p class="careful"><b>Methotrexate is taken once a week for arthritis or psoriasis, unless your label says otherwise.</b> Its label warns that people have died after taking it every day by mistake. Keep it in its own bottle, out of the daily pill box, and ask the pharmacist if your label is unclear.</p>' : ''}
@@ -200,8 +203,11 @@ function render() {
   }
 
   $('card').hidden = box.length < 2
-  $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. <b>Go by the bottle label first.</b> The mark is a second check. No letters? Turn the pill over. Make a new card when any medicine changes or looks different. Shop-bought pills aren't checked.</p>
-    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><small>${esc(extra(p))}</small>${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : 'No look-alike on this card'}</td></tr>` }).join('')}</table>
+  $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2>
+    <p class="first">Something new or unfamiliar? Ask the pharmacist before it goes in the weekly pill box.</p>
+    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><label class="use">For <input data-use="${esc(p.key)}" value="${esc(uses[p.key] ?? '')}" aria-label="What ${esc(title(p))} is for"></label>${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : `Stamped <span class="mark">${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</span>`}</td></tr>` }).join('')}</table>
+    <p><b>Go by the bottle label first.</b> These are drawings, and the mark is a second check. If a pill looks different or the stamp is unclear, hold that dose and call the pharmacy that filled it.</p>
+    <p class="fine">Made ${new Date().toLocaleDateString()} from public records. Nobody has checked these medicines for safety. Shop-bought pills aren't included.</p>
     <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
 }
 
@@ -250,6 +256,11 @@ function open(tab) {
   document.querySelectorAll('nav [data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab))
   scrollTo(0, 0)
 }
+document.addEventListener('input', e => {
+  if (!e.target.dataset.use) return
+  uses[e.target.dataset.use] = e.target.value
+  localStorage.uses = JSON.stringify(uses)
+})
 document.addEventListener('change', e => { if (e.target.id === 'held') $('print').disabled = !e.target.checked })
 picker($('find'), $('hits'), p => {
   if (trying) { trying = false; box = [] }

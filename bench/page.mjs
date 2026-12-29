@@ -10,7 +10,7 @@ const errors = []
 page.on('pageerror', e => errors.push(e.message))
 await page.goto(process.argv[2])
 await page.waitForSelector('#home h2')
-assert.match(await page.innerText('body'), /Not medical advice. Not reviewed by a pharmacist/)
+assert.match(await page.innerText('body'), /Not medical advice. Pills are drawings/)
 await page.click('#home [data-tab=box]')
 const found = async text => { await page.fill('#find', text); return page.innerText('#hits') }
 assert.match(await found('hctz'), /Hydrochlorothiazide/)
@@ -84,7 +84,7 @@ for (const [name, stamp] of [['spironolactone 50 amneal', 'AN 514'], ['donepezil
   await page.locator('#hits li[data-i]', { hasText: `Stamped ${stamp}` }).first().click()
 }
 assert.match(await page.innerText('#groups'), /These three look alike[^]*514[^]*HH210[^]*361/)
-assert.match(await page.innerText('#groups'), /Check that each drawing matches your pill/)
+assert.match(await page.innerText('#groups'), /check each one against your pill/)
 await page.fill('#find', 'levothyroxine 50 amneal')
 await page.locator('#hits li[data-i]', { hasText: 'Stamped JSP 514' }).first().click()
 assert.match(await page.innerText('#groups'), /Levothyroxine says 514 too, but looks different: white/)

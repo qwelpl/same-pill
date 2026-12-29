@@ -140,6 +140,12 @@ summary:hover { text-decoration: underline 3px; text-underline-offset: 6px; }
 details > div { padding-bottom: 30px; }
 
 #card > div { border: 2px solid var(--ink); padding: 26px 28px; margin-bottom: 30px; }
+#card .first { background: var(--sticker); font-weight: 700; font-size: 24px; line-height: 1.3; padding: 12px 16px; margin: 12px 0 18px; }
+#card td b { font-size: 25px; }
+#card .fine { font-size: 17px; color: var(--soft); }
+.use { display: flex; gap: 8px; align-items: baseline; font-size: 20px; margin-top: 4px; }
+.use input { flex: 1; min-width: 0; width: auto; font: inherit; border: 0; border-bottom: 2px solid var(--ink); padding: 4px 2px; background: none; min-height: 0; }
+blockquote { border-left: 8px solid var(--tray); margin: 14px 0; padding: 2px 0 2px 22px; max-width: 820px; font-size: 25px; line-height: 1.35; }
 #card h2 { font-size: 36px; margin-bottom: 8px; }
 table { width: 100%; border-collapse: collapse; margin: 14px 0; }
 td { border-top: 1px solid var(--line); padding: 12px 12px 12px 0; vertical-align: middle; }
@@ -224,5 +230,7 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center; mar
   main { padding: 0; zoom: 1; }
   main > * { margin: 0; }
   #card, #card > div { border: 0; padding: 0; }
+  #card .first { border: 3px solid var(--ink); }
+  .use input { outline: 0; }
   #card tr { break-inside: avoid; }
 }

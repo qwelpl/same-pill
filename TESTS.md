@@ -148,3 +148,19 @@ Written 2026-12-28. `bench/weekly.js` lines up every maker of methotrexate 2.5 m
 So the size line decides this one. The weekly pill is usually 6 mm and the vitamin 8 mm, and side by side you can see it. I count them as alike because a person sorting pills often has one in hand, and because a mix-up between these two was reported to the Institute for Safe Medication Practices. The most common methotrexate, from Teva, is oval and doesn't look like any of the vitamins. When the solver has no safe mark, as with `L2` next to `EP 127`, it says so.
 
 The NHANES lists can't say how many people take both. None of them has the two together, most likely because folic acid is often bought or recorded as a supplement.
+
+## Real pill photos
+
+Written on 2026-12-28 before opening any photo in the set except one simvastatin that I used to check the file format.
+
+The page draws pills from written records. This checks those records against photos of real pills from the US National Library of Medicine's pill image library, which stopped in the 2010s. I take the look-alike pills that got a mark on the 2,049 lists, most common first, and keep the first 195 whose product code has a photo of both sides with a ruler. I add five photos of methotrexate and folic acid, and 99 phone-style photos of 50 of the same pills, drawn at random.
+
+The reader is an AI model that sees only numbered photos. It isn't told the medicine, the record or the mark. It writes down the letters, color, shape and length. Then code compares that with the record. A person hasn't done this reading.
+
+Pass marks:
+
+1. The mark Same Pill circles is read on the real pill for at least 95% of pills.
+2. When both pills in a look-alike pair have photos, the mark is never read on the other pill.
+3. The length read off the ruler is within 1 mm of the record for at least 90%.
+
+Color and shape have no pass mark, since both are judgment calls, but I report how often they differ. Every miss gets looked at and listed.

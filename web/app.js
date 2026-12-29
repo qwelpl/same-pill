@@ -324,7 +324,7 @@ function counter() {
     ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}.</p>` : ''}
     ${still.length ? `<p class="careful"><b>Still alike, so tell the person what to look for.</b> ${esc(still.join('. '))}.</p>` : ''}
     ${worse.length ? `<p><b>Not just any maker works.</b> ${esc(worse[0])}.</p>` : ''}
-    <p>You make the final call. ${changed.length ? 'Tell the person the look will change. ' : ''}Coverage, allergies and interactions aren't checked.</p>`
+    <p>For pharmacists only. No pharmacist has checked these swap rules yet, so you make the final call. ${changed.length ? 'Tell the person the look will change. ' : ''}Coverage, allergies and interactions aren't checked.</p>`
   $('shelf').hidden = false
   $('shelf').lastElementChild.innerHTML = `<div class="shelves">${shown.map(({ options, have }, i) => `<fieldset><legend>${esc(title(box[i]))}</legend>${fixed(box[i]) ? '<p>Left with the usual maker. A small change can matter with this one, or it is a controlled medicine.</p>' : options.map((q, k) => `<label class="tick"><input type="checkbox" data-shelf="${i},${k}"${have.has(q) ? ' checked' : ''}> <span>${draw(q, { scale: Math.min(4, 80 / (q.mm * 2.2)) })}</span> ${esc(maker(q))}</label>`).join('')}</fieldset>`).join('')}</div>`
 }

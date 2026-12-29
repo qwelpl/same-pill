@@ -121,6 +121,7 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 ## Limits
 
 - The bottle label comes first. The mark is a second check, and methotrexate should stay in its own bottle whatever the stamp says.
+- No pharmacist has checked the swap rules or the list of medicines it leaves alone, and the pharmacy page says so.
 - The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
 - Grandma's pills were picked to show the problem. Methotrexate from Teva, the most common maker, is oval and doesn't look like folic acid.
 - Nobody in the survey lists takes methotrexate and folic acid together, so my numbers don't count this pair. The veterans study says it is common among people who start methotrexate, but not how often the two pills they get look alike.

@@ -25,7 +25,7 @@ assert.match(await found('insulin'), /only covers pills/)
 assert.match(await found('xanex'), /Alprazolam/)
 assert.doesNotMatch(await found('acetaminophen 500'), /Codeine/)
 assert.match(await found('clonipin'), /Did you mean[^]*Clonazepam/)
-for (const shop of ['tylenol', 'ibuprofen 200', 'acetaminophen 500']) assert.match(await found(shop), /Shop-bought/)
+for (const shop of ['asprin', 'folic acid 400', 'tylenol', 'ibuprofen 200', 'acetaminophen 500']) assert.match(await found(shop), /Shop-bought/)
 await page.fill('#find', '')
 // what the opening says has to be what the drawings show
 const shown = () => page.$$eval('#home .lay > *', all => all.map(d => {
@@ -63,7 +63,7 @@ await page.click('nav [data-tab=box]')
 assert.match(await page.innerText('#groups'), /These two look alike[^]*Look for[^]*C7[^]*These two look alike[^]*once a week/)
 await page.click('#request summary')
 assert.match(await page.innerText('#request'), /1 look-alike pair instead of 2/)
-assert.match(await page.innerText('#groups'), /out of the daily pill box/)
+assert.match(await page.innerText('#groups'), /unless your label says otherwise[^]*out of the daily pill box/)
 assert.match(await page.locator('#card').innerHTML(), /ONCE A WEEK for arthritis/)
 await page.click('#clear')
 for (const [name, stamp] of [['methotrexate', 'L2'], ['folic acid', 'EP 127']]) {
@@ -71,6 +71,10 @@ for (const [name, stamp] of [['methotrexate', 'L2'], ['folic acid', 'EP 127']]) 
   if (await page.locator('#hits button').count()) await page.locator('#hits button').first().click()
   await page.locator('#hits li[data-i]', { hasText: `Stamped ${stamp}` }).first().click()
 }
+for (const name of ['amlodipine 5', 'furosemide 40']) { await page.fill('#find', name); await page.locator('#hits li[data-i]').first().click() }
+assert.match(await page.innerText('#request').catch(() => ''), /My folic acid/)
+await page.click('[data-drop="3"]')
+await page.click('[data-drop="2"]')
 assert.match(await page.innerText('#groups'), /can't settle this one/)
 assert.match(await page.innerText('#request'), /every look-alike would have a mark to check/)
 await page.click('[data-drop="0"]')

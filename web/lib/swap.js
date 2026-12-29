@@ -8,7 +8,8 @@ const clashes = list => {
   return n
 }
 
-const stuck = list => lookalikes(list).filter(f => !f.tell).length
+// Pills the stamp can't settle. One that isn't taken every day counts for more, since daily use can be deadly.
+export const stuck = list => lookalikes(list.map(size)).filter(f => !f.tell).reduce((n, f) => n + (/METHOTREXATE/.test(f.pill.base) ? 10 : 1), 0)
 
 // Never suggest a new maker for these. With the first group a small change in dose can matter,
 // and asking for a certain maker of the second can look like drug seeking.
@@ -17,8 +18,8 @@ const WATCHED = /CODONE|MORPH|CODEINE|METHADONE|TAPENTADOL|TRAMADOL|MEPERIDINE|L
 export const fixed = p => DOSE.test(p.base) || WATCHED.test(p.base)
 export const OPIOID = /CODONE|MORPH|CODEINE|METHADONE|TAPENTADOL|TRAMADOL|MEPERIDINE|LEVORPHANOL|FENTANYL|BUPRENORPHINE|PENTAZOCINE|BUTORPHANOL/
 
-// One request for the pharmacist: change this medicine to one of these makers. Fewest look-alikes wins,
-// then the fewest pills with no safe mark, then the makers people are most often given, since those are the likeliest to be in stock.
+// One request for the pharmacist: change this medicine to one of these makers. Fewest pills with
+// no safe mark wins, then the fewest look-alikes, then the makers people are most often given, since those are the likeliest to be in stock.
 export function oneRequest(list, pills, count = 3) {
   const now = clashes(list)
   if (!now) return null
@@ -29,13 +30,13 @@ export function oneRequest(list, pills, count = 3) {
     const same = pills.filter(q => q.rx > 0 && !q.repack && rated(p, q))
     const total = same.reduce((n, q) => n + q.rx, 0)
     const good = same.filter(q => q.rx >= total * 0.02).map(q => ({ pill: q, share: q.rx / total, left: clashes(list.with(i, q)), bad: unsafe && stuck(list.with(i, q)) }))
-    const [top] = [...good].sort((a, b) => a.left - b.left || a.bad - b.bad)
-    if (top && (top.left < now || top.left === now && top.bad < unsafe)) {
+    const [top] = [...good].filter(g => g.left <= now).sort((a, b) => a.bad - b.bad || a.left - b.left)
+    if (top && (top.left < now && top.bad <= unsafe || top.bad < unsafe)) {
       const { left, bad } = top
       const makers = good.filter(g => g.left === left && g.bad === bad).sort((a, b) => b.share - a.share)
       options.push({ from: p, left, bad, makers: makers.slice(0, count), share: makers.slice(0, count).reduce((n, g) => n + g.share, 0) })
     }
   })
-  options.sort((a, b) => a.left - b.left || a.bad - b.bad || b.share - a.share)
+  options.sort((a, b) => a.bad - b.bad || a.left - b.left || b.share - a.share)
   return { now, best: options[0] ?? null }
 }

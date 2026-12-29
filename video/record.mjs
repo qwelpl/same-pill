@@ -42,9 +42,13 @@ const doing = {
   groups: async () => {
     await page.evaluate(() => { app().document.querySelector('nav [data-tab=box]').click(); app().scrollTo(0, 0) })
     await at('show', 'app')
-    await wait(900)
-    await page.evaluate(() => app().document.querySelector('#sample').click())
-    await wait(300)
+    await wait(500)
+    for (const [text, stamp] of [['methotrexate c7', 'C7'], ['folic acid c3', 'C3'], ['pantoprazole 97', '97'], ['atorvastatin 20', '20']]) {
+      await at('type', '#find', text)
+      await wait(250)
+      await page.evaluate(s => [...app().document.querySelectorAll('#hits li[data-i]')].find(l => l.innerText.trim().endsWith('Stamped ' + s)).click(), stamp)
+      await wait(350)
+    }
     await at('look', '#groups')
   },
   card: async () => { await page.evaluate(() => { app().document.querySelector('#card').open = true }); await at('look', '#card > div') },

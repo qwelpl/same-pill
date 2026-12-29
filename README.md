@@ -8,7 +8,7 @@ No. This is methotrexate, her arthritis pill, and she takes it once a week. Taki
 
 ![The two yellow pills side by side with C7 circled on methotrexate and C3 circled on folic acid](shots/answer.png)
 
-Same Pill compares all the pills one person takes, finds the ones that look alike, and circles the one mark to check on each. For methotrexate it also says to take it once a week and to keep it in its own bottle, out of the daily pill box. Both lines go on the printed card.
+Same Pill compares all the pills one person takes, finds the ones that look alike, and circles the one mark to check on each. For methotrexate it also says to take it once a week unless the label says otherwise, and to keep it in its own bottle, out of the daily pill box. Both lines go on the printed card.
 
 ![Four pills in two look-alike pairs, each with its mark circled, and a warning that methotrexate is taken once a week](shots/box.png)
 
@@ -57,7 +57,7 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 1. **Records.** `data/pills.py` reads color, shape, size and stamp out of the labels on DailyMed. `data/build.py` joins them to the FDA product list and the Orange Book, which gives 15,606 distinct prescription pills.
    `data/sides.py` reads which side of the pill each mark is on, for the 492 common pills whose label says so clearly.
 2. **Fewest marks.** `web/lib/tell.js` looks for one mark no look-alike has, then for two. It allows for pills held upside down, worn stamps and characters that look the same, such as 0 and C. When nothing is safe it says so.
-3. **Choosing makers.** `web/lib/shelf.js` searches every combination of the makers in stock for the one with the fewest look-alikes, then the fewest pills that change. It only swaps pills FDA rates as interchangeable, and a pill with no rating is never offered. It leaves alone medicines where a small change in dose can matter, such as methotrexate, levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. That list is in `web/lib/swap.js` and no pharmacist has reviewed it.
+3. **Choosing makers.** `web/lib/shelf.js` searches every combination of the makers in stock for the one with the fewest look-alikes, then the fewest pills that change. If a pill is still left with no safe mark, it tries one more change to get it one. It only swaps pills FDA rates as interchangeable, and a pill with no rating is never offered. It leaves alone medicines where a small change in dose can matter, such as methotrexate, levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. That list is in `web/lib/swap.js` and no pharmacist has reviewed it.
 4. **One request.** For people whose pharmacy doesn't use it, `web/lib/swap.js` finds the single maker change that helps most and writes the sentence to read to the pharmacist.
 
 ## Tests

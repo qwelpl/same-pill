@@ -36,3 +36,8 @@ test('finds as few look-alikes as trying every combination', () => {
     assert.equal(clashes(choose(c).picks), Math.min(...every(c).map(l => clashes(l))))
   }
 })
+
+test('changes a maker to give a pill a safe mark', () => {
+  const a = { ...pill('METHOTREXATE', 'YELLOW'), imprint: 'L2' }, b1 = { ...pill('B', 'YELLOW'), imprint: 'EP;127' }, b2 = { ...pill('B', 'YELLOW', 'y'), imprint: 'C3' }
+  assert.deepEqual(choose([[a], [b1, b2]], [a, b1]).picks, [a, b2])
+})

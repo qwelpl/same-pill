@@ -18,11 +18,13 @@ const day = `${raw.made.slice(0, 4)}-${raw.made.slice(4, 6)}-${raw.made.slice(6,
 $('made').textContent = `${pills.length.toLocaleString()} prescription pills, from US records on ${day}`
 
 // Bottles give potassium chloride in mEq, and add up the two forms in nitrofurantoin capsules.
-const strength = p => p.base === 'POTASSIUM CHLORIDE' && p.amounts.length === 1 && p.amounts[0] >= 300 ? `${Math.round(p.amounts[0] / 74.55)} mEq`
+const strength = p => (p.dose.match(/ \+ /g) ?? []).length > 3 ? '' : p.base === 'POTASSIUM CHLORIDE' && p.amounts.length === 1 && p.amounts[0] >= 300 ? `${Math.round(p.amounts[0] / 74.55)} mEq`
   : /25 mg \+ NITROFURANTOIN/.test(p.dose) ? '100 mg' : written(p)
 const written = p => (p.dose.match(/[\d.]+ (?:mg|ug|g|meq|\[iU\]|mL)\b(?:\/[\w.]+)?/g) ?? []).map(s => s.replace(/^(\.0\d*|\.\d+(?= mg$)) mg$/, (all, n) => +n < 0.1 || /THYROXINE/.test(p.base) ? `${+(n * 1000).toFixed(1)} mcg` : all).replace('ug', 'mcg').replace(/^\./, '0.')).join(' / ')
 const generic = p => p.name.toLowerCase().replace(/\s+/g, ' ').replace(/(,? (delayed release )?tablets?)?,? [\d.]+ ?mg\b.*$/, '')
 const plain = p => {
+  // Prenatal vitamins are filed under their whole ingredient list.
+  if ((p.dose.match(/ \+ /g) ?? []).length > 3) return p.brand && p.brand.length < 40 ? p.brand : `${generic(p).split(/,| and /)[0].replace(/^./, c => c.toUpperCase())} and more`
   const s = generic(p)
   // Bottles often drop the salt, except where two salts are two different medicines.
   const short = /^(metoprolol|hydroxyzine|diclofenac|doxycycline)|,| and /.test(s) ? s : s.replace(/(?<=\w{4}) (hydrochloride|hcl|sodium|besylate|bisulfate|calcium|potassium|maleate|bitartrate|fumarate|mesylate|hydrobromide|oxalate|monohydrate)$/, '')
@@ -43,8 +45,8 @@ const pick = s => byUse.find(p => s === p.imprint + '|' + p.base)
 const sample = () => SAMPLE.map(pick)
 if (trying) box = sample()
 
-const SHORT = { hctz: 'hydrochlorothiazide', asa: 'aspirin', apap: 'acetaminophen', tmp: 'trimethoprim', smx: 'sulfamethoxazole', ntg: 'nitroglycerin' }
-const SHOP = /^(acetaminophen|ibuprofen|naproxen|loratadine|cetirizine|fexofenadine|diphenhydramine|famotidine|omeprazole|loperamide|guaifenesin|docusate|bisacodyl|tylenol|advil|motrin|aleve|aspirin|bayer|excedrin|benadryl|claritin|zyrtec|allegra|vitamin|calcium|iron|melatonin|tums|pepto|imodium|sudafed|mucinex|dulcolax|colace|senna|fish oil|magnesium)\b/i
+const SHORT = { asprin: 'aspirin', hctz: 'hydrochlorothiazide', asa: 'aspirin', apap: 'acetaminophen', tmp: 'trimethoprim', smx: 'sulfamethoxazole', ntg: 'nitroglycerin' }
+const SHOP = /^(folic acid [48]00|asprin|acetaminophen|ibuprofen|naproxen|loratadine|cetirizine|fexofenadine|diphenhydramine|famotidine|omeprazole|loperamide|guaifenesin|docusate|bisacodyl|tylenol|advil|motrin|aleve|aspirin|bayer|excedrin|benadryl|claritin|zyrtec|allegra|vitamin|calcium|iron|melatonin|tums|pepto|imodium|sudafed|mucinex|dulcolax|colace|senna|fish oil|magnesium)\b/i
 // Brands people still say that are gone from the records, or listed only under the generic name.
 const OLD = { coumadin: 'warfarin', buspar: 'buspirone', zantac: 'ranitidine', lamisil: 'terbinafine', lasix: 'furosemide', zestril: 'lisinopril', prinivil: 'lisinopril', norvasc: 'amlodipine', glucophage: 'metformin', zocor: 'simvastatin', desyrel: 'trazodone', flexeril: 'cyclobenzaprine', deltasone: 'prednisone', tenormin: 'atenolol', vicodin: 'hydrocodone', ultram: 'tramadol', catapres: 'clonidine', prilosec: 'omeprazole', pepcid: 'famotidine', mobic: 'meloxicam' }
 const SHOT = /^(insulin|lantus|basaglar|humalog|novolog|tresiba|ozempic|wegovy|trulicity|mounjaro|zepbound|albuterol|ventolin|advair|symbicort|spiriva|latanoprost|timolol)/i
@@ -148,7 +150,10 @@ function moved(found) {
   boxBefore = [...box]
   return { added, out }
 }
-const WEEKLY_ONLY = /METHOTREXATE/
+// Pills that aren't taken every day, going by the usual dose on their labels.
+const notDaily = p => /METHOTREXATE/.test(p.base) ? 'ONCE A WEEK for arthritis or psoriasis, unless your label says otherwise. Keep it in its own bottle.'
+  : /^ALENDRON/.test(p.base) && p.amounts.some(n => n === 35 || n === 70) || /^RISEDRON/.test(p.base) && p.amounts.includes(35) ? 'Usually ONCE A WEEK, not every day. Check your label.'
+  : /^(RISEDRON|IBANDRON)/.test(p.base) && p.amounts.includes(150) ? 'Usually ONCE A MONTH, not every day. Check your label.' : ''
 const stampOf = p => p.imprint.split(';')
 
 function render() {
@@ -164,16 +169,17 @@ function render() {
   }
   const alone = box.filter(p => !found.some(f => f.pill === p))
   // A 50 stamped on one pill can be the strength of another.
-  const dose = found.flatMap(f => (f.tell?.marks ?? []).filter(m => /^\d+$/.test(m) && !f.pill.amounts.includes(+m))
-    .flatMap(m => box.filter(q => q !== f.pill && q.amounts.includes(+m)).slice(0, 1).map(q => `The ${m} on ${plain(f.pill).toLowerCase()} is only a stamp. ${plain(q)} is the one that is ${strength(q)}.`)))
+  const dose = found.flatMap(f => stampOf(f.pill).filter(m => /^\d+$/.test(m) && !f.pill.amounts.includes(+m))
+    .flatMap(m => box.filter(q => q !== f.pill && (f.others.includes(q) || f.tell?.marks.includes(m)) && q.amounts.includes(+m)).slice(0, 1).map(q => `The ${m} on ${plain(f.pill).toLowerCase()} is only a stamp. ${plain(q)} is the one that is ${strength(q)}.`)))
   const twice = both(box, (p, q) => p.base === q.base)
   const near = sizeOnly(box), tint = both(box, nearColor)
   $('groups').innerHTML = !box.length ? '' : `${change.out.length ? `<p class="careful"><b>${esc(change.out.map(o => o.say).join(' '))}</b></p>` : ''}
     <div class="spread">${sets.map(g => `<section class="group" style="--n:${g.length}"><h3>These ${COUNT[g.length] ?? g.length} look alike</h3><div>${g.map(f => lay(f.pill, f)).join('')}</div></section>`).join('')}
     ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'The rest' : alone.length < 2 ? 'Add another pill to compare' : 'No two match, if these are your exact pills'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
-    ${box.length > 1 && !trying ? '<p class="after">Check that each drawing matches your pill. Another maker\'s pill has other letters.</p>' : ''}
+    ${box.length > 1 && !trying ? '<p class="after">Check that each drawing matches your pill. No letters? Turn it over. Another maker\'s pill has other letters.</p>' : ''}
     ${dose.length ? `<p class="careful"><b>A stamp is not a dose.</b> ${esc(dose.join(' '))}</p>` : ''}
-    ${box.some(p => WEEKLY_ONLY.test(p.base)) ? '<p class="careful"><b>Methotrexate is taken once a week for arthritis and skin conditions.</b> Its label warns that people have died after taking it every day by mistake. Keep it in its own bottle, out of the daily pill box, and ask the pharmacist if your label is unclear.</p>' : ''}
+    ${box.filter(p => notDaily(p) && !/METHOTREXATE/.test(p.base)).map(p => `<p class="careful"><b>${esc(title(p))} is ${notDaily(p).toLowerCase().replace('usually', 'usually taken').replace(' check your label.', '</b> Check your label.')}</p>`).join('')}
+    ${box.some(p => /METHOTREXATE/.test(p.base)) ? '<p class="careful"><b>Methotrexate is taken once a week for arthritis or psoriasis, unless your label says otherwise.</b> Its label warns that people have died after taking it every day by mistake. Keep it in its own bottle, out of the daily pill box, and ask the pharmacist if your label is unclear.</p>' : ''}
     ${twice.length ? `<p class="careful"><b>Same medicine twice?</b> ${esc(twice.join('. '))}. Ask the pharmacist if you should take both.</p>` : ''}
     ${tint.length ? `<p class="careful"><b>Close in color.</b> ${esc(tint.join('. '))}. In poor light these can look the same, so check the stamp too.</p>` : ''}
     ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}. Check the stamp too.</p>` : ''}
@@ -194,8 +200,8 @@ function render() {
   }
 
   $('card').hidden = box.length < 2
-  $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. Make a new card whenever a medicine is added, dropped or looks different. Pills and vitamins bought without a prescription aren't checked.</p>
-    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><small>${esc(extra(p))}</small>${WEEKLY_ONLY.test(p.base) ? '<strong>ONCE A WEEK for arthritis or skin conditions, not every day. Keep it in its own bottle.</strong>' : ''}</td><td>${f ? cue(f) : 'No look-alike found among the pills on this card'}</td></tr>` }).join('')}</table>
+  $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. <b>Go by the bottle label first.</b> The mark is a second check. No letters? Turn the pill over. Make a new card when any medicine changes or looks different. Shop-bought pills aren't checked.</p>
+    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><small>${esc(extra(p))}</small>${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : 'No look-alike on this card'}</td></tr>` }).join('')}</table>
     <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
 }
 

@@ -1,6 +1,6 @@
 import { alike } from './tell.js'
 import { rated } from './same.js'
-import { fixed } from './swap.js'
+import { fixed, stuck } from './swap.js'
 
 const size = p => ({ ...p, size: p.size ?? p.mm })
 const known = new WeakMap()
@@ -34,6 +34,7 @@ export function makers(pill, pills) {
 // before[i] is what the person had last time, if anything.
 // Fewest look-alike pairs first, then as few pills as possible that change their look or maker, since a new
 // look makes some people stop a medicine. Only then does it avoid pairs that differ just in size.
+// Last, it looks for a mark for any pill that has none.
 export function choose(choices, before = []) {
   const usual = choices.map((c, i) => c.includes(before[i]) ? before[i] : c[0])
   const free = choices.map((c, i) => fixed(c[0]) ? [usual[i]] : c)
@@ -56,6 +57,15 @@ export function choose(choices, before = []) {
     list[i] = undefined
   }
   go(0, 0)
+  // If a pill is left with no safe mark, see if one more change gives it one without adding a look-alike.
+  best = [...best]
+  for (let bad = stuck(best), pairsNow = clashes(best); bad;) {
+    const better = free.flatMap((c, i) => c.filter(p => p !== best[i]).map(p => best.with(i, p)))
+      .filter(l => clashes(l) <= pairsNow).map(l => [stuck(l), l]).sort((a, b) => a[0] - b[0])[0]
+    if (!better || better[0] >= bad) break
+    ;[bad, best] = better
+    pairsNow = clashes(best)
+  }
   return { usual, picks: best, exact: steps <= 3e5 }
 }
 

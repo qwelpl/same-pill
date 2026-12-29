@@ -94,6 +94,8 @@ Each number is the share of people left with at least one look-alike pair. With 
 
 **Two stricter rules after a review.** A reviewer read the code and found that it could offer a pill FDA has not rated, and that some controlled medicines were missing from the list it leaves alone. Both are fixed, and `bench/prevent.js` now checks every swap against the Orange Book codes itself. I also found that a tablet filed as two colors, such as folic acid that is "yellow to orange", was never compared with plain yellow ones. Now it is. The table above is from after all of this. A later review noticed that gabapentin, a seizure drug, was missing from the list too, and it is on it now. Nothing moved by more than 0.3 points.
 
+**Pills left with no mark.** A reviewer found a list where methotrexate had no safe mark, and the page suggested changing a harmless pair instead. Now a pill with no mark comes first, and methotrexate counts most. The pharmacy chooser also tries one more change to get a mark for any pill that is left without one. I ran the simulation again after that, and the numbers above stayed the same to one decimal.
+
 **What this isn't.** It is a simulation. The stock is made up, everything is filled on the same day, and all makers cost the same. A new look can also make people stop a medicine, so the chooser keeps the current maker when it can. Nobody has measured whether fewer look-alikes means fewer mistakes at home.
 
 ## Is this more than a lookup?

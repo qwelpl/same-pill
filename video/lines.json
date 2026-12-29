@@ -49,19 +49,19 @@
  },
  {
   "id": "groups",
-  "say": "So Same Pill checks everything she takes. It finds the look-alikes, circles the one mark to check on each, and says to keep the weekly pill in its own bottle.",
-  "show": "Same Pill checks everything she takes. It finds the look-alikes and circles the one mark to check on each.",
-  "seconds": 10.5
+  "say": "Add her pills. Same Pill finds the ones that look alike, circles the one mark to check on each, and says to keep the weekly pill in its own bottle.",
+  "show": "Add her pills. Same Pill finds the look-alikes and circles the one mark to check on each.",
+  "seconds": 16
  },
  {
   "id": "card",
-  "say": "It prints a card, and the card says once a week.",
-  "show": "It prints a card, and the card says once a week.",
+  "say": "It prints a card. The card says once a week, and to go by the bottle label first.",
+  "show": "It prints a card. The card says once a week, and to go by the bottle label first.",
   "seconds": 5
  },
  {
   "id": "found",
-  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike. Same Pill found a mark to check for 98 percent of those pills.",
+  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike. Same Pill found a mark to check for 97.6 percent of those pills.",
   "show": "",
   "seconds": 10
  },

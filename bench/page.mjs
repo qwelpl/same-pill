@@ -22,7 +22,7 @@ const check = async (stamp, color = '', shape = '') => {
   return page.innerText('#answer')
 }
 await page.click('#home [data-tab=box]')
-await page.click('nav [data-tab=refill]')
+await page.click('footer [data-tab=refill]')
 await bottle('levothyroxine 50 lupin')
 assert.match(await check('L16', 'WHITE', 'ROUND'), /Look again[^]*Valsartan/)
 await page.click('#none')

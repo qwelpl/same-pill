@@ -112,6 +112,8 @@ node bench/access.mjs http://localhost:8000/
 
 ## Related work
 
+Pill finders such as the ones on Drugs.com and WebMD look up one loose pill from its stamp, color and shape. They don't compare the pills one person takes with each other, which is the part Same Pill does.
+
 [Second Look](https://devpost.com/software/second-look-uoge01) checks a photo of a pill against its label. [Same Pill, New Look](https://github.com/perezamadorluisenrique-gif/same-pill-new-look) warns when a refill comes from a new maker and will look different, and it is a separate project despite the name. Both look at one medicine at a time.
 
 The idea that look-alikes should be judged across a whole list isn't new. [Momo and others](https://www.imrpress.com/journal/Pharmazie/74/5/10.1691/ph.2019.8924) scored how alike blister sheets look in Japan and found similar ones for 18% of the cancer patients they checked. [A US pharmacy board column](https://nabp.pharmacy/?p=462364) tells pharmacies to consider buying one of two products from another maker when their bottles look alike on the shelf. I didn't find a tool that picks makers by comparing all of one person's pills with each other.

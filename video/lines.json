@@ -43,9 +43,9 @@
  },
  {
   "id": "real",
-  "say": "These are the real pills. The weekly one is on the left, and the daily vitamin is on the right.",
-  "show": "These are real photos. The weekly pill is on the left. The daily vitamin is on the right.",
-  "seconds": 6.5
+  "say": "These are real photos of the same two medicines from other makers. The weekly pill is on the left, and the vitamin is on the right.",
+  "show": "Real photos of the same two medicines, from other makers. The weekly pill is on the left.",
+  "seconds": 7
  },
  {
   "id": "makers",
@@ -55,8 +55,8 @@
  },
  {
   "id": "groups",
-  "say": "Add her pills. Same Pill finds the ones that look alike, circles the one mark to check on each, and says to keep the weekly pill in its own bottle.",
-  "show": "Add her pills. Same Pill finds the look-alikes and circles the one mark to check on each.",
+  "say": "Pill finders look up one pill at a time. Add all her pills here, and Same Pill finds the ones that look alike, circles the one mark to check on each, and says to keep the weekly pill in its own bottle.",
+  "show": "Pill finders look up one pill. Same Pill compares all of hers and circles the one mark to check on each.",
   "seconds": 16
  },
  {
@@ -79,7 +79,7 @@
  },
  {
   "id": "found",
-  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike. Same Pill found a mark to check for 97.6 percent of those pills. Then I checked photos of 195 real pills. The mark could be read on 188, and it was never on the look-alike.",
+  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike. Same Pill found a mark to check for 97.6 percent of those pills. Then an AI reader that didn't know the answer looked at photos of 195 real pills. It could read the mark on 188, and it was never on the look-alike.",
   "show": "",
   "seconds": 13
  },

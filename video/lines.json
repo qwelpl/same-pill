@@ -6,7 +6,7 @@
  },
  {
   "id": "happened",
-  "show": "In 2019 someone in the US swapped them. They took the weekly pill every day and went to the hospital.",
+  "show": "In 2019 someone in the US swapped these two medicines. They took the weekly one every day and went to the hospital.",
   "seconds": 9
  },
  {
@@ -21,8 +21,8 @@
  },
  {
   "id": "groups",
-  "show": "Pill finders look up one pill. Same Pill compares all of them, here with a vitamin from another maker.",
-  "seconds": 16
+  "show": "Pill finders look up one pill. Same Pill compares them all. If one isn't in the records, you can describe it.",
+  "seconds": 17.5
  },
  {
   "id": "card",
@@ -56,7 +56,7 @@
  },
  {
   "id": "limits",
-  "show": "It hasn't been shown to prevent mistakes yet. The bottle label always comes first.",
+  "show": "It hasn't been shown to prevent mistakes yet. Most methotrexate and folic acid pills differ more than these two.",
   "seconds": 10
  },
  {

@@ -41,9 +41,10 @@ const doing = {
     await page.evaluate(() => { app().document.querySelector('nav [data-tab=box]').click(); app().scrollTo(0, 0) })
     await at('show', 'app')
     await wait(500)
-    for (const [text, stamp] of [['methotrexate 54323', '54323'], ['folic acid c3', 'C3'], ['pantoprazole 97', '97'], ['atorvastatin 20', '20']]) {
+    for (const [text, stamp] of [['methotrexate 54323', '54323'], ['folic acid i g', null], ['pantoprazole 97', '97'], ['atorvastatin 20', '20']]) {
       await at('type', '#find', text)
       await wait(250)
+      if (!stamp) { await at('describe', { name: 'folic acid 1 mg', color: 'YELLOW', shape: 'ROUND', one: 'I G', mm: '7.5' }); continue }
       await page.evaluate(s => [...app().document.querySelectorAll('#hits li[data-i]')].find(l => l.innerText.trim().endsWith('Stamped ' + s)).click(), stamp)
       await wait(350)
     }

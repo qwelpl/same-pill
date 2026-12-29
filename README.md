@@ -42,7 +42,7 @@ Try it at https://same-pill.vercel.app. It is not medical advice.
 
 ![A real weekly methotrexate tablet beside a real daily folic acid tablet, both round and yellow](web/real/methotrexate-folic-acid.jpg)
 
-Weekly methotrexate on the left, daily folic acid on the right, at the same scale. By the ruler in the photo they are about 6.4 and 7.4 mm, so 1 mm apart. The folic acid is an older maker that isn't in today's records, where folic acid is mostly 8 mm. Photos courtesy of the U.S. National Library of Medicine.
+Weekly methotrexate on the left, daily folic acid on the right, at the same scale. By the ruler in the photo they are about 6.4 and 7.4 mm, so 1 mm apart. The folic acid is an older maker that isn't in today's records, so the video describes it by hand, and there folic acid is mostly 8 mm. Photos courtesy of the U.S. National Library of Medicine.
 
 Same Pill draws pills from written records, so I checked it against that library's photos of 195 real pills. An AI model wrote down what it saw without being told the medicine or the mark. The circled mark was there on 188 of the 195, and it was never on the look-alike in 1,570 pairings. [TESTS.md](TESTS.md) lists every miss. One of them was a real fault, which I fixed.
 

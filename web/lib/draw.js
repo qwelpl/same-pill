@@ -45,6 +45,8 @@ function faces(p) {
 
 // One unit is a millimeter, so two pills drawn at the same scale keep their real sizes.
 export function draw(p, { circle = [], scale = 12 } = {}) {
+  // Letters typed with a space, such as I G, are two marks drawn as one.
+  const ringed = m => circle.includes(m) || m.split(' ').every(w => circle.includes(w))
   const o = outline(p), all = faces(p), gap = 1.1, pad = 0.6, under = 1
   const W = o.w * all.length + gap * (all.length - 1) + pad * 2, H = o.h + pad + under
   let [one, two] = p.color.split(';').map(c => PAINT[c] ?? '#eeeeee')
@@ -55,8 +57,8 @@ export function draw(p, { circle = [], scale = 12 } = {}) {
   const body = all.map((f, i) => {
     const n = f.parts.length, across = long && n > 1
     const letters = f.parts.map((m, j) => across
-      ? text(m, o.w * (0.09 + 0.82 * (j + 0.5) / n), o.h / 2, o.w * 0.78 / n, o.h * 0.8, ink, circle.includes(m))
-      : text(m, o.w / 2, o.h * (n > 1 ? 0.12 + 0.76 * (j + 0.5) / n : 0.5), o.w * (n > 1 ? 0.66 : 0.76), o.h * (n > 1 ? 0.84 / n : 0.62), ink, circle.includes(m))).join('')
+      ? text(m, o.w * (0.09 + 0.82 * (j + 0.5) / n), o.h / 2, o.w * 0.78 / n, o.h * 0.8, ink, ringed(m))
+      : text(m, o.w / 2, o.h * (n > 1 ? 0.12 + 0.76 * (j + 0.5) / n : 0.5), o.w * (n > 1 ? 0.66 : 0.76), o.h * (n > 1 ? 0.84 / n : 0.62), ink, ringed(m))).join('')
     const line = f.split ? (long ? `M${o.w / 2} ${o.h * 0.04}V${o.h * 0.96}` : `M${o.w * 0.03} ${o.h / 2}H${o.w * 0.97}`) : ''
     return `<g transform="translate(${(pad + i * (o.w + gap)).toFixed(2)} ${pad * 0.5})">
       <g fill="#04202f" opacity=".38" filter="url(#${k}s)" transform="translate(.35 .5)">${o.d}</g>

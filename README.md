@@ -18,9 +18,9 @@ A pharmacy can stop the mix-up before the bottle is filled, by picking a maker w
 
 ![Five pills with four look-alike pairs, then the same list with one pair after two maker changes](shots/pharmacy.png)
 
-We picked this list to show the problem clearly. With the five most common makers it would start at two pairs, not four.
+I picked this list to show the problem clearly. With the five most common makers it would start at two pairs, not four.
 
-In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Picking one medicine at a time got that to 28%. Same Pill, looking at the whole list at once, got it to 23%. The strength and the maker of each medicine are drawn at random, because the survey doesn't record them. If size doesn't count and only color and shape do, it goes from 52% to 42%.
+In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Checking the whole list first brought that to 23%. The gain comes from comparing the pills with each other more than from the search itself, since a simpler version that changes one medicine at a time until nothing helps gets to 24%. The strength and the maker of each medicine are drawn at random, because the survey doesn't record them. If size doesn't count and only color and shape do, it goes from 52% to 42%.
 
 Try it at https://same-pill.vercel.app. It is not medical advice and no pharmacist has reviewed it.
 
@@ -36,11 +36,11 @@ Open `http://localhost:8000/#sample` for a sample pill box. There is no server a
 
 It has happened. In 2005 [a case report in The Lancet](https://doi.org/10.1016/S0140-6736(05)66873-0) described a pill box holding a diabetes tablet in place of a blood pressure tablet. The two came from different makers and carried the same marks.
 
-On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after we fixed the solver, and [TESTS.md](TESTS.md) has the first run too. The survey doesn't say the strength or the maker, so we draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%.
+On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after I fixed the solver, and [TESTS.md](TESTS.md) has the first run too. The survey doesn't say the strength or the maker, so I draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%.
 
 A changed look has a cost too. In [a study of 11,513 heart attack patients](https://doi.org/10.7326/M13-2381), people were more likely to stop a medicine after its pill changed color or shape. So Same Pill keeps the current maker unless a change removes a look-alike. In the simulation 21% of pills changed their look at a refill. That is fewer than the 28% with the most common maker, but more than the 18% when a pharmacy always keeps the same maker if it can.
 
-We don't know how many mistakes this prevents. Nobody has tested that.
+I don't know how many mistakes this prevents. Nobody has tested that.
 
 ## How it works
 
@@ -73,22 +73,23 @@ node bench/exam.js
 node bench/simple.js <lists>
 node bench/traps.js
 node bench/page.mjs http://localhost:8000/
+node bench/access.mjs http://localhost:8000/
 ```
 
-`bench/traps.js` needs `data/pills.json`, which `data/build.py` makes from the raw files. `bench/page.mjs` clicks through the real page and needs playwright-core and Chrome.
+`bench/traps.js` needs `data/pills.json`, which `data/build.py` makes from the raw files. `bench/access.mjs` walks every screen with only the keyboard and checks that each button has a name and every word has enough contrast to read. `bench/page.mjs` clicks through the real page, including on a phone with the largest text. Both need playwright-core and Chrome.
 
 ## Related work
 
 [Second Look](https://devpost.com/software/second-look-uoge01) checks a photo of a pill against its label. [Same Pill, New Look](https://github.com/perezamadorluisenrique-gif/same-pill-new-look) warns when a refill comes from a new maker and will look different, and it is a separate project despite the name. Both look at one medicine at a time.
 
-The idea that look-alikes should be judged across a whole list isn't new. [Momo and others](https://www.imrpress.com/journal/Pharmazie/74/5/10.1691/ph.2019.8924) scored how alike blister sheets look in Japan and found similar ones for 18% of the cancer patients they checked. [A US pharmacy board column](https://nabp.pharmacy/?p=462364) tells pharmacies to consider buying one of two look-alike products from another maker, for everyone at once. We didn't find a tool that picks makers by comparing all of one person's pills with each other.
+The idea that look-alikes should be judged across a whole list isn't new. [Momo and others](https://www.imrpress.com/journal/Pharmazie/74/5/10.1691/ph.2019.8924) scored how alike blister sheets look in Japan and found similar ones for 18% of the cancer patients they checked. [A US pharmacy board column](https://nabp.pharmacy/?p=462364) tells pharmacies to consider buying one of two products from another maker when their bottles look alike on the shelf. I didn't find a tool that picks makers by comparing all of one person's pills with each other.
 
 ## Limits
 
 - The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
 - Prescription pills only. Aspirin, Tylenol and store-bought vitamins aren't covered.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
-- It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones we read.
+- It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones I read.
 - A pharmacist should settle any doubt. Keep taking your medicine while you ask.
 
 ## Sources

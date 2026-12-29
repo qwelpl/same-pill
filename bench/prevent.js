@@ -1,10 +1,11 @@
 // Can the pharmacy avoid look-alikes by picking among makers FDA rates as interchangeable?
 // usage: node bench/prevent.js <building lists> <test lists>
+import { unpack } from '../web/lib/records.js'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { choose, clashes, makers, sameFace, sameLook, twins } from '../web/lib/shelf.js'
 import { fixed } from '../web/lib/swap.js'
 
-const pills = JSON.parse(readFileSync('data/pills.json'))
+const pills = unpack(JSON.parse(readFileSync('web/pills.json')))
 const [building, testing] = process.argv.slice(2, 4).map(f => JSON.parse(readFileSync(f)))
 let gaveUp = 0
 const SEEDS = [1, 2, 3, 4, 5]

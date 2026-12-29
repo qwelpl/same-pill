@@ -1,10 +1,11 @@
 // Is this more than a lookup? Swap the two solvers for the obvious simple rule and count what goes wrong.
 // usage: node bench/simple.js <lists>
+import { unpack } from '../web/lib/records.js'
 import { readFileSync } from 'node:fs'
 import { clearance, lookalikes, marks } from '../web/lib/tell.js'
 import { choose, clashes, makers } from '../web/lib/shelf.js'
 
-const pills = JSON.parse(readFileSync('data/pills.json')).map(p => ({ ...p, size: p.mm }))
+const pills = unpack(JSON.parse(readFileSync('web/pills.json'))).map(p => ({ ...p, size: p.mm }))
 const lists = JSON.parse(readFileSync(process.argv[2]))
 const pct = (a, b) => `${(100 * a / b).toFixed(1)}%`
 

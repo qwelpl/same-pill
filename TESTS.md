@@ -116,17 +116,17 @@ Written 2026-12-28, before running it on the test group.
 | | Most common maker in stock | Same maker as before | Same Pill |
 |---|---|---|---|
 | 1 maker in stock | 38.0% | 38.0% | 38.0% |
-| 2 makers | 37.1% | 37.8% | **23.0%** (23.0 to 23.2 across seeds) |
-| 3 makers | 36.5% | 37.8% | **17.5%** (17.4 to 17.7) |
+| 2 makers | 37.1% | 37.8% | **23.1%** (23.0 to 23.2 across seeds) |
+| 3 makers | 36.5% | 37.8% | **17.6%** (17.5 to 17.8) |
 | 2 makers, one main supplier | 37.0% | 37.8% | **23.2%** (23.0 to 23.4) |
 
-Each number is the share of people left with at least one look-alike pair. With two makers in stock, pairs per person fell from 0.72 to 0.38, and 20.7% of pills changed their look from last time against 28.2% with the most common maker. All the pass marks were met.
+Each number is the share of people left with at least one look-alike pair. With two makers in stock, pairs per person fell from 0.72 to 0.38, and 20.7% of pills changed their look from last time. That is fewer than the 28.2% with the most common maker, and more than the 17.9% when the pharmacy keeps the same maker whenever it can. So for about 3 more changed pills in 100, the share of people with look-alikes drops from 37.8% to 23.1%. All the pass marks were met.
 
-**One stock list for everyone.** With only the most common maker of each medicine, 35.8% of people have look-alikes. Ten changes to that list bring it to 32.0%, forty bring it to 26.7%, and every change that helps brings it to 22.8%. The page shows the ten.
+**One stock list for everyone.** With only the most common maker of each medicine, 35.8% of people have look-alikes. Ten changes to that list bring it to 32.0%, forty bring it to 26.7%, and every change that helps brings it to 23.0%. The page shows the ten.
 
-**One change after the first run.** Part of the gain came from pills that were just over the 2 mm line. The chooser now prefers a different color or shape over a different size. The first run gave 22.9% and 17.4%, and so did the run after that change. If size is ignored completely, so any two pills of the same color and shape count, the most common maker leaves 52.2% and Same Pill 41.6%. The page warns when only size separates two pills.
+**One change after the first run.** Part of the gain came from pills that were just over the 2 mm line. The chooser now prefers a different color or shape over a different size. The first run gave 22.9% and 17.4%, and so did the run after that change. If size is ignored completely, so any two pills of the same color and shape count, the most common maker leaves 52.2% and Same Pill 41.7%. The page warns when only size separates two pills.
 
-**Two stricter rules after a review.** A reviewer read the code and found that it could offer a pill FDA has not rated, and that some controlled medicines were missing from the list it leaves alone. Both are fixed, and `bench/prevent.js` now checks every swap against the Orange Book codes itself. We also found that a tablet filed as two colors, such as folic acid that is "yellow to orange", was never compared with plain yellow ones. Now it is. The table above is from after all of this. Nothing moved by more than 0.2 points.
+**Two stricter rules after a review.** A reviewer read the code and found that it could offer a pill FDA has not rated, and that some controlled medicines were missing from the list it leaves alone. Both are fixed, and `bench/prevent.js` now checks every swap against the Orange Book codes itself. We also found that a tablet filed as two colors, such as folic acid that is "yellow to orange", was never compared with plain yellow ones. Now it is. The table above is from after all of this. A later review noticed that gabapentin, a seizure drug, was missing from the list too, and it is on it now. Nothing moved by more than 0.3 points.
 
 **What this isn't.** It is a simulation. The stock is made up, everything is filled on the same day, and all makers cost the same. A new look can also make people stop a medicine, so the chooser keeps the current maker when it can. Nobody has measured whether fewer look-alikes means fewer mistakes at home.
 
@@ -143,7 +143,7 @@ Anyone can look up a pill by its stamp. So `bench/simple.js` replaces each solve
 | Most common maker | 37.1% |
 | Any color but white, if there is one | 34.5% |
 | One medicine at a time, avoiding the pills already picked | 28.0% |
-| Same Pill, the whole list at once | 23.1% |
+| Same Pill, the whole list at once | 23.2% |
 
 The last row differs from the table above by 0.1 because the shelves are drawn with another seed. So about two thirds of the gain comes from looking at the person's other pills at all, and one third from searching the whole list at once.
 

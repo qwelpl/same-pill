@@ -1,12 +1,13 @@
 // Score the refill exam in bench/exam.json, for this tool, its older versions and five simpler methods.
 // usage: node bench/exam.js [folder for the wrong answers]
+import { unpack } from '../web/lib/records.js'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { check } from '../web/lib/refill.js'
 
-const pills = JSON.parse(readFileSync('data/pills.json'))
+const pills = unpack(JSON.parse(readFileSync('web/pills.json')))
 const cases = JSON.parse(readFileSync('bench/exam.json'))
 const flat = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '')
 const long = s => /^(OVAL|CAPSULE)$/.test(s) ? 'LONG' : s

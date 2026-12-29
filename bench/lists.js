@@ -1,7 +1,8 @@
+import { unpack } from '../web/lib/records.js'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { lookalikes } from '../web/lib/tell.js'
 
-const pills = JSON.parse(readFileSync('data/pills.json'))
+const pills = unpack(JSON.parse(readFileSync('web/pills.json')))
 const draws = JSON.parse(readFileSync(process.argv[2]))
 let w = 0, clash = 0, asked = 0, told = 0
 const cues = new Map()

@@ -1,5 +1,5 @@
 // Plays the story in stage.html, with the real app in a frame, and saves it as a video.
-// usage: node video/record.mjs <out.mp4> [folder of spoken lines as .wav]
+// usage: node video/record.mjs <out.mp4> <music.wav or a folder of spoken lines as .wav>
 // Without a voice it runs on the text on screen, with music from music.py.
 // needs playwright-core, Chrome and ffmpeg, and `python3 -m http.server 8148` in the repo folder
 import { execFileSync } from 'node:child_process'
@@ -7,7 +7,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 
-const [out, voice] = process.argv.slice(2)
+const [out, sound] = process.argv.slice(2)
+const voice = sound.endsWith('.wav') ? null : sound
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright-core')
 const lines = JSON.parse(readFileSync(new URL('lines.json', import.meta.url)))
 const tmp = mkdtempSync(tmpdir() + '/samepill-')
@@ -101,9 +102,7 @@ if (voice) {
     '-filter_complex', spoken.map(([, t], i) => `[${i + 1}]adelay=${Math.max(0, Math.round((t - zero) * 1000))}:all=1[a${i}]`).join(';') + ';' + spoken.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${spoken.length}:normalize=0,loudnorm=I=-16:TP=-1.5[a]`,
     '-map', '0:v', '-map', '[a]', ...encode])
 } else {
-  const reveal = spoken[2][1] - 0.25 - zero
-  execFileSync('python3', [new URL('music.py', import.meta.url).pathname, total.toFixed(2), reveal.toFixed(2), tmp + '/music.wav'])
-  execFileSync('ffmpeg', [...picture, '-i', tmp + '/music.wav', '-af', 'loudnorm=I=-18:TP=-1.5', ...encode])
+  execFileSync('ffmpeg', [...picture, '-i', sound, '-af', 'volume=-0.6dB', ...encode])
 }
 rmSync(tmp, { recursive: true })
 console.log(frames.length, 'frames', total.toFixed(1), 's')

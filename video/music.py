@@ -1,83 +1,98 @@
-"""Makes the music bed from scratch, so there is nothing to license. usage: music.py <seconds> <second the circles appear> <out.wav>"""
-import sys
-import wave
-
+"""The piano piece in the video, written for it and played on recordings of a real grand piano.
+Two notes the same, then one that isn't, like the pills. Each part starts with a scene. python video/music.py music.wav SAMPLES
+SAMPLES holds v4, v7, v10 and v13, unpacked from the npm packages @audio-samples/piano-velocity4 and so on,
+which are the Salamander Grand Piano by Alexander Holm (CC BY 3.0)."""
+import glob, os, re, subprocess, sys
 import numpy as np
+from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
+from fractions import Fraction
 
-length, hit, out = float(sys.argv[1]), float(sys.argv[2]), sys.argv[3]
-SR, BEAT = 44100, 60 / 84
-rng = np.random.default_rng(7)
-dry, wet = np.zeros((2, int(SR * (length + 6)))), np.zeros((2, int(SR * (length + 6))))
-hz = lambda n: 440 * 2 ** ((n - 69) / 12)
+OUT, DIR, SR, LEN = sys.argv[1], sys.argv[2], 48000, 121.1
+rng = np.random.default_rng(54)
+N = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
+midi = lambda s: N[s[0]] + (s[1] == '#') - (s[1] == 'b') + 12 * (int(s[-1]) + 1)
 
+# ---------- the score. A bar is chord | melody, and a melody note is name:eighths ----------
+OPEN = ['Am | E5:2 E5:2 r:4', 'Fmaj7 | E5:2 E5:2 C5:4']
+HOSPITAL = ['Dm7 | D5:2 D5:2 A4:4', 'Am/C | C5:3 B4:1 A4:4', 'E7/G# | B4:4 G#4:4']
+MARK = ['Am | E5:1 E5:1 A5:4 G5:2', 'Fmaj7 | E5:3 D5:1 C5:4', 'C | G4:2 C5:2 E5:4', 'Dm7 | F5:3 E5:1 D5:4', 'G | D5:4 B4:4']
+LIST = ['Am | A4:1 A4:1 E5:3 D5:1 C5:2', 'Em7 | B4:1 B4:1 D5:3 B4:1 G4:2', 'Fmaj7 | A4:1 A4:1 C5:3 E5:1 D5:2', 'C | C5:3 D5:1 E5:4', 'Dm7 | F5:3 E5:1 D5:2 A4:2', 'G | B4:1 B4:1 G5:3 F5:1 D5:2', 'C/E | E5:3 C5:1 G4:4', 'G/B | D5:2 E5:1 D5:5']
+REPORTS = ['Am | E5:1 E5:1 C5:4 r:2', 'Em7 | D5:1 D5:1 B4:4 r:2', 'Fmaj7 | C5:1 C5:1 A4:4 C5:2', 'Dm7 | D5:3 F5:1 A5:4', 'G | G5:3 F5:1 D5:2 B4:2']
+TESTED = ['Fmaj7 | C5:1 C5:1 A5:3 G5:1 E5:2', 'G | D5:1 D5:1 B5:3 A5:1 G5:2', 'Em7 | G5:3 E5:1 B4:2 D5:2', 'Am | C5:3 D5:1 E5:4', 'G | D5:3 C5:1 B4:4']
+LEE = ['C | E5:3 G5:1 E5:2 r:2', 'Am | C5:3 E5:1 C5:2 r:2', 'Fmaj7 | A4:2 C5:2 A4:4', 'G | B4:2 D5:2 G5:4']  # the same chord starts the next part, a step higher
+FIXED = ['Fmaj7 | C5:1 C5:1 A5:3 G5:1 E5:2', 'G | D5:1 D5:1 B5:3 A5:1 B5:2', 'Em7 | G5:1 G5:1 D6:3 B5:1 G5:2', 'Am | A5:3 E5:1 C5:4', 'Dm7 | D5:1 D5:1 F5:3 A5:1 F5:2', 'G | G5:3 F5:1 D5:4']
+LIMITS = ['Am | E5:2 E5:2 C5:4', 'Fmaj7 | C5:2 C5:2 A4:4', 'C/E | G4:2 G4:2 E5:4', 'Fm6 | C5:2 C5:2 D5:4']
+OUTRO = ['Cadd9 | E5:2 E5:2 G5:4', 'Cend | E5:8']
+#        bars, start, end, touch at the start and end, left hand, right hand, steps up
+PARTS = [(OPEN, 0, 6.57, .5, .52, 'slow', 'one', 3), (HOSPITAL, 6.57, 15.55, .52, .56, 'bare', 'one', 3), (MARK, 15.55, 29.1, .56, .6, 'flow', 'two', 3),
+         (LIST, 29.1, 52.6, .46, .58, 'flow', 'one', 3), (REPORTS, 52.6, 65.6, .48, .64, 'light', 'one', 3), (TESTED, 65.6, 78.6, .72, .64, 'wide', 'oct', 3),
+         (LEE, 78.6, 88.6, .5, .58, 'light', 'one', 3), (FIXED, 88.6, 105.15, .7, .78, 'roll', 'oct', 5), (LIMITS, 105.15, 115.1, .58, .5, 'slow', 'one', 5), (OUTRO, 115.1, 119.6, .52, .4, 'slow', 'one', 5)]
+KIND = {'': [0, 4, 7], 'm': [0, 3, 7], 'm7': [0, 3, 7, 10], 'maj7': [0, 4, 7, 11], '7': [0, 4, 7, 10], 'sus': [0, 5, 7], 'sus2': [0, 2, 7], 'm6': [0, 3, 7, 9], 'add9': [0, 4, 7, 14], 'end': [0, 4, 7]}
 
-def put(bus, t, sound, pan=0.0, gain=1.0):
-    i = int(t * SR)
-    if i >= bus.shape[1]:
-        return
-    s = sound[:bus.shape[1] - i] * gain
-    bus[0, i:i + len(s)] += s * np.cos((pan + 1) * np.pi / 4)
-    bus[1, i:i + len(s)] += s * np.sin((pan + 1) * np.pi / 4)
+def chord(name):
+    name, _, low = name.partition('/'); m = re.match(r'([A-G][#b]?)(.*)', name); at = lambda s: (N[s[0]] + (s[1:] == '#') - (s[1:] == 'b')) % 12
+    root = at(m[1]); return root, KIND[m[2]], at(low) if low else root
 
+notes = []  # start, end of the key, end of the pedal, pitch, touch
+for bars, a, b, t0, t1, left, right, step in PARTS:
+    n = len(bars); slow = np.array([1.0] * n)
+    if bars is LIMITS: slow = np.array([1, 1, 1.04, 1.12])       # slows down to the end
+    edge = a + np.r_[0, np.cumsum(slow / slow.sum())] * (b - a)
+    for i, bar in enumerate(bars):
+        name, mel = [q.strip() for q in bar.split('|')]; root, kind, low = chord(name); s, e = edge[i], edge[i + 1]; E8 = (e - s) / 8; last = bars is OUTRO and i == n - 1
+        lift = LEN if last else e + .04; v = t0 + (t1 - t0) * i / max(1, n - 1); put = lambda at, d, p, q, tune=False: notes.append((max(0, s + at * E8 + rng.normal(0, .007)), s + (at + d) * E8 if last else min(e, s + (at + d) * E8), lift, p + step, float(np.clip(q + rng.normal(0, .025), .08, 1)), tune))
+        bass = 36 + low if low < 9 else 24 + low; tone = lambda k: 48 + root - (12 if root > 6 else 0) + (kind * 3)[k] + 12 * (k // len(kind)); three = len(kind)
+        # left hand
+        if last:
+            for k, p in enumerate([24, 36, 43, 52, 55, 60, 64, 67]): put(k * .22, 8, p, .3 - .01 * k)
+        elif left == 'slow':
+            put(0, 8, bass, v); [put(k, 8 - k, p, v * .72) for k, p in zip([1, 2, 3, 5], [bass + 7 if low == root else bass + 12, tone(0) + 12 if tone(0) <= bass else tone(0), tone(1), tone(2)])]
+        elif left == 'bare':
+            put(0, 8, bass, v * 1.1); put(0, 8, bass - 12, v * .9); put(4, 4, tone(2), v * .6); put(5, 3, tone(1), v * .55)
+        elif left == 'light':
+            put(0, 3, bass + 12, v); [put(k, 1.5, tone(1 + j % 3), v * .66) for j, k in enumerate([1, 2, 3, 4, 5, 6, 7])]
+        elif left == 'flow':
+            for k, j in enumerate([None, 0, 1, 2, three, 2, 1, 2]): p = bass if j is None else tone(j); put(k, 8 - k, p, v * (1 if k == 0 else .8 if k == 4 else .66))
+        elif left == 'wide':
+            put(0, 8, bass, v); put(0, 8, bass - 12, v * .86); [put(k, 8 - k, tone(j), v * (.74 if k == 4 else .62)) for k, j in zip([1, 2, 3, 4, 5, 6, 7], [0, 2, three, three + 1, three, 2, 0])]
+            put(4, 4, bass, v * .7)
+        elif left == 'roll':
+            put(0, 8, bass, v); put(0, 8, bass - 12, v * .92); put(4, 4, bass, v * .8); put(4, 4, bass - 12, v * .62)
+            for k, j in enumerate([0, 1, 2, three, three + 1, three, 2, 1] * 2):
+                if k % 8: put(k / 2, 4, tone(j), v * (.6 if k % 4 else .7))
+        # right hand, the tune sings over the rest
+        at, tones = 0, [(root + q) % 12 for q in kind]
+        for w in mel.split():
+            p, d = w.split(':'); d = float(d)
+            if p != 'r':
+                m = midi(p); strong = 1.12 if at in (0, 4) or d >= 3 else 1.0; q = min(1, (v * .92 + .12) * strong); put(at, d, m, q, True)
+                if right == 'oct' and d >= 1: put(at, d, m - 12, q * .72)
+                if right != 'one' and (d >= 3 or at == 0) or last:   # a chord note or two just under the tune
+                    under = [x for x in range(m - 10, m - 2) if x % 12 in tones][-(2 if right == 'oct' or d >= 3 else 1):]; [put(at, d, x, q * .6) for x in under]
+            at += d
+        assert at == 8, bar
 
-def piano(note, secs=3.2):
-    t = np.arange(int(SR * secs)) / SR
-    f = hz(note)
-    tone = sum(a * np.sin(2 * np.pi * f * k * (1 + 0.0004 * k * k) * t) * np.exp(-t * (1.1 + 0.9 * k)) for k, a in ((1, 1), (2, .42), (3, .2), (4, .1), (5, .04)))
-    return tone * np.minimum(t / .006, 1)
-
-
-def pad(note, secs):
-    t = np.arange(int(SR * secs)) / SR
-    tone = sum(np.sin(2 * np.pi * hz(note) * d * t + p) for d, p in ((.997, 0), (1, 1), (1.003, 2))) / 3
-    return tone * np.minimum(t / 1.4, 1) * np.minimum((secs - t) / 1.4, 1)
-
-
-def bass(note, secs):
-    t = np.arange(int(SR * secs)) / SR
-    return (np.sin(2 * np.pi * hz(note) * t) + .25 * np.sin(4 * np.pi * hz(note) * t)) * np.exp(-t * 1.6) * np.minimum(t / .01, 1)
-
-
-def thump():
-    t = np.arange(int(SR * .28)) / SR
-    return np.sin(2 * np.pi * (46 * t + 34 * (1 - np.exp(-t * 34)) / 34)) * np.exp(-t * 15)
-
-
-# Before the reveal, one note over a low drone, so the question hangs.
-t = 0.0
-while t < hit - .3:
-    put(wet, t, piano(69), .2, .16)
-    t += BEAT * 2
-put(wet, 0, pad(45, hit + 1), 0, .14)
-
-chords = [(50, 57, 62, 66, 69), (47, 54, 62, 66, 69), (43, 55, 59, 62, 66), (45, 57, 59, 64, 69)]
-bar, n = BEAT * 4, 0
-t = hit
-while t < length - 5:
-    c = chords[n % 4]
-    for note in c[1:]:
-        put(wet, t, pad(note, bar + 1.4), rng.uniform(-.5, .5), .035)
-    put(dry, t, bass(c[0] - 12, bar), 0, .22)
-    for i, k in enumerate((1, 3, 2, 4, 3, 2, 4, 3)):
-        if n % 8 >= 4 or i % 2 == 0:
-            put(wet, t + i * BEAT / 2 + rng.normal(0, .004), piano(c[k] + (12 if n % 8 >= 4 and k == 4 else 0)), (k - 2.5) / 5, rng.uniform(.085, .12))
-    if n >= 4:
-        for b in (0, 2):
-            put(dry, t + b * BEAT, thump(), 0, .28)
-    t, n = t + bar, n + 1
-for note in (38, 50, 57, 62, 66):
-    put(wet, t, piano(note, 5), 0, .15)
-
-room = rng.normal(size=(2, int(SR * 2.4))) * np.exp(-np.arange(int(SR * 2.4)) / SR * 2.6)
-room /= np.sqrt((room ** 2).sum(axis=1, keepdims=True))
-size = wet.shape[1] + room.shape[1]
-tail = np.fft.irfft(np.fft.rfft(wet, size) * np.fft.rfft(room, size), size)[:, :wet.shape[1]]
-mix = (dry + wet * .8 + tail * .3)[:, :int(SR * length)]
-fade = int(SR * 2.5)
-mix[:, -fade:] *= np.linspace(1, 0, fade) ** 1.5
-mix = np.tanh(mix / np.abs(mix).max() * 1.1) * .8
-with wave.open(out, 'wb') as w:
-    w.setnchannels(2)
-    w.setsampwidth(2)
-    w.setframerate(SR)
-    w.writeframes((mix.T * 32767).astype('<i2').tobytes())
+# ---------- the piano ----------
+layer, cache = [(4, .0), (7, .38), (10, .6), (13, .8)], {}
+def sample(vel, p):
+    if (vel, p) not in cache:
+        have = {midi(re.match(r'([A-G]#?\d)v', os.path.basename(f))[1]): f for f in glob.glob(f'{DIR}/v{vel}/**/*.ogg', recursive=True)}; k = min(have, key=lambda q: abs(q - p))
+        x = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', have[k], '-t', '14', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, 'f4').reshape(-1, 2)
+        lead = np.argmax(np.abs(x).max(1) > .02 * np.abs(x).max()); x = x[max(0, lead - 60):]
+        if k != p: r = Fraction(2 ** ((k - p) / 12)).limit_denominator(200); x = resample_poly(x, r.numerator, r.denominator, axis=0)
+        cache[vel, p] = x / np.abs(x[:SR]).max()
+    return cache[vel, p]
+mix = np.zeros((int(LEN * SR) + SR, 2))
+for s, e, lift, p, q, tune in notes:
+    x = sample([v for v, m in layer if q >= m][-1], p); stop = max(e, min(lift, e + 1.6)); hold = int((stop - s) * SR); fade = int(.32 * SR); y = x[:hold + fade].copy()
+    k = len(y) - hold
+    if k > 0: y[hold:] *= (np.cos(np.linspace(0, np.pi, k)) * .5 + .5)[:, None]
+    y[:48] *= np.linspace(0, 1, 48)[:, None]; i = int(s * SR); y = y[:len(mix) - i]; mix[i:i + len(y)] += y * (.12 + .88 * q ** 1.15) * (1.3 if tune else 1)
+# the room
+n = int(2.4 * SR); t = np.arange(n) / SR; ir = rng.normal(size=(n, 2)) * np.exp(-t / .42)[:, None]; ir = sosfilt(butter(2, [180, 4200], 'band', fs=SR, output='sos'), ir, axis=0); ir[:int(.018 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum(0))
+wet = np.stack([fftconvolve(mix[:, c], ir[:, c])[:len(mix)] for c in (0, 1)], 1); mix = mix + .24 * wet
+mix = sosfilt(butter(2, 32, 'high', fs=SR, output='sos'), mix, axis=0)[:int(LEN * SR)]
+f = int(1.6 * SR); mix[-f:] *= (np.cos(np.linspace(0, np.pi, f)) * .5 + .5)[:, None]
+mix /= np.abs(mix).max(); mix = np.tanh(1.5 * mix); mix *= .86 / np.abs(mix).max()
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', OUT], input=mix.astype('<f4').tobytes(), check=True)
+print(len(notes), 'notes')

@@ -143,6 +143,6 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 
 ## Sources
 
-DailyMed, FDA adverse event reports through openFDA, the FDA National Drug Code Directory, the FDA Orange Book, Medicaid State Drug Utilization Data 2025, NHANES, and the NLM Pillbox file for grading. The typeface is Atkinson Hyperlegible Next from the Braille Institute, under the [Open Font License](web/fonts/OFL.txt). The pill photo is from the National Library of Medicine's pill image library.
+DailyMed, FDA adverse event reports through openFDA, the FDA National Drug Code Directory, the FDA Orange Book, Medicaid State Drug Utilization Data 2025, NHANES, and the NLM Pillbox file for grading. The typeface is Atkinson Hyperlegible Next from the Braille Institute, under the [Open Font License](web/fonts/OFL.txt). The pill photo is from the National Library of Medicine's pill image library. The video's piano piece is original, played on samples from the [Salamander Grand Piano](https://www.npmjs.com/package/@audio-samples/piano-velocity4) by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 Tools used: Claude

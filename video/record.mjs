@@ -49,7 +49,7 @@ const doing = {
     await wait(200)
     await at('look', '#fill')
   },
-  result: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'result') },
+  harm: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'harm') },
   groups: async () => {
     await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0; app().document.querySelector('nav [data-tab=box]').click(); app().scrollTo(0, 0) })
     await at('show', 'app')

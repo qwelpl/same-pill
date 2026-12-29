@@ -34,6 +34,8 @@ The held-out run was done once. About 13% of the medicines on the lists have no 
 
 **A third change, after a review.** Makers file the same long tablet as either oval or capsule shaped, and I never compared the two. Now I do. On the same lists, 39.8% of building lists and 39.0% of held-out lists have a look-alike pair, 97.3% and 97.6% of those pills get a mark, and none are rejected. Some marks are only one worn character away from the other pill. The page now says to look closely at those and shows what the other pill says.
 
+**A fourth change, after a review.** The solver used to pick `AN` over `514` because it is shorter, but `AN` is on 44 different medicines, so it was likely to stop working when one more pill was added. Between marks that are equally hard to misread, it now skips ones that are on another pill in the list, then takes the one the fewest medicines carry. On the 2009 to 2012 lists, taking one pill off and putting it back broke the mark on a look-alike 4.9% of the time before and 3.9% now. The share of pills given a mark didn't change, and the second program still rejects none.
+
 **Pills that got no mark.** 417 cases in that first held-out run. In 104 the maker's record has no stamp at all. The rest have stamps too close to trust, such as `P 2` next to `RE 23`. The tool says it can't tell those apart.
 
 ## Shared stamps
@@ -135,6 +137,8 @@ Each number is the share of people left with at least one look-alike pair. With 
 Anyone can look up a pill by its stamp. So `bench/simple.js` replaces each solver with the simple rule someone might use instead, on the same 2009 to 2012 lists.
 
 **Which mark to check.** The simple rule is to look for the first mark on the pill. For 5.0% of look-alike pills the other pill has that mark too, read either way up. For another 8.3% it is one easily misread letter away. The solver finds a mark with neither problem for 97.9%, and says so for the rest. The simple rule works most of the time, and the catch is that nobody can tell when it doesn't without comparing the pills.
+
+**Reading the whole stamp.** This is the honest rival. Read everything on both pills and they differ for 99.97% of look-alike pills. So the circle doesn't make a pair possible to tell apart. It says which pills need the care, and it cuts what has to be read from 4.3 characters to 2.8 on average. Whether that makes people faster or more accurate hasn't been tested.
 
 **Which maker to pick.** Two makers in stock, share of people left with look-alikes.
 

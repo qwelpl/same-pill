@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { alike, clearance, flipped, lookalikes, marks, tell } from '../web/lib/tell.js'
+import { alike, clearance, flipped, lookalikes, marks, nearColor, tell } from '../web/lib/tell.js'
 
 const pill = (imprint, more) => ({ imprint, color: 'WHITE', shape: 'ROUND', size: '8 mm', ...more })
 
@@ -29,6 +29,23 @@ test('identical stamps are refused', () =>
 test('uses two marks when no single one works', () => {
   const t = tell(pill('A;7'), [pill('A;4'), pill('K;7')])
   assert.equal(t.marks.length, 2)
+})
+
+test('skips a mark that many medicines share', () => {
+  const often = { AN: 44, 514: 3 }
+  assert.deepEqual(tell(pill('AN;514', { often }), [pill('HH210')]).marks, ['514'])
+  assert.deepEqual(tell(pill('AN;514', { often }), [pill('5140')]).marks, ['AN'])
+})
+
+test('skips a mark that is on another pill in the list', () => {
+  const red = pill('88', { color: 'RED' })
+  assert.deepEqual(lookalikes([pill('88;KL'), pill('T4'), red])[0].tell.marks, ['KL'])
+})
+
+test('warns about colors that are close', () => {
+  assert.ok(nearColor(pill('A', { color: 'PINK' }), pill('B', { color: 'ORANGE' })))
+  assert.ok(!nearColor(pill('A', { color: 'PINK' }), pill('B', { color: 'PINK' })))
+  assert.ok(!nearColor(pill('A', { color: 'PINK' }), pill('B', { color: 'WHITE' })))
 })
 
 test('blank stamps are refused', () => assert.equal(tell(pill(''), [pill('A')]), null))

@@ -6,9 +6,9 @@
 
 The other one is for memory. Mix them up, and she misses one and takes the other twice. Same Pill compares all the pills one person takes and circles the one mark to check on each.
 
-![The same two pills with AN circled on the heart pill and HH210 circled on the memory pill](shots/answer.png)
+![The same two pills with 514 circled on the heart pill and HH210 circled on the memory pill](shots/answer.png)
 
-Now she knows her heart pill says AN. The right mark can change, though. When her doctor adds prescription folic acid, that pill says AN too, so she has to look for 514. Looking up one pill can't tell her that.
+Her heart pill says 514. It says AN too, but AN is on 44 different medicines, so Same Pill skips it. When her doctor adds prescription folic acid, that pill also says AN, and 514 still works.
 
 ![Three yellow pills with 514, HH210 and 361 circled](shots/moves.png)
 
@@ -34,7 +34,11 @@ Open `http://localhost:8000/#sample` for a sample pill box. There is no server a
 
 ## Why
 
-It has happened. In 2005 [a case report in The Lancet](https://doi.org/10.1016/S0140-6736(05)66873-0) described a pill box holding a diabetes tablet in place of a blood pressure tablet. The two came from different makers and carried the same marks.
+From 2000 to 2012, US poison centers were told about [67,603 medication errors](https://doi.org/10.1080/15563650.2017.1337908) outside health care facilities that had serious results. Wrong doses, taking the wrong medicine and taking one twice were the common kinds, and heart medicines were involved most often. The study doesn't say how many of those pills looked alike.
+
+Many people also know their pills only by how they look. In [a study of patients with high blood pressure](https://doi.org/10.1080/10810730.2013.825671), the ones who went by size, shape and color had worse blood pressure control and a greater risk of going to the hospital. That is a link, not proof of a cause.
+
+A mix-up between look-alikes has been recorded too. In 2005 [a case report in The Lancet](https://doi.org/10.1016/S0140-6736(05)66873-0) described a pill box holding a diabetes tablet in place of a blood pressure tablet. The two came from different makers and carried the same marks.
 
 On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after I fixed the solver, and [TESTS.md](TESTS.md) has the first run too. The survey doesn't say the strength or the maker, so I draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%.
 

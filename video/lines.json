@@ -13,8 +13,8 @@
  },
  {
   "id": "mark",
-  "say": "One mark tells them apart. Her heart pill says AN.",
-  "show": "One mark tells them apart. Her heart pill says AN.",
+  "say": "One mark tells them apart. Her heart pill says 514.",
+  "show": "One mark tells them apart. Her heart pill says 514.",
   "seconds": 4.5
  },
  {
@@ -24,15 +24,21 @@
   "seconds": 5
  },
  {
+  "id": "harm",
+  "say": "In 13 years, US poison centers were told about 67,603 serious medicine errors outside hospitals and clinics. Taking the wrong medicine, and taking one twice, are common kinds.",
+  "show": "",
+  "seconds": 9
+ },
+ {
   "id": "groups",
-  "say": "That's what Same Pill does. Add someone's pills, and it finds the ones that look alike, and circles the one mark to check on each.",
-  "show": "That's Same Pill. Add someone's pills. It finds the look-alikes and circles the one mark to check on each.",
+  "say": "Same Pill helps with one cause of that, pills that look alike. Add someone's pills, and it finds the look-alikes and circles the one mark to check on each.",
+  "show": "Same Pill helps with one cause, pills that look alike. Add them, and it circles the one mark to check on each.",
   "seconds": 9
  },
  {
   "id": "vitamin",
-  "say": "The right mark can change. Her new prescription vitamin says AN too. So now you look for 514. Looking up one pill can't tell you that.",
-  "show": "Her new prescription vitamin says AN too, so now you look for 514. Looking up one pill can't tell you that.",
+  "say": "Her new prescription vitamin looks the same too, and it also says AN. That's why Same Pill didn't pick AN. 514 still works.",
+  "show": "Her new prescription vitamin says AN too. That's why Same Pill didn't pick AN. 514 still works.",
   "seconds": 8.5
  },
  {
@@ -43,9 +49,9 @@
  },
  {
   "id": "found",
-  "say": "I tested it on the medicine lists of 2,049 older adults. 39 percent had pills that look alike. Same Pill found a safe mark for 98 percent of those pills, and said so when it couldn't.",
+  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike. Same Pill found a mark to check for 98 percent of those pills.",
   "show": "",
-  "seconds": 9.5
+  "seconds": 10
  },
  {
   "id": "white",
@@ -57,13 +63,13 @@
   "id": "counter",
   "say": "So Same Pill checks her whole list. Two swaps take her from four look-alike pairs to one.",
   "show": "So Same Pill checks her whole list. Two swaps take her from four look-alike pairs to one.",
-  "seconds": 7.5
+  "seconds": 6.5
  },
  {
-  "id": "result",
-  "say": "In a simulation, 37 percent of older adults went home with pills that look alike. Checking the whole list first brought that down to 23.",
-  "show": "",
-  "seconds": 9
+  "id": "sim",
+  "say": "I simulated that for 2,076 more older adults. It cut the number with look-alike pills by more than a third.",
+  "show": "Simulated for 2,076 more older adults, that cut the number with look-alike pills by more than a third.",
+  "seconds": 7
  },
  {
   "id": "limits",

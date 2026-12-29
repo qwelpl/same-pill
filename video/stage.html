@@ -27,20 +27,20 @@
   .bar span { height: 90px; width: calc(var(--w) * 2.2%); background: #c9d8e1; }
   .bar b { font-size: 96px; }
   .fact { display: flex; align-items: baseline; gap: 44px; font-size: 60px; margin: 0 0 30px; }
-  .fact b { font-size: 190px; line-height: 1; letter-spacing: -.03em; width: 400px; }
+  .fact b { font-size: 190px; line-height: 1; letter-spacing: -.03em; width: 660px; }
   #cursor { position: absolute; width: 44px; left: 960px; top: 700px; transition: left .7s, top .7s; z-index: 5; opacity: 0; }
 </style>
 <div class="view" id="tray"></div>
 <div class="view" id="app"><iframe src="../web/index.html"></iframe></div>
 <div class="view" id="found"><h2>Older adults on two or more prescriptions</h2>
-<div class="fact step"><b>39%</b>had pills that look alike</div>
-<div class="fact step"><b>98%</b>of those pills got a safe mark to check</div>
-<p><small style="font-size:32px">Medicine lists of 2,049 people aged 65 and over, from the US survey NHANES, 2013 to 2016. It doesn't record strength or maker, so those are drawn at random by how common they are. 97.6% before rounding.</small></p></div>
-<div class="view" id="result"><h2>People with pills that look alike</h2>
-<div class="bar step"><span style="--w:37"></span><b>37%</b>most common maker</div>
-<div class="bar step"><span style="--w:23;background:var(--tray)"></span><b>23%</b>whole list checked first</div>
-<p style="margin-top:44px"><small style="font-size:32px">Simulation on 2,076 people aged 65 and over from the US survey NHANES, 2009 to 2012. Two makers of each medicine in stock, drawn by Medicaid 2025 share. Real shelves are not public.</small></p></div>
-<div class="view" id="limits"><h2>What I don't know yet</h2><p class="step">Nobody has measured how many mistakes this prevents.</p><p class="step">No pharmacist has reviewed it.</p><p class="step">A new look can make people stop a medicine, so the pharmacist decides on any swap.</p><p><small style="font-size:32px">Grandma's list was picked to show the problem clearly. Pills sold without a prescription aren't covered.</small></p></div>
+<div class="fact step"><b>4 in 10</b>have pills that look alike, by my estimate</div>
+<div class="fact step"><b>98%</b>of those pills got a mark to check</div>
+<p><small style="font-size:32px">Medicine lists of 2,049 people aged 65 and over, from the US survey NHANES. It doesn't record strength or maker, so those are drawn by how common they are. 39% within 2 mm in size, 14% at the same size and 45% within 3 mm.</small></p></div>
+<div class="view" id="harm"><div class="big step" style="color:var(--tray);margin-bottom:30px">67,603</div>
+<p class="step" style="font-size:60px">serious medicine errors outside hospitals and clinics, reported to US poison centers in 13 years</p>
+<p class="step" style="font-size:60px"><b>Taking the wrong medicine, and taking one twice, are common kinds.</b></p>
+<p><small style="font-size:32px">Hodges and others, Clinical Toxicology, 2018. Years 2000 to 2012. The study doesn't say how many involved look-alike pills.</small></p></div>
+<div class="view" id="limits"><h2>What I don't know yet</h2><p class="step">Nobody has measured how many mistakes this prevents.</p><p class="step">No pharmacist has reviewed it.</p><p class="step">A new look can make people stop a medicine, so the pharmacist decides on any swap.</p><p><small style="font-size:32px">The pharmacy result went from 37% to 23% with two makers of each medicine in stock. Real shelves aren't public. Grandma's list was picked to show the problem clearly. Pills sold without a prescription aren't covered.</small></p></div>
 <div class="view" id="end"><h2 style="font-size:190px;text-align:center;margin-bottom:20px">Same Pill</h2><p style="text-align:center;font-size:64px;max-width:none">The one mark that tells them apart.</p><p style="text-align:center;font-size:52px;max-width:none"><b>same-pill.vercel.app</b></p></div>
 <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2v17l4.6-4.2 2.9 6.6 3-1.3-2.9-6.5H18z" fill="#14212b" stroke="#fff" stroke-width="1.4"/></svg>
 <div id="words"></div>

@@ -1,4 +1,4 @@
-import { distance, lookalikes, shapeClass } from './lib/tell.js'
+import { distance, lookalikes, nearColor, shapeClass } from './lib/tell.js'
 import { byStamp, check, sameMedicine } from './lib/refill.js'
 import { fixed, OPIOID, oneRequest } from './lib/swap.js'
 import { choose, clashes, makers, sameFace, twins } from './lib/shelf.js'
@@ -76,8 +76,9 @@ function search(q) {
 
 function picker(input, list, pick) {
   let hits = [], at = -1
-  const show = () => {
-    hits = search(input.value).slice(0, 8)
+  const show = (most = 8) => {
+    const every = search(input.value)
+    hits = every.slice(0, most)
     const guessed = !hits.length
     if (guessed) hits = guesses(input.value).slice(0, 8)
     at = -1
@@ -86,12 +87,15 @@ function picker(input, list, pick) {
     const shop = SHOP.test(input.value.trim()) ? '<li class="warn">Shop-bought versions aren\'t in these records, so this can\'t check them.</li>' : ''
     list.innerHTML = shop + (guessed && hits.length ? '<li class="warn"><b>No exact match. Did you mean one of these?</b> ' + (new Set(hits.map(p => p.base)).size > 1 ? 'They are different medicines, so go' : 'Go') + ' by the name on the bottle.</li>' : '') + (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
       hits.map((p, i) => `<li role="option" data-i="${i}">${draw(p, { scale: Math.min(6, 80 / (p.mm * 2.4)) })}<span>${esc(title(p))}<small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</small></span></li>`).join('') +
+      (every.length > hits.length && !guessed ? `<li class="warn"><button class="link" data-more>Show ${every.length > 60 ? 60 : `all ${every.length}`}</button></li>` : '') +
       (input.value.trim().length > 2 && !hits.length && !shop ? '<li class="warn">Nothing found. Try only the first letters of the name.</li>' : '')
     input.setAttribute('aria-expanded', hits.length > 0)
   }
   const take = i => { const p = hits[i]; input.value = ''; show(); pick(p) }
-  input.oninput = show
-  list.onclick = e => { const li = e.target.closest('[data-i]'); if (li) take(+li.dataset.i) }
+  input.oninput = () => show()
+  list.onclick = e => {
+    if (e.target.closest('[data-more]')) { show(60); return }
+    const li = e.target.closest('[data-i]'); if (li) take(+li.dataset.i) }
   input.onkeydown = e => {
     if (e.key === 'Enter' && hits.length) {
       e.preventDefault()
@@ -107,7 +111,8 @@ function picker(input, list, pick) {
 const list = words => { const s = words.join(', ').replace(/, ([^,]*)$/, ' and $1'); return s[0].toUpperCase() + s.slice(1) }
 
 // Same color and shape, but more than 2 mm apart, so they aren't counted as look-alikes.
-const sizeOnly = pills => pills.flatMap((p, i) => pills.slice(0, i).filter(q => sameFace(p, q) && !twins(p, q)).map(q => `${title(q)} and ${title(p)}`))
+const both = (pills, test) => pills.flatMap((p, i) => pills.slice(0, i).filter(q => test(p, q)).map(q => `${title(q)} and ${title(p)}`))
+const sizeOnly = pills => both(pills, (p, q) => sameFace(p, q) && !twins(p, q))
 
 function groups(found) {
   const left = new Set(found), out = []
@@ -156,10 +161,11 @@ function render() {
       <div class="tag"><b>${esc(plain(p))}</b>${esc(strength(p))}</div>${f ? `<div class="cue">${cue(f)}</div>` : ''}</div>`
   }
   const alone = box.filter(p => !found.some(f => f.pill === p))
-  const near = sizeOnly(box)
+  const near = sizeOnly(box), tint = both(box, nearColor)
   $('groups').innerHTML = !box.length ? '' : `${change.out.length ? `<p class="careful"><b>${esc(change.out.map(o => o.say).join(' '))}</b></p>` : ''}
     <div class="spread">${sets.map(g => `<section class="group" style="--n:${g.length}"><h3>These ${COUNT[g.length] ?? g.length} look alike</h3><div>${g.map(f => lay(f.pill, f)).join('')}</div></section>`).join('')}
-    ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'The rest' : alone.length < 2 ? 'Add another pill to compare' : near.length ? 'Close, but not the same size' : 'Nothing looks alike'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
+    ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'The rest' : alone.length < 2 ? 'Add another pill to compare' : 'No two match in color, shape and size'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
+    ${tint.length ? `<p class="careful"><b>Close in color.</b> ${esc(tint.join('. '))}. In poor light these can look the same, so check the stamp too.</p>` : ''}
     ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}. Check the stamp too.</p>` : ''}
     ${found.filter(f => OPIOID.test(f.pill.base)).map(f => `<p class="careful"><b>${esc(plain(f.pill))} is an opioid.</b> Keep it in its own bottle, locked up and away from the daily pills.</p>`).join('')}
     ${trying ? `<p class="after">${box.length === SAMPLE.length ? '<button class="main" id="third">Add folic acid</button>' : ''}<button class="link" id="clear">Use your own pills</button></p>` : ''}`
@@ -295,10 +301,10 @@ const pairs = lay => `${COUNT[clashes(lay)]} look-alike pair${clashes(lay) === 1
 const ALL = [HEART, MEMORY, FOLIC, STOMACH, LIPIDS], ONE = ALL.with(0, OTHER), BEST = ALL.with(0, HEART2).with(3, STOMACH2)
 const STEPS = [
   { head: 'Grandma takes both. Which one is for her heart?', say: 'Tap your guess. The other pill is for memory. Mix them up, and she misses one and takes the other twice. Same Pill shows which letters to check.', lay: [HEART, MEMORY], guess: true },
-  { head: 'Lucky guess?', wrong: 'That\'s her memory pill.', say: 'A pressed-in stamp is hard to see, and it never says what the pill is for. So Same Pill picks the one mark to look for. Her heart pill says AN.', lay: [HEART, MEMORY], next: 'Let me try again' },
-  { head: 'Which one is it now?', wrong: 'Not that one. Look for AN.', say: 'Her heart pill says AN.', lay: [MEMORY, HEART], guess: true },
+  { head: 'Lucky guess?', wrong: 'That\'s her memory pill.', say: 'A pressed-in stamp is hard to see, and it never says what the pill is for. So Same Pill picks the one mark to look for. Her heart pill says 514.', lay: [HEART, MEMORY], next: 'Let me try again' },
+  { head: 'Which one is it now?', wrong: 'Not that one. Look for 514.', say: 'Her heart pill says 514.', lay: [MEMORY, HEART], guess: true },
   { head: 'You got it.', say: 'That is what Same Pill does. It compares all of someone\'s pills and shows the one mark to check on each.', lay: [MEMORY, HEART] },
-  { head: 'Now AN doesn\'t work.', say: 'Her new prescription vitamin says AN too, so the mark to look for is 514. Looking up one pill can\'t tell you that. You have to compare them all.', lay: [HEART, MEMORY, FOLIC], next: 'Could they just look different?' },
+  { head: 'That\'s why it wasn\'t AN.', say: 'Her new prescription vitamin says AN too. Same Pill skips marks that many pills share, so 514 still picks out her heart pill.', lay: [HEART, MEMORY, FOLIC], next: 'Could they just look different?' },
   { head: 'White makes a new mix-up.', say: `Another maker sells her heart pill in white, but she takes two white pills too. Her list has ${pairs(ALL)}, and this swap still leaves ${COUNT[clashes(ONE)]}.`, lay: ONE, next: 'Check her whole list' },
   { head: 'Compare all of them.', say: `Same Pill tries every mix of makers a pharmacy has in stock. These two swaps leave ${pairs(BEST)}. FDA rates both as interchangeable.`, lay: BEST }
 ]

@@ -60,20 +60,33 @@ export function clearance(mark, imprint) {
 const pairs = list => list.flatMap((a, i) => list.slice(i + 1).map(b => [a, b]))
 
 // Fewest marks on `pill` that no pill in `others` shows. Null when the stamps can't settle it.
-export function tell(pill, others) {
+// Between marks that are hard to misread, take one that isn't on the rest of the list, then the one the
+// fewest medicines carry. AN is on every pill its maker sells, so it stops working when another one is added.
+export function tell(pill, others, rest = []) {
   const all = marks(pill.imprint)
+  const elsewhere = new Set(rest.flatMap(p => marks(p.imprint)))
+  const spread = set => Math.min(...set.map(m => pill.often?.[m] ?? 0))
   for (const sets of [all.map(m => [m]), pairs(all)]) {
     const scored = sets.map(set => ({
       marks: set,
       clearance: Math.min(...others.map(o => Math.max(...set.map(m => clearance(m, o.imprint)))))
     })).filter(s => s.clearance >= 1)
     if (scored.length) {
-      const best = scored.sort((a, b) => b.clearance - a.clearance || a.marks.join('').length - b.marks.join('').length)[0]
+      const best = scored.sort((a, b) =>
+        Math.min(b.clearance, 2) - Math.min(a.clearance, 2) ||
+        a.marks.every(m => elsewhere.has(m)) - b.marks.every(m => elsewhere.has(m)) ||
+        spread(a.marks) - spread(b.marks) || b.clearance - a.clearance || a.marks.join('').length - b.marks.join('').length)[0]
       return { ...best, close: best.clearance < 2, show: best.marks.map(m => asStamped(m, pill.imprint)) }
     }
   }
   return null
 }
+
+// Colors people take for each other in poor light. They don't count as look-alikes, but they are worth a warning.
+const NEAR = ['YELLOW ORANGE', 'ORANGE PINK', 'ORANGE RED', 'PINK RED', 'PINK PURPLE', 'BLUE GREEN', 'BLUE PURPLE', 'BLUE TURQUOISE', 'GREEN TURQUOISE', 'YELLOW GREEN', 'ORANGE BROWN', 'RED BROWN', 'WHITE GRAY'].map(s => s.split(' '))
+export const nearColor = (a, b, mm = 2) => !sameColor(a, b) &&
+  colors(a).some(c => colors(b).some(d => NEAR.some(n => n.includes(c) && n.includes(d) && c !== d))) &&
+  shapeClass(a.shape) === shapeClass(b.shape) && Math.abs(parseFloat(a.size) - parseFloat(b.size)) <= mm
 
 const colors = p => String(p.color).toUpperCase().split(/;\s*/).sort()
 // Two colors on a capsule are its two halves. On a tablet they usually mean a shade in between, so either one can match.
@@ -90,6 +103,6 @@ export const alike = (a, b, mm = 2) =>
 export function lookalikes(pills, mm = 2) {
   return pills.map(p => {
     const others = pills.filter(o => o !== p && alike(p, o, mm))
-    return { pill: p, others, tell: others.length ? tell(p, others) : null }
+    return { pill: p, others, tell: others.length ? tell(p, others, pills.filter(o => o !== p)) : null }
   }).filter(x => x.others.length)
 }

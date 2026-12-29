@@ -1,7 +1,9 @@
+import { marks } from './tell.js'
+
 export const SPEED = { ER: 'extended release', DR: 'delayed release', ODT: 'dissolving or chewable' }
 
 // pills.json is stored one column at a time to keep it small.
-export const unpack = raw => raw.setid.map((_, i) => {
+export const unpack = raw => howOften(raw.setid.map((_, i) => {
   const p = {}
   for (const k in raw) {
     if (k === 'made') continue
@@ -17,4 +19,12 @@ export const unpack = raw => raw.setid.map((_, i) => {
   p.key = p.imprint + '|' + p.base + '|' + p.setid
   p.words = [p.name, p.brand, p.dose, ...p.makers, SPEED[p.rel] ?? '', p.like, p.like.split(' ').pop(), p.imprint.replaceAll(';', ' '), p.imprint.replaceAll(';', '')].join(' ').toLowerCase().replace(/\bug\b/g, 'mcg')
   return p
-})
+}))
+
+// How many different medicines carry each mark.
+function howOften(pills) {
+  const on = new Map()
+  for (const p of pills) for (const m of marks(p.imprint)) on.set(m, (on.get(m) ?? new Set()).add(p.base))
+  for (const p of pills) p.often = Object.fromEntries(marks(p.imprint).map(m => [m, on.get(m).size]))
+  return pills
+}

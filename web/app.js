@@ -304,7 +304,7 @@ const STEPS = [
   { head: 'Lucky guess?', wrong: 'That\'s her memory pill.', say: 'A pressed-in stamp is hard to see, and it never says what the pill is for. So Same Pill picks the one mark to look for. Her heart pill says 514.', lay: [HEART, MEMORY], next: 'Let me try again' },
   { head: 'Which one is it now?', wrong: 'Not that one. Look for 514.', say: 'Her heart pill says 514.', lay: [MEMORY, HEART], guess: true },
   { head: 'You got it.', say: 'That is what Same Pill does. It compares all of someone\'s pills and shows the one mark to check on each.', lay: [MEMORY, HEART] },
-  { head: 'That\'s why it wasn\'t AN.', say: 'Her new prescription vitamin says AN too. Same Pill skips marks that many pills share, so 514 still picks out her heart pill.', lay: [HEART, MEMORY, FOLIC], next: 'Could they just look different?' },
+  { head: 'AN would have stopped working.', say: 'Her new prescription vitamin says AN too. Same Pill skips marks that many pills share, so 514 still picks out her heart pill.', lay: [HEART, MEMORY, FOLIC], next: 'Could they just look different?' },
   { head: 'White makes a new mix-up.', say: `Another maker sells her heart pill in white, but she takes two white pills too. Her list has ${pairs(ALL)}, and this swap still leaves ${COUNT[clashes(ONE)]}.`, lay: ONE, next: 'Check her whole list' },
   { head: 'Compare all of them.', say: `Same Pill tries every mix of makers a pharmacy has in stock. These two swaps leave ${pairs(BEST)}. FDA rates both as interchangeable.`, lay: BEST }
 ]

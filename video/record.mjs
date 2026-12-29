@@ -80,6 +80,8 @@ await cdp.send('Page.stopScreencast')
 const stop = Date.now() / 1000
 await browser.close()
 
+// frames sometimes arrive out of order
+frames.sort((a, b) => a[1] - b[1])
 const zero = frames[0][1]
 writeFileSync(tmp + '/list.txt', frames.map(([f, t], i) => `file '${f}'\nduration ${((frames[i + 1]?.[1] ?? stop) - t).toFixed(4)}`).join('\n') + `\nfile '${frames.at(-1)[0]}'`)
 const stamp = s => new Date(s * 1000).toISOString().slice(11, 23).replace('.', ',')

@@ -145,4 +145,4 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 
 DailyMed, FDA adverse event reports through openFDA, the FDA National Drug Code Directory, the FDA Orange Book, Medicaid State Drug Utilization Data 2025, NHANES, and the NLM Pillbox file for grading. The typeface is Atkinson Hyperlegible Next from the Braille Institute.
 
-Built with help from Claude.
+Tools used: Claude

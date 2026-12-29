@@ -31,9 +31,9 @@
  },
  {
   "id": "yes",
-  "say": "Yes. It says C3.",
-  "show": "Yes. It says C3.",
-  "seconds": 3
+  "say": "Yes. It says C3. Always go by the bottle first. The mark is a second check.",
+  "show": "Yes. It says C3. Always go by the bottle first. The mark is a second check.",
+  "seconds": 5.5
  },
  {
   "id": "harm",

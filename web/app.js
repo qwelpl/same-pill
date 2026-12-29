@@ -345,7 +345,7 @@ const STEPS = [
   { head: 'It\'s Tuesday. Is this her daily vitamin?', say: 'Grandma takes a yellow vitamin every day and a yellow arthritis pill once a week. Taking the weekly one every day by mistake can kill her.', lay: [WEEKLY], ask: 'No' },
   { head: 'Right. That\'s the weekly pill.', wrong: 'No. That\'s the weekly pill.', say: 'Both are round and yellow. The weekly one is 2 mm smaller, but you can\'t tell that from one pill in your hand. So Same Pill picks the mark to look for.', lay: [WEEKLY, DAILY], next: 'Let me try again' },
   { head: 'Is this her daily vitamin?', wrong: 'Look again. The vitamin says C3.', say: 'The weekly pill says C7. The vitamin says C3.', lay: [DAILY], ask: 'Yes' },
-  { head: 'You got it.', say: 'Same Pill compares all of someone\'s pills and circles the one mark to check on each.', lay: [WEEKLY, DAILY] }
+  { head: 'You got it.', say: 'Same Pill compares all of someone\'s pills and circles the one mark to check on each. Go by the bottle first. The mark is a second check.', lay: [WEEKLY, DAILY] }
 ]
 function guess(step = 0, missed) {
   const { head, wrong, say, lay, next, ask } = STEPS[step]

@@ -1,4 +1,6 @@
-# Tests, written before running them
+# Tests
+
+The pass marks were written before each first run. Some tests were run again after fixes, and those later numbers aren't clean first tries. The reviewers mentioned here were AI models (Claude) asked to find faults, not people.
 
 Written 2026-12-27, before the solver has seen a single real medicine list.
 

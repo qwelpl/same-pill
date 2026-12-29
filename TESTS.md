@@ -197,3 +197,18 @@ The meloxicam one was a real fault. Letters or digits that a record splits up ar
 The color words differ a lot, mostly between neighbors such as brown and orange or orange and peach. Same Pill decides what looks alike from the record's color, so it can miss a pair that looks alike in real life. That is why it also warns about near colors.
 
 The 99 phone-style photos show how hard a stamp is to read. Most show one side from a distance. The reader could make out some lettering in about half (54 and 53), and in 6 of those it didn't match the record. So Same Pill asks for the letters and doesn't try to read a photo.
+
+## Folic acid from a shop
+
+Written on 2026-12-28 before opening or searching for any of these records.
+
+The numbers above only cover folic acid sold on prescription. Many people buy it off the shelf, and those pills aren't in Same Pill's records. The person has to describe the pill by hand. This checks what happens when they do.
+
+I take every DailyMed label that isn't a prescription label, where folic acid is the only active ingredient and the product is a tablet or capsule to swallow. Repeats with the same maker, color, shape, size and stamp count once. A label with no color or no shape can't be compared, so it is counted and left out. Each one is typed in the way a person would, with the color, shape, size and stamp from its label, and lined up with every maker of methotrexate 2.5 mg, weighted by how common that maker is. There is no sales data for the shop pills, so they all count the same.
+
+Pass marks:
+
+1. When the two look alike within 2 mm, Same Pill gives a mark for the methotrexate in at least 95% of the mixes.
+2. That mark is never on the shop pill, checked by a second program.
+
+I also report how many shop pills have no stamp, how often the two look alike, and how many mixes have no safe mark for the vitamin. If fewer than 10 shop pills can be used, I'll say the test is too small to mean much.

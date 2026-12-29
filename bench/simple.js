@@ -3,6 +3,7 @@
 import { unpack } from '../web/lib/records.js'
 import { readFileSync } from 'node:fs'
 import { clearance, lookalikes, marks } from '../web/lib/tell.js'
+import { fixed } from '../web/lib/swap.js'
 import { choose, clashes, makers } from '../web/lib/shelf.js'
 
 const pills = unpack(JSON.parse(readFileSync('web/pills.json'))).map(p => ({ ...p, size: p.mm }))
@@ -50,11 +51,23 @@ for (const seed of [1, 2, 3, 4, 5]) {
     w += d.w
     const add = (name, list) => { hit[name] = (hit[name] ?? 0) + d.w * !!clashes(list) }
     add('most common maker', have.map(h => h[0]))
-    add('any color but white, if there is one', have.map(h => h.find(p => p.color !== 'WHITE') ?? h[0]))
+    // Every method leaves the same medicines alone.
+    const free = have.map((h, i) => fixed(before[i]) ? [h.includes(before[i]) ? before[i] : h[0]] : h)
+    add('any color but white, if there is one', free.map(h => h.find(p => p.color !== 'WHITE') ?? h[0]))
     // One pass down the list, each pick avoiding the ones before it.
     const pass = []
-    for (const h of have) pass.push(h.reduce((a, b) => clashes([...pass, b]) < clashes([...pass, a]) ? b : a))
+    for (const h of free) pass.push(h.reduce((a, b) => clashes([...pass, b]) < clashes([...pass, a]) ? b : a))
     add('one at a time, avoiding the pills already picked', pass)
+    // Keep going down the list until no single change helps.
+    const again = free.map(h => h[0])
+    for (let better = true; better;) {
+      better = false
+      for (let i = 0; i < again.length; i++) for (const p of free[i]) {
+        const next = again.with(i, p)
+        if (clashes(next) < clashes(again)) { again[i] = p; better = true }
+      }
+    }
+    add('one at a time, over and over until nothing helps', again)
     add('Same Pill, the whole list at once', choose(have, before).picks)
   }
 }

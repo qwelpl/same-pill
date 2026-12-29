@@ -15,7 +15,7 @@ const long = s => /^(OVAL|CAPSULE)$/.test(s) ? 'LONG' : s
 async function version(commit) {
   const dir = mkdtempSync(join(tmpdir(), 'same-pill-'))
   writeFileSync(join(dir, 'package.json'), '{"type":"module"}')
-  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', commit], { encoding: 'utf8' }).split('\n')
+  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', commit], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n')
   for (const f of files.filter(f => /(src|lib)\/\w+\.js$/.test(f)))
     writeFileSync(join(dir, f.split('/').pop()), execFileSync('git', ['show', `${commit}:${f}`]))
   return (await import(join(dir, 'refill.js'))).check
@@ -59,10 +59,14 @@ const methods = {
   },
   'color, shape and size': (bottle, [, color, shape], hand) => ({ answer: color === bottle.color && long(shape) === long(bottle.shape) && Math.abs(hand.mm - bottle.mm) <= 2 ? 'yes' : 'no' }),
   'closest stamp': (bottle, [stamp]) => ({ answer: named(closest(flat(stamp)).flatMap(s => stamps.get(s)), bottle) }),
-  'Same Pill, first version': tool(await version('52a0965')),
-  'Same Pill, before the last review': tool(await version('1c2264c')),
   'Same Pill': tool(check)
 }
+
+// The older versions come out of the git history, which a zip download doesn't have.
+try {
+  const [first, second] = [await version('52a0965'), await version('1c2264c')]
+  Object.assign(methods, { 'Same Pill, first version': tool(first), 'Same Pill, before the last review': tool(second) })
+} catch { console.log('no git history here, so the older versions are skipped\n') }
 
 // 95% interval for a share, Wilson's method.
 function range(k, n) {

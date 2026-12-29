@@ -1,50 +1,62 @@
 [
  {
   "id": "open",
-  "say": "You're filling Grandma's pill box. One of these is for her heart, and one is for memory. Which one is for her heart?",
-  "show": "You're filling Grandma's pill box. One pill is for memory. Which one is for her heart?",
-  "seconds": 6
+  "say": "It's Tuesday, and you're filling Grandma's pill box. Is this her daily vitamin?",
+  "show": "It's Tuesday, and you're filling Grandma's pill box. Is this her daily vitamin?",
+  "seconds": 5.5
+ },
+ {
+  "id": "danger",
+  "say": "She also takes a yellow arthritis pill, but only once a week. Taking it every day by mistake can kill her.",
+  "show": "She also takes a yellow arthritis pill, but only once a week. Taking it every day by mistake can kill her.",
+  "seconds": 7
  },
  {
   "id": "wrong",
-  "say": "That's her memory pill. Mix them up, and she could miss one and take the other twice.",
-  "show": "That's her memory pill. Mix them up, and she could miss one and take the other twice.",
-  "seconds": 6
+  "say": "This is the weekly pill. Her vitamin is yellow and round too.",
+  "show": "This is the weekly pill. Her vitamin is yellow and round too.",
+  "seconds": 5.5
  },
  {
   "id": "mark",
-  "say": "One mark tells them apart. Her heart pill says 514.",
-  "show": "One mark tells them apart. Her heart pill says 514.",
+  "say": "One mark tells them apart. The weekly pill says C7.",
+  "show": "One mark tells them apart. The weekly pill says C7.",
   "seconds": 4.5
  },
  {
   "id": "again",
-  "say": "Try again. Now you know what to look for.",
-  "show": "Try again. Now you know what to look for.",
-  "seconds": 5
+  "say": "Try again. Is this her daily vitamin?",
+  "show": "Try again. Is this her daily vitamin?",
+  "seconds": 3.5
+ },
+ {
+  "id": "yes",
+  "say": "Yes. It says C3.",
+  "show": "Yes. It says C3.",
+  "seconds": 3
  },
  {
   "id": "harm",
-  "say": "In 13 years, US poison centers were told about 67,603 serious medicine errors outside hospitals and clinics. Taking the wrong medicine, and taking one twice, are common kinds.",
+  "say": "This has happened. The official label says people have died after taking methotrexate daily by mistake. In 2021 a US drug safety group reported a mix-up between it and folic acid, the vitamin, because the yellow tablets look alike.",
   "show": "",
+  "seconds": 10.5
+ },
+ {
+  "id": "makers",
+  "say": "It isn't one unlucky pair. Across every mix of makers, weighted by how common they are, about 6 in 10 look alike.",
+  "show": "Across every mix of makers, about 6 in 10 look alike. That's yellow, round and within 2 mm.",
   "seconds": 9
  },
  {
   "id": "groups",
-  "say": "Same Pill helps with one cause of that, pills that look alike. Add someone's pills, and it finds the look-alikes and circles the one mark to check on each.",
-  "show": "Same Pill helps with one cause, pills that look alike. Add them, and it circles the one mark to check on each.",
-  "seconds": 9
- },
- {
-  "id": "vitamin",
-  "say": "Her new prescription vitamin looks the same too, and it also says AN. That's why Same Pill didn't pick AN. 514 still works.",
-  "show": "Her new prescription vitamin says AN too. That's why Same Pill didn't pick AN. 514 still works.",
-  "seconds": 8.5
+  "say": "So Same Pill checks everything someone takes. Add their pills, and it finds the look-alikes and circles the one mark to check on each.",
+  "show": "So Same Pill checks everything she takes. It finds the look-alikes and circles the one mark to check on each.",
+  "seconds": 10
  },
  {
   "id": "card",
-  "say": "It prints a card to keep with her pills.",
-  "show": "It prints a card to keep with her pills.",
+  "say": "It prints a card to keep with the pill box.",
+  "show": "It prints a card to keep with the pill box.",
   "seconds": 4.5
  },
  {
@@ -54,16 +66,10 @@
   "seconds": 10
  },
  {
-  "id": "white",
-  "say": "A pharmacy could stop this earlier, by using a maker whose pill looks different. But the white one looks like two other pills she takes.",
-  "show": "A pharmacy could use a maker whose pill looks different. But the white one looks like two other pills she takes.",
-  "seconds": 8
- },
- {
   "id": "counter",
-  "say": "So Same Pill checks her whole list. Two swaps take her from four look-alike pairs to one.",
-  "show": "So Same Pill checks her whole list. Two swaps take her from four look-alike pairs to one.",
-  "seconds": 8
+  "say": "A pharmacy can prevent some of this by filling a pill from another maker. Same Pill finds the swaps that help, and it leaves risky medicines like methotrexate alone.",
+  "show": "A pharmacy can fill a pill from another maker. Same Pill finds the swaps that help, and leaves risky medicines like methotrexate alone.",
+  "seconds": 9.5
  },
  {
   "id": "sim",

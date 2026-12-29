@@ -56,13 +56,9 @@ main > input { display: block; width: min(720px, 100cqw - 56px); }
 #home > * { margin-inline: 0; }
 #home h2 { color: #fff; font-size: clamp(42px, 5.7cqw, 88px); margin: 0; padding: 3.6vh 28px 0; }
 .lay { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; --mm: min(3.8vh, 3.7cqw); }
-.lay.three { --mm: min(3.6vh, 2.75cqw); }
-.lay.five { display: flex; justify-content: space-around; --mm: min(2.9vh, 1.42cqw); padding-inline: 1cqw; }
+.lay.alone { --mm: min(4.6vh, 7cqw); }
 .lay > * { all: unset; display: grid; grid-template-rows: 1fr auto; place-items: center; padding: 1.8vh 6px 2.4vh; }
 .lay svg { display: block; max-width: 96%; height: auto; transition: transform .2s; }
-.lay button { cursor: pointer; }
-.lay button:hover svg { transform: scale(1.05); }
-.lay button:focus-visible { outline: 6px solid var(--sticker); outline-offset: -12px; }
 .tag { color: #fff; text-align: center; font-size: 21px; line-height: 1.2; margin-top: 1.4vh; }
 .tag b { display: block; overflow-wrap: anywhere; hyphens: auto; font-size: 28px; letter-spacing: -.01em; }
 .said { display: flex; align-items: center; justify-content: space-between; gap: 18px 48px; background: #fff; padding: 18px 28px; min-height: 104px; }
@@ -193,14 +189,13 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center; mar
   #answer h2, #about h2 { font-size: 34px; }
   #home h2 { padding: 26px 20px 0; }
   .lay { --mm: min(3.6vh, 4.3cqw); }
-  .lay.three { --mm: min(3.4vh, 2.95cqw); }
-  .lay.five { flex-wrap: wrap; justify-content: center; --mm: 2.35cqw; padding-block: 14px; }
-  .lay.five > * { padding: 8px 10px; }
   .tag { font-size: 17px; }
   .tag b { font-size: 19px; }
   .said { padding: 18px 20px; }
   .said p { font-size: 21px; }
-  .said .main { width: 100%; }
+  .said .main { flex: 1 1 40%; min-width: min-content; }
+  .said .main:only-of-type, .said [data-tab=box].main { flex-basis: 100%; }
+  .lay.alone { --mm: min(4.4vh, 7cqw); }
   main > .top { padding: 30px 20px 34px; }
   .group { flex-basis: 100%; max-width: none; }
   .group > div { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }

@@ -8,7 +8,7 @@ import { draw } from './lib/draw.js'
 
 const $ = id => document.getElementById(id)
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
-const SAMPLE = ['AN;514|SPIRONOLACTONE', 'HH210|DONEPEZIL', '97|PANTOPRAZOLE', '20|ATORVASTATIN'], THIRD = 'AN;361|FOLIC ACID'
+const SAMPLE = ['C7|METHOTREXATE', 'C3|FOLIC ACID', '97|PANTOPRAZOLE', '20|ATORVASTATIN']
 
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
 
@@ -174,11 +174,12 @@ function render() {
     ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'The rest' : alone.length < 2 ? 'Add another pill to compare' : 'No two match in color, shape and size'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
     ${sets.length && !trying ? '<p class="after">Check that each drawing matches your pill. Another maker\'s pill has other letters.</p>' : ''}
     ${dose.length ? `<p class="careful"><b>A stamp is not a dose.</b> ${esc(dose.join(' '))}</p>` : ''}
+    ${box.some(p => /METHOTREXATE/.test(p.base)) ? '<p class="careful"><b>Methotrexate is taken once a week for arthritis and skin conditions.</b> Its label warns that people have died after taking it every day by mistake. Check what your own label says, and ask the pharmacist if you aren\'t sure.</p>' : ''}
     ${twice.length ? `<p class="careful"><b>Same medicine twice?</b> ${esc(twice.join('. '))}. Ask the pharmacist if you should take both.</p>` : ''}
     ${tint.length ? `<p class="careful"><b>Close in color.</b> ${esc(tint.join('. '))}. In poor light these can look the same, so check the stamp too.</p>` : ''}
     ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}. Check the stamp too.</p>` : ''}
     ${found.filter(f => OPIOID.test(f.pill.base)).map(f => `<p class="careful"><b>${esc(plain(f.pill))} is an opioid.</b> Keep it in its own bottle, locked up and away from the daily pills.</p>`).join('')}
-    ${trying ? `<p class="after">${box.length === SAMPLE.length ? '<button class="main" id="third">Add folic acid</button>' : ''}<button class="link" id="clear">Use your own pills</button></p>` : ''}`
+    ${trying ? '<p class="after"><button class="link" id="clear">Use your own pills</button></p>' : ''}`
 
   const ask = sets.length ? oneRequest(box, pills) : null
   const say = $('request').lastElementChild
@@ -223,7 +224,6 @@ document.addEventListener('click', e => {
   if (t.id === 'clear') { trying = false; box = []; history.replaceState(null, '', location.pathname); render(); $('find').focus() }
   if (t.id === 'print') print()
   if (t.dataset.try !== undefined) { trying = true; box = sample(); render() }
-  if (t.id === 'third') { box.push(pick(THIRD)); render() }
   if (t.id === 'sample') {
     // One at a time, so you can see each pill being compared with the rest.
     trying = true
@@ -297,39 +297,24 @@ document.addEventListener('change', e => {
 })
 
 // The opening uses the same records and the same rules as the rest of the page.
-// Each of these has all its letters on one side, read on its label.
+// Both labels say the letters are on one side and the score line is on the other.
 const record = (stamp, setid, more) => ({ ...pills.find(p => p.imprint === stamp && p.setid === setid), ...more })
-const HEART = record('AN;514', '951b8948-dc0f-4aef-9910-82c252de936d', { use: 'heart' })
-const MEMORY = record('HH210', '042a59ea-131a-4806-b0f4-2f791d4414e2', { use: 'memory' })
-const FOLIC = record('AN;361', 'fd85395e-6a0b-4072-a80b-36095c0c6dd6', { use: 'vitamin', score: 1 })
-const OTHER = record('661', '99bbc053-0e41-4b4d-979a-db610908f2de', { use: 'heart' })
-const STOMACH = record('97', '9c983da1-a8e0-479e-8816-5d5668ea242e', { use: 'stomach acid' })
-const LIPIDS = record('20', 'd0a0feb6-84f0-4693-a11f-eb4f7ae0a87d', { use: 'cholesterol' })
-const HEART2 = record('SP;IT;50', '768563dc-a619-44dc-b97f-1a7e71fd56a0', { use: 'heart' })
-const STOMACH2 = record('I;52', '7418f358-f536-4de6-adf0-562b4373f2e3', { use: 'stomach acid' })
-const pairs = lay => `${COUNT[clashes(lay)]} look-alike pair${clashes(lay) === 1 ? '' : 's'}`
-const ALL = [HEART, MEMORY, FOLIC, STOMACH, LIPIDS], ONE = ALL.with(0, OTHER), BEST = ALL.with(0, HEART2).with(3, STOMACH2)
+const WEEKLY = record('C7', '04a95db9-a124-4b97-bd71-1c37a6b3b0c8', { use: 'arthritis, once a week' })
+const DAILY = record('C3', '0eea15e4-7e5d-44e9-818b-a0bdf5271c78', { use: 'vitamin, every day' })
 const STEPS = [
-  { head: 'Grandma takes both. Which one is for her heart?', say: 'Tap your guess. The other pill is for memory. Mix them up, and she could miss one and take the other twice. Same Pill shows which letters to check.', lay: [HEART, MEMORY], guess: true },
-  { head: 'Lucky guess?', wrong: 'That\'s her memory pill.', say: 'A pressed-in stamp is hard to see, and it never says what the pill is for. So Same Pill picks the one mark to look for. Her heart pill says 514.', lay: [HEART, MEMORY], next: 'Let me try again' },
-  { head: 'Which one is it now?', wrong: 'Not that one. Look for 514.', say: 'Her heart pill says 514.', lay: [MEMORY, HEART], guess: true },
-  { head: 'You got it.', say: 'That is what Same Pill does. It compares all of someone\'s pills and shows the one mark to check on each.', lay: [MEMORY, HEART] },
-  { head: 'AN would have stopped working.', say: 'Her new prescription vitamin says AN too. Same Pill skips marks that many pills share, so 514 still picks out her heart pill.', lay: [HEART, MEMORY, FOLIC], next: 'Could they just look different?' },
-  { head: 'White makes a new mix-up.', say: `Another maker sells her heart pill in white, but she takes two white pills too. Her list has ${pairs(ALL)}, and this swap still leaves ${COUNT[clashes(ONE)]}.`, lay: ONE, next: 'Check her whole list' },
-  { head: 'Compare all of them.', say: `Same Pill tries every mix of makers a pharmacy has in stock. These two swaps leave ${pairs(BEST)}. FDA rates both as interchangeable.`, lay: BEST }
+  { head: 'It\'s Tuesday. Is this her daily vitamin?', say: 'Grandma takes a yellow vitamin every day and a yellow arthritis pill once a week. Taking the weekly one every day by mistake can kill her.', lay: [WEEKLY], ask: 'No' },
+  { head: 'Right. That\'s the weekly pill.', wrong: 'No. That\'s the weekly pill.', say: 'Both are round and yellow. The weekly one is 2 mm smaller, but you can\'t tell that from one pill in your hand. So Same Pill picks the mark to look for.', lay: [WEEKLY, DAILY], next: 'Let me try again' },
+  { head: 'Is this her daily vitamin?', wrong: 'Look again. The vitamin says C3.', say: 'The weekly pill says C7. The vitamin says C3.', lay: [DAILY], ask: 'Yes' },
+  { head: 'You got it.', say: 'Same Pill compares all of someone\'s pills and circles the one mark to check on each.', lay: [WEEKLY, DAILY] }
 ]
 function guess(step = 0, missed) {
-  const { head, wrong, say, lay, next, guess: ask } = STEPS[step]
-  const found = ask ? [] : lookalikes(lay)
-  const more = next ? `<button class="main" data-step="${step + 1}">${next}</button>`
-    : ask ? '<button class="link" data-tab="box">Check your own pills</button>'
-    : `<button class="main" data-tab="box">Check my pills</button><button class="link" ${STEPS[step + 1] ? `data-step="${step + 1}">What if she adds a pill?` : 'data-tab="counter">I work at a pharmacy'}</button>`
+  const { head, wrong, say, lay, next, ask } = STEPS[step]
+  const found = lookalikes(lay)
+  const more = ask ? ['Yes', 'No'].map(a => `<button class="main" data-guess="${a === ask ? step + 1 : -step - 1}">${a}</button>`).join('') + (step ? '' : '<button class="link" data-tab="box">Check your own pills</button>')
+    : next ? `<button class="main" data-step="${step + 1}">${next}</button>`
+    : '<button class="main" data-tab="box">Check my pills</button><button class="link" data-tab="counter">I work at a pharmacy</button>'
   $('home').innerHTML = `<h2>${missed ? wrong : head}</h2>
-    <div class="lay${lay.length > 3 ? ' five' : lay.length > 2 ? ' three' : ''}${step < 3 ? ' faint' : ''}">${lay.map(p => {
-      const pill = draw(p, { circle: found.find(f => f.pill === p)?.tell?.show ?? [] })
-      if (ask) return `<button data-guess="${p === HEART ? step + 1 : -step - 1}" aria-label="The pill stamped ${p.imprint.replace(';', ' ')}">${pill}</button>`
-      return `<div class="${step > 3 && !STEPS[step - 1].lay.includes(p) ? 'new' : ''}">${pill}<div class="tag"><b>${esc(generic(p).split(' ').slice(0, p === FOLIC ? 2 : 1).join(' ').replace(/^./, c => c.toUpperCase()))}</b>${p.use}</div></div>`
-    }).join('')}</div>
+    <div class="lay${ask ? ' alone' : ''}${step < 3 ? ' faint' : ''}">${lay.map(p => `<div>${draw(p, { circle: found.find(f => f.pill === p)?.tell?.show ?? [] })}${ask ? '' : `<div class="tag"><b>${esc(plain(p))}</b>${p.use}</div>`}</div>`).join('')}</div>
     <div class="said"><p>${say}</p><div class="go">${more}</div></div>`
 }
 open(box.length ? 'box' : 'home')

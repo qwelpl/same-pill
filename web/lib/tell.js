@@ -103,6 +103,9 @@ export const alike = (a, b, mm = 2) =>
 export function lookalikes(pills, mm = 2) {
   return pills.map(p => {
     const others = pills.filter(o => o !== p && alike(p, o, mm))
-    return { pill: p, others, tell: others.length ? tell(p, others, pills.filter(o => o !== p)) : null }
+    const cue = others.length ? tell(p, others, pills.filter(o => o !== p)) : null
+    // The mark works against the look-alikes, but a pill that looks different may still carry it.
+    const also = cue ? pills.filter(o => o !== p && !others.includes(o) && cue.marks.every(m => marks(o.imprint).includes(m))) : []
+    return { pill: p, others, tell: cue, also }
   }).filter(x => x.others.length)
 }

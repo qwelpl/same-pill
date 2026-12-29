@@ -42,6 +42,12 @@ test('skips a mark that is on another pill in the list', () => {
   assert.deepEqual(lookalikes([pill('88;KL'), pill('T4'), red])[0].tell.marks, ['KL'])
 })
 
+test('says when a pill that looks different carries the same mark', () => {
+  const heart = pill('AN;514', { color: 'YELLOW' }), memory = pill('HH210', { color: 'YELLOW' }), folic = pill('AN;361', { color: 'YELLOW' }), thyroid = pill('JSP;514')
+  const found = lookalikes([heart, memory, folic, thyroid])
+  assert.deepEqual(found.map(f => f.also), [[thyroid], [], []])
+})
+
 test('warns about colors that are close', () => {
   assert.ok(nearColor(pill('A', { color: 'PINK' }), pill('B', { color: 'ORANGE' })))
   assert.ok(!nearColor(pill('A', { color: 'PINK' }), pill('B', { color: 'PINK' })))

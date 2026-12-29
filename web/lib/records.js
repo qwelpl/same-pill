@@ -11,6 +11,8 @@ export const unpack = raw => howOften(raw.setid.map((_, i) => {
     const v = c.words ? c.rows[i] : c[i]
     p[k] = !c.words ? v : Array.isArray(v) ? v.map(n => c.words[n]) : c.words[v]
   }
+  // Some labels describe the stamp in words, like "25 on one side and novo on the other".
+  if (/ONE;?SIDE/.test(p.imprint)) p.imprint = p.imprint.replace(/IMPRINTED|ONONESIDE|RELEASEPORTAL/g, '').split(';').filter(w => w && !/^(ON|ONE|SIDE|AND|THE|OTHER|STRENGTH)$/.test(w)).join(';')
   p.size = p.mm
   p.repack = !!p.repack
   p.amounts = (p.dose.match(/[\d.]+(?= (?:mg|ug|g|meq)\b)/g) ?? []).map(Number).flatMap(n => n < 1 ? [n, Math.round(n * 1000)] : [n])

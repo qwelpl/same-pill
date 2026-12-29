@@ -36,6 +36,8 @@ The held-out run was done once. About 13% of the medicines on the lists have no 
 
 **A fourth change, after a review.** The solver used to pick `AN` over `514` because it is shorter, but `AN` is on 44 different medicines, so it was likely to stop working when one more pill was added. Between marks that are equally hard to misread, it now skips ones that are on another pill in the list, then takes the one the fewest medicines carry. On the 2009 to 2012 lists, taking one pill off and putting it back broke the mark on a look-alike 4.9% of the time before and 3.9% now. The share of pills given a mark didn't change, and the second program still rejects none.
 
+**A mark on a pill that looks different.** A reviewer added a white levothyroxine stamped `JSP 514` to a list where the page says to look for `514` on the yellow heart pill. The page said nothing about it. If no other mark works, the page and the card now say which other pill has it and what that one looks like. They also point out when two pills are the same medicine.
+
 **Pills that got no mark.** 417 cases in that first held-out run. In 104 the maker's record has no stamp at all. The rest have stamps too close to trust, such as `P 2` next to `RE 23`. The tool says it can't tell those apart.
 
 ## Shared stamps

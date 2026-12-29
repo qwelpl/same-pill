@@ -79,6 +79,9 @@ export function check(bottle, seen, pills) {
     if (!more.length) return { answer: 'unknown', reason: 'no pill on record has this stamp', found }
     return { answer: 'no', reason: 'different medicine', found: meds(more) }
   }
+  // Only the bottle's own medicine looks like this, and it has more on the back.
+  if (!close.length && more.length && more.every(p => p.base === bottle.base))
+    return { answer: 'unknown', reason: 'that is only part of a stamp', found: [], more: true }
   if (!close.length)
     return { answer: 'unknown', reason: 'the stamp is on record but not with this color and shape', found: meds(found) }
   // The bottle's own medicine has this stamp in another color or shape. One of those may be picked wrong, so it isn't a no.

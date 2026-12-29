@@ -17,7 +17,10 @@ const byUse = [...pills].sort((a, b) => b.rx - a.rx)
 const day = `${raw.made.slice(0, 4)}-${raw.made.slice(4, 6)}-${raw.made.slice(6, 8)}`
 $('made').textContent = `${pills.length.toLocaleString()} prescription pills, from US records on ${day}`
 
-const strength = p => (p.dose.match(/[\d.]+ (?:mg|ug|g|meq|\[iU\]|mL)\b(?:\/[\w.]+)?/g) ?? []).map(s => s.replace(/^(\.0\d*|\.\d+(?= mg$)) mg$/, (all, n) => +n < 0.1 || /THYROXINE/.test(p.base) ? `${+(n * 1000).toFixed(1)} mcg` : all).replace('ug', 'mcg').replace(/^\./, '0.')).join(' / ')
+// Bottles give potassium chloride in mEq, and add up the two forms in nitrofurantoin capsules.
+const strength = p => p.base === 'POTASSIUM CHLORIDE' && p.amounts.length === 1 && p.amounts[0] >= 300 ? `${Math.round(p.amounts[0] / 74.55)} mEq`
+  : /25 mg \+ NITROFURANTOIN/.test(p.dose) ? '100 mg' : written(p)
+const written = p => (p.dose.match(/[\d.]+ (?:mg|ug|g|meq|\[iU\]|mL)\b(?:\/[\w.]+)?/g) ?? []).map(s => s.replace(/^(\.0\d*|\.\d+(?= mg$)) mg$/, (all, n) => +n < 0.1 || /THYROXINE/.test(p.base) ? `${+(n * 1000).toFixed(1)} mcg` : all).replace('ug', 'mcg').replace(/^\./, '0.')).join(' / ')
 const generic = p => p.name.toLowerCase().replace(/\s+/g, ' ').replace(/(,? (delayed release )?tablets?)?,? [\d.]+ ?mg\b.*$/, '')
 const plain = p => {
   const s = generic(p)
@@ -66,10 +69,10 @@ function guesses(q) {
 }
 
 function search(q) {
-  const asked = q.toLowerCase().replace(/(\d)\s*(mg|mcg|g|meq)\b/g, '$1').trim().split(/\s+/).filter(Boolean).map(w => SHORT[w] ?? OLD[w] ?? w)
+  const asked = q.toLowerCase().replace(/(\d)\s*(mg|mcg|g|meq)\b/g, '$1').replace(/(\d)\/(?=\d)/g, '$1 ').trim().split(/\s+/).filter(Boolean).map(w => SHORT[w] ?? OLD[w] ?? w)
   if (!asked.length) return []
   // A bare number is a strength or a whole mark on the pill, so 5 never finds 2.5 or 50.
-  const has = (p, w) => /^[\d.]+$/.test(w) ? p.amounts.includes(+w) || p.marks.includes(w) : p.words.includes(w)
+  const has = (p, w) => /^[\d.]+$/.test(w) ? p.amounts.includes(+w) || strength(p).split(' ').includes(w) || p.marks.includes(w) : p.words.includes(w)
   const stamped = byStamp(q, byUse)
   const starts = p => generic(p).startsWith(asked[0]) || p.brand.toLowerCase().startsWith(asked[0])
   const rest = byUse.filter(p => asked.every(w => has(p, w)))
@@ -145,6 +148,7 @@ function moved(found) {
   boxBefore = [...box]
   return { added, out }
 }
+const WEEKLY_ONLY = /METHOTREXATE/
 const stampOf = p => p.imprint.split(';')
 
 function render() {
@@ -166,10 +170,10 @@ function render() {
   const near = sizeOnly(box), tint = both(box, nearColor)
   $('groups').innerHTML = !box.length ? '' : `${change.out.length ? `<p class="careful"><b>${esc(change.out.map(o => o.say).join(' '))}</b></p>` : ''}
     <div class="spread">${sets.map(g => `<section class="group" style="--n:${g.length}"><h3>These ${COUNT[g.length] ?? g.length} look alike</h3><div>${g.map(f => lay(f.pill, f)).join('')}</div></section>`).join('')}
-    ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'The rest' : alone.length < 2 ? 'Add another pill to compare' : 'No two match in color, shape and size'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
-    ${sets.length && !trying ? '<p class="after">Check that each drawing matches your pill. Another maker\'s pill has other letters.</p>' : ''}
+    ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'The rest' : alone.length < 2 ? 'Add another pill to compare' : 'No two match, if these are your exact pills'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
+    ${box.length > 1 && !trying ? '<p class="after">Check that each drawing matches your pill. Another maker\'s pill has other letters.</p>' : ''}
     ${dose.length ? `<p class="careful"><b>A stamp is not a dose.</b> ${esc(dose.join(' '))}</p>` : ''}
-    ${box.some(p => /METHOTREXATE/.test(p.base)) ? '<p class="careful"><b>Methotrexate is taken once a week for arthritis and skin conditions.</b> Its label warns that people have died after taking it every day by mistake. Check what your own label says, and ask the pharmacist if you aren\'t sure.</p>' : ''}
+    ${box.some(p => WEEKLY_ONLY.test(p.base)) ? '<p class="careful"><b>Methotrexate is taken once a week for arthritis and skin conditions.</b> Its label warns that people have died after taking it every day by mistake. Keep it in its own bottle, out of the daily pill box, and ask the pharmacist if your label is unclear.</p>' : ''}
     ${twice.length ? `<p class="careful"><b>Same medicine twice?</b> ${esc(twice.join('. '))}. Ask the pharmacist if you should take both.</p>` : ''}
     ${tint.length ? `<p class="careful"><b>Close in color.</b> ${esc(tint.join('. '))}. In poor light these can look the same, so check the stamp too.</p>` : ''}
     ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}. Check the stamp too.</p>` : ''}
@@ -181,17 +185,17 @@ function render() {
   $('request').hidden = !ask
   if (ask && !ask.best) say.innerHTML = '<p>Changing one maker won\'t fix this. Ask for large separate labels, or for packs sorted by day and time.</p>'
   else if (ask) {
-    const { from, makers, left } = ask.best
+    const { from, makers, left, bad } = ask.best
     const names = [...new Set(makers.map(m => maker(m.pill)))]
     const still = lookalikes(box.map(p => p === from ? { ...makers[0].pill, size: makers[0].pill.mm } : p)).map(f => plain(f.pill).toLowerCase())
     say.innerHTML = `<p>Read this to the pharmacist.</p>
       <p class="say">My ${esc(plain(from).toLowerCase())} ${esc(strength(from))} looks like another pill I take. Could you fill it with ${esc(names.join(', or '))}?</p>
-      <p>${left ? `That leaves ${left} look-alike ${left === 1 ? 'pair' : 'pairs'} instead of ${ask.now}. ${esc(list(still))} would still look alike.` : 'Then none of these would look alike.'} Don't change anything yourself.</p>`
+      <p>${left === ask.now ? `It would still look alike, but ${bad ? 'fewer pills would be left without a mark to check' : 'every look-alike would have a mark to check'}.` : left ? `That leaves ${left} look-alike ${left === 1 ? 'pair' : 'pairs'} instead of ${ask.now}. ${esc(list(still))} would still look alike.` : 'Then none of these would look alike.'} Don't change anything yourself.</p>`
   }
 
   $('card').hidden = box.length < 2
   $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. Make a new card whenever a medicine is added, dropped or looks different. Pills and vitamins bought without a prescription aren't checked.</p>
-    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><small>${esc(extra(p))}</small></td><td>${f ? cue(f) : 'No look-alike found among the pills on this card'}</td></tr>` }).join('')}</table>
+    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><small>${esc(extra(p))}</small>${WEEKLY_ONLY.test(p.base) ? '<strong>ONCE A WEEK for arthritis or skin conditions, not every day. Keep it in its own bottle.</strong>' : ''}</td><td>${f ? cue(f) : 'No look-alike found among the pills on this card'}</td></tr>` }).join('')}</table>
     <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
 }
 
@@ -276,9 +280,15 @@ function counter() {
   const near = sizeOnly(picks)
   const pairs = n => n === 0 ? 'No look-alikes' : `${n} look-alike ${n === 1 ? 'pair' : 'pairs'}`
   const changed = picks.map((p, i) => [p, box[i]]).filter(([p, q]) => p !== q)
+  // A different maker can also make things worse, so name one that would.
+  const worse = picks.flatMap((p, i) => p === box[i] ? [] : choices[i].filter(q => clashes(picks.with(i, q)) > now + 1)
+    .map(q => `From ${maker(q)}, ${plain(q).toLowerCase()} would look like ${list(picks.filter((o, k) => k !== i && twins(o, q)).map(o => plain(o).toLowerCase())).replace(/^./, c => c.toLowerCase())}`)).slice(0, 1)
+  const still = lookalikes(picks).map(f => `${plain(f.pill)}, ${f.tell ? `look for ${f.tell.show.join(' and ')}` : 'no safe mark'}`)
   $('fill').innerHTML = `<div class="turn"><section><h3>${pairs(was)} now</h3>${row(box)}</section>
     <section><h3>${now < was ? `${pairs(now)} this way` : changed.length ? 'With what you have' : was ? 'Nothing in stock improves this' : 'Nothing to change'}</h3>${changed.length ? row(picks) : ''}</section></div>
     ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}.</p>` : ''}
+    ${still.length ? `<p class="careful"><b>Still alike, so tell the person what to look for.</b> ${esc(still.join('. '))}.</p>` : ''}
+    ${worse.length ? `<p><b>Not just any maker works.</b> ${esc(worse[0])}.</p>` : ''}
     <p>You make the final call. ${changed.length ? 'Tell the person the look will change. ' : ''}Coverage, allergies and interactions aren't checked.</p>`
   $('shelf').hidden = false
   $('shelf').lastElementChild.innerHTML = `<div class="shelves">${shown.map(({ options, have }, i) => `<fieldset><legend>${esc(title(box[i]))}</legend>${fixed(box[i]) ? '<p>Left with the usual maker. A small change can matter with this one, or it is a controlled medicine.</p>' : options.map((q, k) => `<label class="tick"><input type="checkbox" data-shelf="${i},${k}"${have.has(q) ? ' checked' : ''}> <span>${draw(q, { scale: Math.min(4, 80 / (q.mm * 2.2)) })}</span> ${esc(maker(q))}</label>`).join('')}</fieldset>`).join('')}</div>`

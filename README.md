@@ -1,6 +1,6 @@
 # Same Pill
 
-**It's Tuesday, and you're filling Grandma's pill box. Is this her daily vitamin?**
+**It's Tuesday, and you're getting out Grandma's pills. Is this her daily vitamin?**
 
 ![One yellow round pill, faintly stamped C7](shots/open.png)
 
@@ -8,7 +8,7 @@ No. This is methotrexate, her arthritis pill, and she takes it once a week. Taki
 
 ![The two yellow pills side by side with C7 circled on methotrexate and C3 circled on folic acid](shots/answer.png)
 
-Same Pill compares all the pills one person takes, finds the ones that look alike, and circles the one mark to check on each.
+Same Pill compares all the pills one person takes, finds the ones that look alike, and circles the one mark to check on each. For methotrexate it also says to take it once a week and to keep it in its own bottle, out of the daily pill box. Both lines go on the printed card.
 
 ![Four pills in two look-alike pairs, each with its mark circled, and a warning that methotrexate is taken once a week](shots/box.png)
 
@@ -16,7 +16,7 @@ Same Pill compares all the pills one person takes, finds the ones that look alik
 
 The [official label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8) says methotrexate tablets taken daily by mistake "have resulted in death". There are many reasons people take it too often. One that was reported to the Institute for Safe Medication Practices is [a mix-up with folic acid](https://nabp.pharmacy/wp-content/uploads/2023/06/August-2021-Missouri-State-Newsletter.pdf), because both are round yellow tablets. The two are often prescribed together, since folic acid makes methotrexate easier to take.
 
-It isn't one unlucky pair. I lined up every maker of the 2.5 mg methotrexate tablet that Medicaid paid for in 2025 with every maker of the 1 mg folic acid tablet, weighted by how common each one is. About 6 in 10 mixes have the same color and shape and are within 2 mm. The weekly pill is usually the smaller one by 2 mm, which you can see side by side but not with one pill in your hand. If only pills within 1 mm count, almost none of the mixes match. For 6 in 100 mixes there is no mark I trust, and Same Pill says so.
+It isn't one unlucky pair. I lined up every maker of the 2.5 mg methotrexate tablet that Medicaid paid for in 2025 with every maker of the 1 mg folic acid tablet, weighted by how common each one is. About 6 in 10 mixes have the same color and shape and are within 2 mm. The weekly pill is usually the smaller one by 2 mm, which you can see side by side but not with one pill in your hand. If only pills within 1 mm count, almost none of the mixes match. For 6 in 100 mixes there is no mark I trust, and Same Pill says so and looks for a folic acid maker that would give one.
 
 ## The whole list
 
@@ -26,7 +26,7 @@ The survey doesn't say the strength or the maker, so I draw those by how often M
 
 ## At the pharmacy
 
-A pharmacy can stop some mix-ups before the bottle is filled, by picking a maker whose pill looks different. Same Pill tries every mix of the makers in stock and shows the one with the fewest look-alikes. It leaves methotrexate alone, because a small change can matter with it.
+A pharmacy can stop some mix-ups before the bottle is filled, by picking a maker whose pill looks different. Same Pill tries every mix of the makers in stock and shows the one with the fewest look-alikes. The wrong maker can make things worse. One company's pantoprazole is round and yellow, so it would join the pair at the top of this page. Same Pill leaves methotrexate alone, because a small change can matter with it. No maker of folic acid fixes that pair either, since they are all yellow and round, so the pharmacist gets the marks to pass on.
 
 ![Four pills with two look-alike pairs, then the same list with one pair after a maker change](shots/pharmacy.png)
 

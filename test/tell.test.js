@@ -75,3 +75,7 @@ test('a yellow to orange tablet can look like a yellow one, but a two-color caps
   assert.ok(alike(p('ORANGE;YELLOW', 'T'), p('YELLOW', 'T')))
   assert.ok(!alike(p('ORANGE;YELLOW', 'C'), p('YELLOW', 'C')))
 })
+
+test('a lone I is not a mark on its own', () => {
+  assert.deepEqual(tell(pill('I;5'), [pill('M;23')]).marks.length > 1 || tell(pill('I;5'), [pill('M;23')]).marks[0] !== 'I', true)
+})

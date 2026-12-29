@@ -66,7 +66,9 @@ export function tell(pill, others, rest = []) {
   const all = marks(pill.imprint)
   const elsewhere = new Set(rest.flatMap(p => marks(p.imprint)))
   const spread = set => Math.min(...set.map(m => pill.often?.[m] ?? 0))
-  for (const sets of [all.map(m => [m]), pairs(all)]) {
+  // A lone I or 1 can pass for a scratch, so it only counts next to another mark.
+  const alone = all.length > 1 ? all.filter(m => !/^[I1]$/.test(m)) : all
+  for (const sets of [alone.map(m => [m]), pairs(all)]) {
     const scored = sets.map(set => ({
       marks: set,
       clearance: Math.min(...others.map(o => Math.max(...set.map(m => clearance(m, o.imprint)))))

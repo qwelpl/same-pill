@@ -9,8 +9,6 @@
   #app { padding: 0; display: block; place-content: normal; }
   iframe { border: 0; width: 1140px; height: 552.2px; transform: scale(1.68421); transform-origin: 0 0; transition: transform .7s ease-in-out; }
   #words { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: var(--ink); color: #fff; display: grid; place-content: center; text-align: center; font-size: 46px; line-height: 1.22; padding: 0 130px; transition: transform .3s; text-wrap: balance; }
-  .bare #words { transform: translateY(150px); }
-  .bare .view.on:not(#app, #tray) { bottom: 0; }
   .on .step { animation: rise .5s both; }
   @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
   h2 { font-size: 92px; margin: 0 0 40px; }
@@ -21,11 +19,11 @@
   #tray .tag { font-size: 40px; }
   #tray .tag b { font-size: 56px; }
   .big { font-size: 210px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
-  .bar { font-size: 44px; display: grid; grid-template-columns: 1fr 230px 480px; align-items: center; width: 1660px; margin: 14px 0; }
-  .bar span { height: 90px; width: calc(var(--w) * 2.2%); background: #c9d8e1; }
-  .bar b { font-size: 96px; }
   .row { display: flex; gap: 22px; align-items: center; background: var(--tray); padding: 26px 34px; --mm: 17px; min-height: 190px; }
+  #sim .fact b { width: 800px; font-size: 150px; }
   .row svg { height: auto; }
+  .wide { --mm: 40px; width: 1660px; align-items: end; justify-content: space-around; padding: 60px 34px; font-size: 44px; color: #fff; text-align: center; }
+  .wide b { display: block; margin-top: 30px; }
   #tray .alone { --mm: 84px; }
   .fact { display: flex; align-items: baseline; gap: 44px; font-size: 60px; margin: 0 0 30px; }
   .fact b { font-size: 190px; line-height: 1; letter-spacing: -.03em; width: 660px; }
@@ -45,7 +43,12 @@
 <p style="font-size:44px;margin:0 0 10px">Weekly methotrexate, nine makers</p><div class="row" id="weekly"></div>
 <p style="font-size:44px;margin:26px 0 10px">Daily folic acid, seven makers</p><div class="row" id="daily"></div>
 <p style="margin-top:30px"><small style="font-size:32px">US records, drawn from the written color, shape and size. The weekly pill is usually 2 mm smaller.</small></p></div>
-<div class="view" id="limits"><h2>What I don't know yet</h2><p class="step">Nobody has measured how many mistakes this prevents.</p><p class="step">No pharmacist has reviewed it.</p><p class="step">A new look can make people stop a medicine, so the pharmacist decides on any swap.</p><p><small style="font-size:32px">The pharmacy result went from 37% to 23% with two makers of each medicine in stock. If size doesn't count, it goes from 52% to 47%. Real shelves aren't public. Grandma's pills were picked to show the problem clearly. Pills sold without a prescription aren't covered.</small></p></div>
+<div class="view" id="worse"><h2>Not just any maker works.</h2><div class="row wide" id="three"></div></div>
+<div class="view" id="sim"><h2>Older adults with look-alikes, simulated</h2>
+<div class="fact step"><b>37% to 23%</b>within 2 mm in size</div>
+<div class="fact step"><b>52% to 47%</b>if size doesn't count</div>
+<p><small style="font-size:32px">Medicine lists of 2,076 more people aged 65 and over. Two makers of each medicine in stock. Real pharmacy shelves aren't public, so the stock is made up.</small></p></div>
+<div class="view" id="limits"><h2>What it can't do yet</h2><p class="step">No swap fixes methotrexate and folic acid. The marks and the card matter most there.</p><p class="step">Nobody has measured how many mistakes this prevents.</p><p class="step">No pharmacist has reviewed it.</p><p><small style="font-size:32px">Grandma's pills were picked to show the problem clearly.</small></p></div>
 <div class="view" id="end"><h2 style="font-size:190px;text-align:center;margin-bottom:20px">Same Pill</h2><p style="text-align:center;font-size:64px;max-width:none">The one mark that tells them apart.</p><p style="text-align:center;font-size:52px;max-width:none"><b>same-pill.vercel.app</b></p></div>
 <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2v17l4.6-4.2 2.9 6.6 3-1.3-2.9-6.5H18z" fill="#14212b" stroke="#fff" stroke-width="1.4"/></svg>
 <div id="words"></div>
@@ -85,5 +88,7 @@
   const pills = unpack(await fetch('../web/pills.json').then(r => r.json()))
   for (const [id, base, dose] of [['weekly', 'METHOTREXATE', '2.5 mg'], ['daily', 'FOLIC ACID', '1 mg']])
     $(id).innerHTML = pills.filter(p => p.base === base && p.dose.includes(dose) && p.rx > 0 && !p.repack).sort((a, b) => b.rx - a.rx).map(p => draw({ ...p, sides: 'flat' }, { scale: 17 })).join('')
+  const sample = [['C7', 'METHOTREXATE'], ['C3', 'FOLIC ACID'], ['R333', 'PANTOPRAZOLE']].map(([m, b]) => pills.filter(p => p.imprint === m && p.base === b).sort((a, b) => b.rx - a.rx)[0])
+  $('three').innerHTML = sample.map((p, i) => `<div>${draw({ ...p, sides: 'flat' }, { scale: 40 })}<b>${['Methotrexate', 'Folic acid', 'Stomach pill, another maker'][i]}</b></div>`).join('')
   window.ready = true
 </script>

@@ -1,8 +1,8 @@
 [
  {
   "id": "open",
-  "say": "It's Tuesday, and you're filling Grandma's pill box. Is this her daily vitamin?",
-  "show": "It's Tuesday, and you're filling Grandma's pill box. Is this her daily vitamin?",
+  "say": "It's Tuesday, and you're getting out Grandma's pills. Is this her daily vitamin?",
+  "show": "It's Tuesday, and you're getting out Grandma's pills. Is this her daily vitamin?",
   "seconds": 5.5
  },
  {
@@ -43,21 +43,21 @@
  },
  {
   "id": "makers",
-  "say": "It isn't one unlucky pair. Across every mix of makers, weighted by how common they are, about 6 in 10 look alike.",
-  "show": "Across every mix of makers, about 6 in 10 look alike. That's yellow, round and within 2 mm.",
-  "seconds": 9
+  "say": "It isn't one unlucky pair. Across every mix of makers, weighted by how common they are, about 6 in 10 look alike if you allow 2 millimeters in size. Almost none are within 1.",
+  "show": "Across every mix of makers, about 6 in 10 have the same color and shape and are within 2 mm. Within 1 mm, almost none are.",
+  "seconds": 9.5
  },
  {
   "id": "groups",
-  "say": "So Same Pill checks everything someone takes. Add their pills, and it finds the look-alikes and circles the one mark to check on each.",
-  "show": "So Same Pill checks everything she takes. It finds the look-alikes and circles the one mark to check on each.",
-  "seconds": 10
+  "say": "So Same Pill checks everything she takes. It finds the look-alikes, circles the one mark to check on each, and says to keep the weekly pill in its own bottle.",
+  "show": "Same Pill checks everything she takes. It finds the look-alikes and circles the one mark to check on each.",
+  "seconds": 10.5
  },
  {
   "id": "card",
-  "say": "It prints a card to keep with the pill box.",
-  "show": "It prints a card to keep with the pill box.",
-  "seconds": 4.5
+  "say": "It prints a card, and the card says once a week.",
+  "show": "It prints a card, and the card says once a week.",
+  "seconds": 5
  },
  {
   "id": "found",
@@ -67,21 +67,27 @@
  },
  {
   "id": "counter",
-  "say": "A pharmacy can prevent some of this by filling a pill from another maker. Same Pill finds the swaps that help, and it leaves risky medicines like methotrexate alone.",
-  "show": "A pharmacy can fill a pill from another maker. Same Pill finds the swaps that help, and leaves risky medicines like methotrexate alone.",
-  "seconds": 9.5
- },
- {
-  "id": "sim",
-  "say": "I simulated that for 2,076 more older adults. It cut the number with look-alike pills by more than a third.",
-  "show": "Simulated for 2,076 more older adults, that cut the number with look-alike pills by more than a third.",
+  "say": "A pharmacy can fill a pill from another maker so it looks different. Same Pill finds the swaps that help.",
+  "show": "A pharmacy can fill a pill from another maker so it looks different. Same Pill finds the swaps that help.",
   "seconds": 7
  },
  {
-  "id": "limits",
-  "say": "Nobody has measured yet how many mistakes this prevents. No pharmacist has reviewed it. And a new look can make people stop a medicine, so the pharmacist decides on any swap.",
+  "id": "worse",
+  "say": "The wrong maker makes it worse. This one's stomach pill is round and yellow too. That's why it checks the whole list.",
+  "show": "The wrong maker makes it worse. This stomach pill is round and yellow too. That's why it checks the whole list.",
+  "seconds": 7.5
+ },
+ {
+  "id": "sim",
+  "say": "I simulated that for 2,076 more older adults. The share with look-alike pills went from 37 to 23 percent. If size doesn't count, it went from 52 to 47.",
   "show": "",
-  "seconds": 9
+  "seconds": 8
+ },
+ {
+  "id": "limits",
+  "say": "No swap fixes methotrexate and folic acid, so the marks and the card matter most there. Nobody has measured yet how many mistakes this prevents, and no pharmacist has reviewed it.",
+  "show": "",
+  "seconds": 9.5
  },
  {
   "id": "end",

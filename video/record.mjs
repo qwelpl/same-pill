@@ -55,6 +55,8 @@ const doing = {
     await wait(200)
     await at('look', '#fill')
   },
+  worse: async () => at('show', 'worse'),
+  sim: async () => at('show', 'sim'),
   limits: async () => at('show', 'limits'),
   end: async () => at('show', 'end')
 }

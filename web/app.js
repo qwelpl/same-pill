@@ -1,9 +1,8 @@
-import { distance, lookalikes, nearColor, shapeClass } from './lib/tell.js'
-import { byStamp, check, sameMedicine } from './lib/refill.js'
+import { distance, lookalikes, nearColor } from './lib/tell.js'
+import { byStamp, sameMedicine } from './lib/same.js'
 import { fixed, OPIOID, oneRequest } from './lib/swap.js'
 import { choose, clashes, makers, sameFace, twins } from './lib/shelf.js'
 import { SPEED, unpack } from './lib/records.js'
-import { words } from './lib/words.js'
 import { draw } from './lib/draw.js'
 
 const $ = id => document.getElementById(id)
@@ -128,10 +127,6 @@ function groups(found) {
   }
   return out
 }
-
-// The answer has to read the same without its color.
-const SIGN = { yes: '✓', no: '✕', unknown: '?' }
-const head = (kind, text) => `<h2><span class="sign" aria-hidden="true">${SIGN[kind]}</span>${text}</h2>`
 
 const cue = f => f.tell
   ? `Look for <span class="mark">${f.tell.show.map(esc).join('</span> and <span class="mark">')}</span>${f.tell.close ? `<small>Look closely. The other says ${esc(f.others.map(o => o.imprint.replaceAll(';', ' ')).join(', or '))}</small>` : ''}${f.also.length ? `<small><b>${esc(list(f.also.map(plain)))} ${f.also.length > 1 ? 'say' : 'says'} ${esc(f.tell.show.join(' '))} too</b>, but looks different: ${esc(f.also.map(o => `${o.color.toLowerCase().replaceAll(';', ' and ')}, ${o.mm} mm`).join('; '))}</small>` : ''}`
@@ -318,63 +313,4 @@ function guess(step = 0, missed) {
     <div class="said"><p>${say}</p><div class="go">${more}</div></div>`
 }
 open(box.length ? 'box' : 'home')
-
-let bottle
-$('color').innerHTML = '<option value="">Not sure</option>' + [...new Set(byUse.map(p => p.color))].slice(0, 24).map(c => `<option value="${c}">${c.toLowerCase().replace(';', ' and ')}</option>`).join('')
-picker($('bottle'), $('bottles'), p => {
-  bottle = p
-  $('hand').hidden = false
-  wipe()
-  $('chosen').innerHTML = `Bottle says <b>${esc(title(p))}</b><small>${esc(extra(p))}</small>`
-  hold()
-  $('stamp').focus()
-})
-const SHAPES = [['', 'Not sure'], ['ROUND', 'round'], ['OVAL', 'long or oval'], ['TRIANGLE', 'triangle'], ['SQUARE', 'square'], ['RECTANGLE', 'rectangle'], ['DIAMOND', 'diamond'], ['PENTAGON', 'five sides'], ['HEXAGON', 'six sides'], ['OCTAGON', 'eight sides']]
-$('shape').innerHTML = SHAPES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')
-const small = (list, more) => `<div class="pair">${list.map(p => `<figure><div class="drawn">${draw(p, { scale: Math.min(16, 230 / (p.mm * 2.2)) })}</div><figcaption><div class="name">${esc(title(p))}</div><small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' '))}${more ? `<br>${esc(more(p))}` : ''}</small></figcaption></figure>`).join('')}</div>`
-
-const wipe = () => { $('answer').className = $('answer').innerHTML = '' }
-for (const id of ['stamp', 'color', 'shape']) $(id).addEventListener('input', wipe)
-
-// The pill in your hand, drawn as you describe it. The size is a guess, so none is shown.
-function hold() {
-  const shape = $('shape').value || 'ROUND', typed = $('stamp').value.trim().toUpperCase().split(/[;\s]+/).slice(0, 4).join(';')
-  $('hold').innerHTML = draw({ color: $('color').value || 'WHITE', shape, imprint: typed, mm: shape === 'ROUND' ? 10 : 15, score: 1, sides: 'one' }, { scale: 22 }).replace(/role="img" aria-label="[^"]*"/, 'aria-hidden="true"')
-}
-for (const id of ['stamp', 'color', 'shape']) $(id).addEventListener('input', hold)
-
-function answer(ruledOut = [], looked = false) {
-  // An old answer must never outlive the pill it was about.
-  wipe()
-  const r = check(bottle, { stamp: $('stamp').value, color: $('color').value, shape: $('shape').value, ruledOut, looked }, pills)
-  if (r.same) {
-    const seen = p => `${p.color.toLowerCase().replaceAll(';', ' and ')}, ${SHAPES.find(([v]) => v && shapeClass(v) === shapeClass(p.shape))?.[1] ?? p.shape.toLowerCase()}, ${p.mm} mm`
-    $('answer').className = 'unknown'
-    $('answer').innerHTML = `${head('unknown', 'Look again. Is it one of these?')}<p>They have the same stamp but are not what the bottle says. Check the color, shape and size in good light.</p>
-      ${small(r.same.slice(0, 6), seen)}${r.same.length > 6 ? `<p><b>${r.same.length - 6} more</b> have this stamp too. These are the closest in look.</p>` : ''}<p>The pill that matches your bottle looks like this.</p>${small(r.found.slice(0, 1), seen)}
-      <button class="main" id="none">Mine is the one that matches</button><p>If you aren't sure, call the pharmacy before you take it.</p>`
-    $('none').onclick = () => answer(ruledOut, true)
-    return
-  }
-  if (r.ask) {
-    $('answer').className = 'unknown'
-    // Too many to look through honestly, so narrow it down first.
-    $('answer').innerHTML = r.ask.length > 6
-      ? `${head('unknown', 'Can\'t tell yet.')}<p>${r.ask.length} other pills have this stamp and something more. Turn the pill over and type everything on it, then pick its color and shape. If that is already done, ask the pharmacy.</p>`
-      : `${head('unknown', 'Turn the pill over. Is it one of these?')}<p>These say ${esc($('stamp').value.toUpperCase())} and something more. If yours does too, type all of it and check again.</p>${small(r.ask)}<button class="main" id="none">I looked at the back. There is nothing else on it</button>`
-    if ($('none')) $('none').onclick = () => answer([...ruledOut, ...r.ask.map(p => p.imprint)], looked)
-    return
-  }
-  if (r.answer === 'yes' && !looked && !($('color').value && $('shape').value)) {
-    $('answer').className = 'unknown'
-    $('answer').innerHTML = `${head('unknown', 'Does your pill look like this?')}${small(r.found.slice(0, 1), p => `${p.color.toLowerCase().replaceAll(';', ' and ')}, ${p.mm} mm`)}<button class="main" id="none">Yes, it looks like this</button><p>If it doesn't, call the pharmacy before you take it.</p>`
-    $('none').onclick = () => answer(ruledOut, true)
-    return
-  }
-  const say = words(r, bottle)
-  const near = (r.near ?? []).slice(0, 3)
-  $('answer').className = r.answer
-  $('answer').innerHTML = `${head(r.answer, say.head)}<p>${esc(say.next)}</p>${near.length ? `<p class="careful"><b>Read the stamp once more.</b> ${near.map(p => `${esc(p.imprint.replaceAll(';', ' '))} is ${esc(title(p))}`).join('. ')}. They are easy to misread.</p>` : ''}${r.found.length ? small(r.found.slice(0, 3)) : ''}`
-}
-$('ask').onclick = () => answer()
 render()

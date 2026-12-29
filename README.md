@@ -1,26 +1,36 @@
 # Same Pill
 
-**Grandma takes both of these every day. Which one is for her heart?**
+**It's Tuesday, and you're filling Grandma's pill box. Is this her daily vitamin?**
 
-![Two yellow round pills side by side, one faintly stamped AN 514 and one HH210](shots/open.png)
+![One yellow round pill, faintly stamped C7](shots/open.png)
 
-The other one is for memory. Mix them up, and she could miss one and take the other twice. Same Pill compares all the pills one person takes and circles the one mark to check on each.
+No. This is methotrexate, her arthritis pill, and she takes it once a week. Taking it every day by mistake can kill her. Her daily vitamin, folic acid, is yellow and round too.
 
-![The same two pills with 514 circled on the heart pill and HH210 circled on the memory pill](shots/answer.png)
+![The two yellow pills side by side with C7 circled on methotrexate and C3 circled on folic acid](shots/answer.png)
 
-Her heart pill says 514. It says AN too, but AN is on 44 different medicines, so Same Pill skips it. When her doctor adds prescription folic acid, that pill also says AN, and 514 still works.
+Same Pill compares all the pills one person takes, finds the ones that look alike, and circles the one mark to check on each.
 
-![Three yellow pills with 514, HH210 and 361 circled](shots/moves.png)
+![Four pills in two look-alike pairs, each with its mark circled, and a warning that methotrexate is taken once a week](shots/box.png)
+
+## This has happened
+
+The [official label](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8) says methotrexate tablets taken daily by mistake "have resulted in death". There are many reasons people take it too often. One that was reported to the Institute for Safe Medication Practices is [a mix-up with folic acid](https://nabp.pharmacy/wp-content/uploads/2023/06/August-2021-Missouri-State-Newsletter.pdf), because both are round yellow tablets. The two are often prescribed together, since folic acid makes methotrexate easier to take.
+
+It isn't one unlucky pair. I lined up every maker of the 2.5 mg methotrexate tablet that Medicaid paid for in 2025 with every maker of the 1 mg folic acid tablet, weighted by how common each one is. About 6 in 10 mixes have the same color and shape and are within 2 mm. The weekly pill is usually the smaller one by 2 mm, which you can see side by side but not with one pill in your hand. If only pills within 1 mm count, almost none of the mixes match. For 6 in 100 mixes there is no mark I trust, and Same Pill says so.
+
+## The whole list
+
+Other pills look alike too. On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. Same Pill found a mark for 97.6% of those pills, and a second program that shares no code with it found none of those marks on the other pill.
+
+The survey doesn't say the strength or the maker, so I draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%. The 39% comes from a rerun after I fixed the solver, and [TESTS.md](TESTS.md) has the first run too.
 
 ## At the pharmacy
 
-A pharmacy can stop the mix-up before the bottle is filled, by picking a maker whose pill looks different. That needs the whole list too. Another maker sells her heart pill in white, but she already takes two white pills, so that swap still leaves four look-alike pairs. Same Pill tries every mix of the makers in stock and finds two swaps that leave one.
+A pharmacy can stop some mix-ups before the bottle is filled, by picking a maker whose pill looks different. Same Pill tries every mix of the makers in stock and shows the one with the fewest look-alikes. It leaves methotrexate alone, because a small change can matter with it.
 
-![Five pills with four look-alike pairs, then the same list with one pair after two maker changes](shots/pharmacy.png)
+![Four pills with two look-alike pairs, then the same list with one pair after a maker change](shots/pharmacy.png)
 
-I picked this list to show the problem clearly. With the five most common makers it would start at two pairs, not four.
-
-In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Checking the whole list first brought that to 23%. The gain comes from comparing the pills with each other more than from the search itself, since a simpler version that changes one medicine at a time until nothing helps gets to 24%. The strength and the maker of each medicine are drawn at random, because the survey doesn't record them. If size doesn't count and only color and shape do, it goes from 52% to 47%.
+In a simulation on the medicine lists of 2,076 other older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Checking the whole list first brought that to 23%. A simpler version that changes one medicine at a time until nothing helps gets to 24%, so the gain comes from comparing the pills with each other more than from the search itself. If size doesn't count and only color and shape do, it goes from 52% to 47%.
 
 Try it at https://same-pill.vercel.app. It is not medical advice and no pharmacist has reviewed it.
 
@@ -34,17 +44,11 @@ Open `http://localhost:8000/#sample` for a sample pill box. There is no server a
 
 ## Why
 
-In 2010 a skin doctor in India [reported a mix-up](https://doi.org/10.4103/2229-5178.73266) in one home. A 61 year old woman took methotrexate, and her pregnant daughter-in-law took folic acid. Both kinds of tablet were kept in the same cover, and they had the same size and color. The pregnant woman swallowed a methotrexate tablet, a medicine that can badly harm a pregnancy. A month later she lost the baby. The report can't prove the tablet was the cause.
+US poison centers were told about [67,603 medication errors](https://doi.org/10.1080/15563650.2017.1337908) outside health care facilities that had serious results, from 2000 to 2012. Wrong doses, taking the wrong medicine and taking one twice were the common kinds. The study doesn't say how many of those pills looked alike.
 
-It has happened inside a pill box too. In 2005 [a case report in The Lancet](https://doi.org/10.1016/S0140-6736(05)66873-0) described one that held a diabetes tablet in place of a blood pressure tablet.
+Look-alikes have caused trouble at home before. In 2005 [a case report in The Lancet](https://doi.org/10.1016/S0140-6736(05)66873-0) described a pill box that held a diabetes tablet in place of a blood pressure tablet. In 2010 a doctor in India [reported a home](https://doi.org/10.4103/2229-5178.73266) where methotrexate and folic acid tablets of the same size and color were kept in one cover. A pregnant woman who needed the folic acid swallowed a methotrexate tablet. She lost the baby a month later, though the report can't prove the tablet was the cause.
 
-From 2000 to 2012, US poison centers were told about [67,603 medication errors](https://doi.org/10.1080/15563650.2017.1337908) outside health care facilities that had serious results. Wrong doses, taking the wrong medicine and taking one twice were the common kinds, and heart medicines were involved most often. The study doesn't say how many of those pills looked alike.
-
-Many people also know their pills only by how they look. In [a study of patients with high blood pressure](https://doi.org/10.1080/10810730.2013.825671), the ones who went by size, shape and color had worse blood pressure control and a greater risk of going to the hospital. That is a link, not proof of a cause.
-
-On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after I fixed the solver, and [TESTS.md](TESTS.md) has the first run too. The survey doesn't say the strength or the maker, so I draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%.
-
-A changed look has a cost too. In [a study of 11,513 heart attack patients](https://doi.org/10.7326/M13-2381), people were more likely to stop a medicine after its pill changed color or shape. So Same Pill keeps the current maker unless a change removes a look-alike. In the simulation 18.5% of pills changed their look at a refill. When a pharmacy always keeps the same maker if it can, that is 17.9%, and with the most common maker it is 28.2%.
+A changed look has a cost too. In [a study of 11,513 heart attack patients](https://doi.org/10.7326/M13-2381), people were more likely to stop a medicine after its pill changed color or shape. So Same Pill keeps the current maker unless a change removes a look-alike. In the simulation 18.5% of pills changed their look at a refill, against 17.9% when a pharmacy always keeps the same maker if it can.
 
 I don't know how many mistakes this prevents. Nobody has tested that.
 
@@ -53,7 +57,7 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 1. **Records.** `data/pills.py` reads color, shape, size and stamp out of the labels on DailyMed. `data/build.py` joins them to the FDA product list and the Orange Book, which gives 15,606 distinct prescription pills.
    `data/sides.py` reads which side of the pill each mark is on, for the 492 common pills whose label says so clearly.
 2. **Fewest marks.** `web/lib/tell.js` looks for one mark no look-alike has, then for two. It allows for pills held upside down, worn stamps and characters that look the same, such as 0 and C. When nothing is safe it says so.
-3. **Choosing makers.** `web/lib/shelf.js` searches every combination of the makers in stock for the one with the fewest look-alikes, then the fewest pills that change. It only swaps pills FDA rates as interchangeable, and a pill with no rating is never offered. It leaves alone medicines where a small change in dose can matter, such as levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. That list is in `web/lib/swap.js` and no pharmacist has reviewed it.
+3. **Choosing makers.** `web/lib/shelf.js` searches every combination of the makers in stock for the one with the fewest look-alikes, then the fewest pills that change. It only swaps pills FDA rates as interchangeable, and a pill with no rating is never offered. It leaves alone medicines where a small change in dose can matter, such as methotrexate, levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. That list is in `web/lib/swap.js` and no pharmacist has reviewed it.
 4. **One request.** For people whose pharmacy doesn't use it, `web/lib/swap.js` finds the single maker change that helps most and writes the sentence to read to the pharmacist.
 
 ## Tests
@@ -62,23 +66,22 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 
 | Question | Result |
 |---|---|
+| Mixes of makers where weekly methotrexate and daily folic acid look alike | 62% |
 | Marks that turned out to be on the look-alike too, checked by a second program | 0 |
-| Look-alike pills given a mark, on lists it had not seen | 97.6% |
+| Look-alike pills given a mark | 97.6% |
 | The first mark on a pill, if you just use that, is also on the look-alike or one misread letter away | 13.3% |
 | People with look-alikes after the pharmacy step, simulated | 37% down to 23% |
 
-There is also a small checker for refills, linked at the bottom of the page. It never said yes to a wrong pill in 4,245 tries, and it pays for that by giving no answer 9.9% of the time. [TESTS.md](TESTS.md) has those results, the pass marks I wrote first, and everything the tool got wrong along the way.
+[TESTS.md](TESTS.md) has the pass marks I wrote first and everything the tool got wrong along the way.
 
 ```
 node --test
-node bench/exam.js
-node bench/simple.js <lists>
-node bench/traps.js
+node bench/weekly.js
 node bench/page.mjs http://localhost:8000/
 node bench/access.mjs http://localhost:8000/
 ```
 
-`bench/traps.js` needs `data/pills.json`, which `data/build.py` makes from the raw files. `bench/access.mjs` walks every screen with only the keyboard and checks that each button has a name and every word has enough contrast to read. `bench/page.mjs` clicks through the real page, including on a phone with the largest text. Both need playwright-core and Chrome.
+`bench/access.mjs` walks every screen with only the keyboard and checks that each button has a name and every word has enough contrast to read. `bench/page.mjs` clicks through the real page, including on a phone with the largest text. Both need playwright-core and Chrome.
 
 ## Related work
 
@@ -89,6 +92,7 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 ## Limits
 
 - The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
+- Grandma's pills were picked to show the problem. Methotrexate from Teva, the most common maker, is oval and doesn't look like folic acid.
 - Prescription pills only. Aspirin, Tylenol and store-bought vitamins aren't covered.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
 - It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones I read.

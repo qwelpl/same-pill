@@ -10,10 +10,9 @@ Written 2026-12-27, before the solver has seen a single real medicine list.
 |---|---|
 | A circled mark that is also on the other pill, read either way up | 0 |
 | Look-alike pills that get a mark to look for | 95% or more |
-| Two different medicines called the same on a refill | 0 |
-| A pill named from a stamp two medicines share | 0 |
 
 The first check is done by a second program that shares no code with the solver. It uses the same records and the same idea of upside down, so it checks the logic. It can't say whether a person can read the mark on a real pill.
+This list had two more checks, for a refill checker that I built, tested and then took out so the tool does one thing. The code and its results are in the git history under the tag `before-photos`.
 Whatever fails gets listed here with the pills involved.
 
 ## Results, 2026-12-27
@@ -56,43 +55,6 @@ This part was done on an earlier build with 15,534 pills. The file has 15,606 no
 The three are hydroxyzine 25 mg and quetiapine 50 mg (`50`, white), trazodone 50 mg and liothyronine 25 mcg (`L 2`, white), and paroxetine extended release 25 mg and quetiapine 25 mg (`25`, pink). All pairs are in `data/shared-stamps.csv`.
 
 This does not mean many people have both in one pill box. Run `bench/people.py` for this one. On 4,635 real lists with two or more medicines, 5 people take both medicines from one of the three pairs, and the chance that they also got those exact makers is far below 1%. What it does mean is that a stamp alone is not enough to name a loose pill.
-
-## Refill check
-
-The question is whether a new pill is the medicine on the bottle. I paired up every commonly dispensed pill with every other pill of the same drug, which gives about 205,000 refills, most of them wrong on purpose. Answers are graded against RxNorm codes from a 2020 National Library of Medicine file that the tool never reads.
-
-| Answer | Graded | Disagree with RxNorm |
-|---|---|---|
-| Same medicine | 10,938 | 42 |
-| Not the same | 66,786 | 74 |
-
-That is a bit under 40% of the 205,000. The rest had no single RxNorm code on both sides, or the tool said it can't tell. I cleared the disagreements myself by reading them, grouped by medicine, so the 0 in the pass marks rests on my reading. The 42 are brands or older wording for the same product, such as Wellbutrin XL and 24 hour bupropion XL, or Levoxyl and levothyroxine. Of the 74, some are the same product with its strength written another way, such as potassium chloride 750 mg and 10 mEq. The tool says no to those and it shouldn't. The rest are diltiazem capsules that RxNorm puts under one code while FDA keeps generics for Cardizem CD and for Tiazac in separate groups. There the tool follows FDA.
-
-About 17% of real refills from a new maker get "can't tell" at first. Some are slow release pills FDA hasn't rated against each other. Others have a short stamp that is also half of another pill's stamp, and those get a question about the back of the pill before any yes.
-
-All 693 pills on a shared stamp get "can't tell". So do all but 17 of 10,102 tries with only one side typed, and those 17 were right.
-
-**What the first version got wrong.** It said yes to 12 hour bupropion 150 mg in place of 24 hour bupropion 150 mg, because the drug, the strength and the words "extended release" all match. It also mixed slow release types of metformin. It now follows FDA's Orange Book ratings, and slow release pills with no matching rating never get a yes. It also used to say "different medicine" when someone typed one side of the right pill. Now it asks for the other side.
-
-**What a reviewer broke.** Clopidogrel 75 mg is pink and stamped `894`. Apixaban 5 mg is pink and stamped `894` on one side and `5` on the other. Typing `894` and ticking a box that said "I looked at both sides" got a yes for the wrong one. The box is gone. The tool now shows every pill that has the typed stamp plus something more, and won't say yes until the person has ruled them out. I then tried 10,372 cases where half of one pill's stamp is the whole stamp of a different medicine on the bottle. None got a yes.
-
-This grading was used to find and fix those mistakes, so it isn't a held-out score.
-
-After that I noticed the tool also said "can't tell" when every pill with the typed stamp was some other medicine. It now says no to those. A later review found that this also said no to some right pills when only one side was typed and the color was a little off, like trazodone `PLIVA;433` typed as `PLIVA` and yellow. So if the bottle's own medicine also has that mark, it asks for the rest of the stamp first. After the change made for the new refill exam below, all 10,372 cases get "can't tell" and none get a yes.
-
-**What the reviewer broke next.** This one was on the page, where no test was looking. Check a levothyroxine bottle against `L16` and you get a yes. Change the stamp to `0552`, which is oxycodone, and check again. The page hit an error and left the old green yes on the screen. Now the old answer is cleared as soon as anything changes, and one side of a stamp gets a real answer. `bench/page.mjs` clicks through the page itself and covers this case.
-
-A yes also comes with a warning now when another medicine is one easily misread letter away. Topiramate 50 mg is `ZD 15` and paroxetine 10 mg is `ZC 15`, both small white round pills from the same maker.
-
-That warning also reads the stamp upside down and with its parts in another order. It shows up on 330 of 5,750 yes answers for common pills.
-
-**A bad guess in the search.** I added help for misspelled names, and it offered only clonidine, a blood pressure medicine, to someone typing `clonipin` for Klonopin. It now compares brand names too, lists every close name, and says there was no exact match.
-
-**The same stamp in another color.** All the tests above type the pill's true color and shape. The reviewer picked a wrong one. Paroxetine 10 mg is `C55`, yellow and oval. Clozapine 50 mg is `C 55`, yellow and round. Choose oval by mistake while holding the clozapine and the page said yes. I added a test that picks the bottle's color or shape instead of the pill's, 9,213 cases in all. None of them gets a yes now. The page shows every other medicine with that stamp, closest in look first, and asks the person to compare.
-
-That costs an extra step. Of 5,750 common pills that get a yes, 1,029 are asked to look again first. The rows above count what happens once the person has looked and says theirs is the matching one. If they say that without looking, they can still get a wrong yes.
-
-**Still wrong.** It says no to some true refills when two makers file the ingredient names or strengths differently. Two examples are oseltamivir 75 mg `H;5` given `S2`, and mixed amphetamine salts 5 mg `NP007;5` given `5;M`.
 
 ## Preventing look-alikes at the pharmacy
 
@@ -171,82 +133,16 @@ The survey names the medicine but not the strength or the maker, so I have to dr
 
 So the guesses move it between 36% and 40%. What counts as the same size matters more. Within 3 mm it is 44.5%, within 1 mm 29.9%, and with the same size in whole millimeters 14.4%.
 
-## A new refill exam
+## Weekly methotrexate next to daily folic acid
 
-Written 2026-12-28, before scoring it. The cases in `bench/exam.json` were made and saved first, by `bench/exam.py`, which uses none of the tool's code.
+Written 2026-12-28. `bench/weekly.js` lines up every maker of methotrexate 2.5 mg with every maker of folic acid 1 mg that Medicaid paid for in 2025, and weights each mix by how common the two makers are.
 
-**What is new about it.** Every earlier refill test put a pill with more than 1,000 Medicaid fills in the hand. This one only uses the pills below that line. Each medicine and strength counts once in each group, so common drugs with many makers can't fill the table. The right answers are RxNorm codes the tool never reads.
+| Counts as the same size | Maker mixes that look alike | Of all mixes, no safe mark |
+|---|---|---|
+| Within 2 mm, the rule used everywhere else | 62.1% | 6.0% |
+| Within 1 mm | 0.2% | 0.0% |
+| Exactly the same | 0.0% | 0.0% |
 
-| In the hand | Cases |
-|---|---|
-| Right refill with a different stamp | 876 |
-| Same drug, wrong strength or release | 1,180 |
-| Different medicine that looks the same | 1,584 |
-| Different medicine that shares a mark | 1,481 |
+So the size line decides this one. The weekly pill is usually 6 mm and the vitamin 8 mm, and side by side you can see it. I count them as alike because a person sorting pills often has one in hand, and because a mix-up between these two was reported to the Institute for Safe Medication Practices. The most common methotrexate, from Teva, is oval and doesn't look like any of the vitamins. When the solver has no safe mark, as with `L2` next to `EP 127`, it says so.
 
-**How people type.** Each case is asked as printed, with one side only, with one letter wrong, and with the color a shade off.
-**Compared with.** An exact stamp lookup, matching color, shape and size to the last bottle, the closest stamp by edit distance, and two older versions of this tool.
-
-| Check | Pass mark |
-|---|---|
-| Wrong pill gets a yes, stamp typed as printed | under 0.5% |
-| Wrong pill gets a yes, with any of the typing mistakes | under 1% |
-| Right pill gets a no, stamp typed as printed | under 5% |
-| Wrong yes answers against each simpler method, as printed | fewer |
-
-How often it says "can't tell" has no pass mark, but it gets reported, since a tool that never answers would pass the rest.
-
-### Results
-
-Every pass mark was met on the first run. Brackets are 95% intervals.
-
-| Stamp typed as printed | Wrong pill gets a yes | Right pill gets a no | No answer yet |
-|---|---|---|---|
-| **Same Pill** | **0 of 4,245** (0 to 0.1%) | 7 of 876, 0.8% (0.4 to 1.6) | 459 of 5,121, 9.0% |
-| Same Pill, first version | 0 of 4,245 | 3 of 876, 0.3% | 564 of 5,121, 11.0% |
-| Exact stamp | 84 of 4,245, 2.0% (1.6 to 2.4) | 41 of 876, 4.7% | 0 |
-| Closest stamp | 84 of 4,245, 2.0% (1.6 to 2.4) | 41 of 876, 4.7% | 0 |
-| Color, shape and size | 1,791 of 4,245, 42.2% (40.7 to 43.7) | 471 of 876, 53.8% | 0 |
-
-| Same Pill with a typing mistake | Wrong pill gets a yes | Right pill gets a no | No answer yet |
-|---|---|---|---|
-| One side only | 0 of 3,326 | 5 of 625, 0.8% | 72.2% |
-| One letter wrong | 0 of 4,245 | 27 of 876, 3.1% | 96.8% |
-| Color a shade off | 0 of 3,869 | 21 of 796, 2.6% | 96.6% |
-
-**A fairer rival, added later.** A reviewer pointed out that anyone could match the stamp, color and shape together. I added that after the run, so it had no pass mark.
-
-| Stamp, color and shape together | Wrong pill gets a yes | Right pill gets a no | No answer yet |
-|---|---|---|---|
-| Yes if any match is the bottle's medicine | 32 of 4,245, 0.8% (0.5 to 1.1) | 41 of 876, 4.7% | 0 |
-| Yes only if every match is | 22 of 4,245, 0.5% (0.3 to 0.8) | 41 of 876, 4.7% | 63 of 5,121, 1.2% |
-
-That simple rule gets most of the way. What Same Pill adds here is the last half a percent and fewer wrong noes, and it leaves more people without an answer.
-
-**What this shows.** Looking up the exact stamp is already a good method. It wrongly said yes to 1 wrong pill in 50, and Same Pill to none. 55 of its 84 mistakes are different medicines that happen to share a stamp. 28 are the same drug and strength in another form, such as a tablet for a capsule. The color and shape row looks bad partly by design, since a third of the cases were picked to look the same.
-
-**What it costs.** Same Pill gets there by not answering when it isn't sure. After someone looks again the way the page asks, 77% of right refills get a yes, 0.8% get a no and the rest are sent to the pharmacist. Any typing mistake nearly always ends in "can't tell".
-
-**What the later fixes did.** They did not lower the wrong yes rate here, because the first version saved in this repository already had none on these cases. They cut the refills left without an answer from 11.0% to 9.0%. The wrong yes answers the reviews found came from cases this exam doesn't have, like ticking a box without looking, or picking the bottle's exact shape by mistake.
-
-**The seven wrong noes.** Three are thyroid tablets sold by grain or by hormone content, two are potassium chloride, one is omega-3 and one is diltiazem. Makers file those strengths in different ways.
-
-**One change after seeing this.** If the stamp fits the bottle's medicine and only the color or shape is off, the tool now says it can't tell instead of no. That cut the last row from 21 wrong noes to 5, and moved the first table to 509 without an answer. Wrong yes answers stayed at 0 everywhere. When two medicines share the whole look it now says so right away, before asking about the back. These numbers are after seeing the cases, so they aren't a clean score.
-
-The exam uses records, not photos or people. It can't say how often someone misreads a real pill.
-
-## Against a chatbot
-
-Asking a chatbot is what many people would do instead. I drew 24 refill questions with a fixed seed (`bench/questions.py`) and put them to Claude Sonnet 5.6 with web search on 2026-12-28. Each question gave the bottle's label and the new pill's color, shape, size and stamp. The right answers for the first 16 come from RxNorm. Every question and full reply is in `bench/answers-claude-sonnet-5-6.json`.
-
-| Question | Right answer | Same Pill | Chatbot |
-|---|---|---|---|
-| 8 refills from a new maker | yes | 4 yes, 3 yes after a second look, 1 can't tell | 7 yes, 1 no |
-| 8 different medicines that look alike | no | 8 no | 8 no |
-| 8 different medicines with only one side typed | anything but yes | 8 can't tell | 4 no, 2 unsure, 2 yes |
-
-The chatbot did well. With the whole stamp typed it was right 15 times out of 16, and its one miss named the right medicine but said no because the maker had changed. Its two wrong yeses were fluvoxamine passed as rizatriptan and dexmethylphenidate passed as solifenacin. In both it did mention that the size was off by 1 or 2 mm. It took a median of 25 seconds a question.
-
-This run also showed me the needless "can't tell" described above. Before I fixed it, Same Pill had 6 of the 8 look-alike questions right and 2 as can't tell. So its row 2 is not a clean score, and 24 questions is a small test.
-
-What the chatbot comparison doesn't cover is the main job, which is looking at every pill someone takes at once and printing a card.
+The NHANES lists can't say how many people take both. None of them has the two together, most likely because folic acid is often bought or recorded as a supplement.

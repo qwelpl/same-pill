@@ -49,28 +49,6 @@
   <details><summary>If you stock one maker of each</summary><div id="stocklist"></div></details>
 </main>
 
-<main id="refill" class="noprint" hidden>
-  <section class="top">
-  <h2>Is this the right pill?</h2>
-  <label for="bottle">What does the bottle say?</label>
-  <input id="bottle" autocomplete="off" spellcheck="false" placeholder="bupropion 150 xl">
-  <ul id="bottles" role="listbox"></ul>
-  </section>
-  <div id="hand" hidden>
-   <div class="form">
-    <p id="chosen"></p>
-    <label for="stamp">Letters on the pill, front and back</label>
-    <input id="stamp" autocomplete="off" spellcheck="false">
-    <label for="color">Its color</label>
-    <select id="color"></select>
-    <label for="shape">Its shape</label>
-    <select id="shape"></select>
-    <button id="ask" class="main">Check this pill</button>
-   </div>
-   <div id="hold"></div>
-  </div>
-  <div id="answer" aria-live="assertive"></div>
-</main>
 
 <main id="about" class="noprint" hidden>
   <h2>What this can't do</h2>
@@ -84,7 +62,8 @@
   </ul>
   <h2>How well it works</h2>
   <ul class="plain">
-    <li>In 4,245 tests with a wrong pill, it never said yes. Looking up the stamp said yes 84 times, and matching stamp, color and shape said yes 32 times. Same Pill pays for that with no answer 9.9% of the time, and 97% of the time when one letter is typed wrong.</li>
+    <li>On the medicine lists of 2,049 older adults, 97.6% of look-alike pills got a mark to check. A second program found none of those marks on the other pill.</li>
+    <li>Across every mix of makers, weekly methotrexate and daily folic acid look alike about 6 times in 10. The weekly pill is usually 2 mm smaller.</li>
     <li>In a simulation with two makers in stock, 37% of older adults got look-alike pills. With Same Pill choosing, 23% did.</li>
     <li>Nobody has measured how many mistakes it prevents.</li>
   </ul>
@@ -95,9 +74,10 @@
     <li><a href="https://www.fda.gov/drugs/drug-approvals-and-databases/orange-book-data-files">FDA Orange Book</a> for which products can replace each other</li>
     <li><a href="https://data.medicaid.gov">Medicaid 2025 records</a> for which makers are most common</li>
   </ul>
+  <p>The methotrexate warning comes from <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8">its official label</a>. The mix-up with folic acid was reported by <a href="https://nabp.pharmacy/wp-content/uploads/2023/06/August-2021-Missouri-State-Newsletter.pdf">a US drug safety group in 2021</a>.</p>
   <p>Your list stays on this device.</p>
 </main>
 <dialog id="big" class="noprint" aria-label="Larger drawing"></dialog>
-<footer class="noprint"><button class="link" data-tab="about">Limits and sources</button><button class="link" data-tab="refill">Check a refill</button><span id="made"></span></footer>
+<footer class="noprint"><button class="link" data-tab="about">Limits and sources</button><span id="made"></span></footer>
 </body>
 </html>

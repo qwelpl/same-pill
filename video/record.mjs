@@ -32,17 +32,16 @@ cdp.on('Page.screencastFrame', f => {
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 })
 
 const doing = {
-  open: async () => { await at('pick', '-1'); await at('hide', true); await at('show', 'tray') },
+  open: async () => { await at('plain', true); await at('show', 'photos') },
   happened: async () => at('show', 'happened'),
-  mark: async () => { await at('hide', false); await at('show', 'tray') },
+  mark: async () => { await at('plain', false); await at('show', 'photos') },
   name: async () => at('show', 'name'),
-  real: async () => at('show', 'real'),
   reports: async () => at('show', 'reports'),
   groups: async () => {
     await page.evaluate(() => { app().document.querySelector('nav [data-tab=box]').click(); app().scrollTo(0, 0) })
     await at('show', 'app')
     await wait(500)
-    for (const [text, stamp] of [['methotrexate c7', 'C7'], ['folic acid c3', 'C3'], ['pantoprazole 97', '97'], ['atorvastatin 20', '20']]) {
+    for (const [text, stamp] of [['methotrexate 54323', '54323'], ['folic acid c3', 'C3'], ['pantoprazole 97', '97'], ['atorvastatin 20', '20']]) {
       await at('type', '#find', text)
       await wait(250)
       await page.evaluate(s => [...app().document.querySelectorAll('#hits li[data-i]')].find(l => l.innerText.trim().endsWith('Stamped ' + s)).click(), stamp)

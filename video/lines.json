@@ -2,7 +2,7 @@
  {
   "id": "open",
   "show": "One of these yellow pills is a daily vitamin. The other can kill you if you take it every day.",
-  "seconds": 6
+  "seconds": 6.5
  },
  {
   "id": "happened",
@@ -11,8 +11,8 @@
  },
  {
   "id": "mark",
-  "show": "One mark tells them apart. The weekly pill says C7. The vitamin says C3.",
-  "seconds": 6
+  "show": "One mark tells them apart. The weekly pill says 54 323. The vitamin says I G.",
+  "seconds": 7
  },
  {
   "id": "name",
@@ -20,13 +20,8 @@
   "seconds": 6.5
  },
  {
-  "id": "real",
-  "show": "Real ones from two other makers. The weekly pill is on the left, and they are about 1 mm apart in size.",
-  "seconds": 6.5
- },
- {
   "id": "groups",
-  "show": "Pill finders look up one pill. Same Pill compares all of them and circles the one mark to check on each.",
+  "show": "Pill finders look up one pill. Same Pill compares all of them, here with a vitamin from another maker.",
   "seconds": 16
  },
  {
@@ -53,6 +48,11 @@
   "id": "changed",
   "show": "Dr. Lee also said what to fix. Now the card starts with a warning, and it says what each pill is for.",
   "seconds": 9
+ },
+ {
+  "id": "counter",
+  "show": "A pharmacy can also pick a maker that looks different. No pharmacist has checked this part yet.",
+  "seconds": 7.5
  },
  {
   "id": "limits",

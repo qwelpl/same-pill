@@ -37,12 +37,25 @@
   #found h2 { font-size: 76px; margin-bottom: 14px; }
   #found .fact { font-size: 48px; margin-bottom: 10px; align-items: center; line-height: 1.2; }
   #found .fact b { flex: 0 0 700px; font-size: 128px; white-space: nowrap; }
+  .pair { position: relative; width: 1380px; margin: 0 auto; }
+  .pair img, .pair svg { width: 1380px; display: block; }
+  .pair svg { position: absolute; inset: 0; fill: none; stroke: #d31b10; stroke-width: 11; }
+  .pair ellipse { stroke-dasharray: 1; animation: ring .9s .5s both; }
+  .pair ellipse + ellipse { animation-delay: 1.6s; }
+  @keyframes ring { from { stroke-dashoffset: 1; } }
+  .names { display: flex; width: 1380px; margin: 14px auto 0; text-align: center; font-size: 40px; line-height: 1.2; }
+  .names span { flex: 1; } .names b { display: block; font-size: 52px; }
+  .unmarked svg { display: none; } .unmarked .names { visibility: hidden; }
+  .crop { display: inline-block; border-radius: 50%; background: url(../web/real/methotrexate-folic-acid.jpg); vertical-align: middle; }
   #tray .alone { --mm: 84px; }
   .fact { display: flex; align-items: baseline; gap: 44px; font-size: 60px; margin: 0 0 30px; }
   .fact b { font-size: 190px; line-height: 1; letter-spacing: -.03em; width: 660px; }
   #cursor { position: absolute; width: 44px; left: 960px; top: 700px; transition: left .7s, top .7s; z-index: 5; opacity: 0; }
 </style>
 <div class="view" id="tray"></div>
+<div class="view" id="photos"><div class="pair"><img src="../web/real/methotrexate-folic-acid.jpg"><svg viewBox="0 0 1130 550"><ellipse cx="282" cy="272" rx="186" ry="186" pathLength="1"/><ellipse cx="866" cy="270" rx="196" ry="146" pathLength="1"/></svg></div>
+<div class="names"><span><b>Methotrexate</b>arthritis, once a week</span><span><b>Folic acid</b>vitamin, every day</span></div>
+<p style="text-align:center;max-width:none;margin:10px 0 0"><small style="font-size:28px">Two real pills at the same scale, about 1 mm apart. Photos courtesy of the U.S. National Library of Medicine.</small></p></div>
 <div class="view" id="app"><iframe src="../web/index.html"></iframe></div>
 <div class="view" id="found"><h2>Tested on real medicine lists</h2>
 <div class="fact step"><b>4 in 10</b>older adults have look-alikes within 2 mm, 1 in 7 at the same size</div>
@@ -53,16 +66,13 @@
 <table><tr><th></th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr>
 <tr id="weekly"><td><b>Methotrexate</b>usually once a week</td></tr><tr id="daily"><td><b>Folic acid</b>usually every day</td></tr></table>
 <p class="step" style="font-size:60px;margin-top:44px;animation-delay:3s"><b>Low platelets. Hospital.</b> Filed under "product appearance confusion".</p>
-<p><small style="font-size:32px">FDA adverse event report 16887039. A report doesn't prove the cause, and it doesn't name the makers, so these are drawings of another maker's pills.</small></p></div>
-<div class="view" id="name"><div><h2 style="font-size:150px;margin-bottom:24px">Same Pill</h2><p style="font-size:60px;max-width:760px">The one mark that tells them apart.</p></div><img src="../shots/card.png"></div>
+<p><small style="font-size:32px">FDA adverse event report 16887039. A report doesn't prove the cause, and it doesn't name the makers, so these are photos of the same medicines and maybe not the same pills.</small></p></div>
+<div class="view" id="name"><div><h2 style="font-size:150px;margin-bottom:24px">Same Pill</h2><p style="font-size:60px;max-width:760px">The one mark that tells them apart.</p></div><img src="card.png"></div>
 <div class="view" id="reports"><h2>Reported mix-ups look alike twice as often as chance.</h2>
 <div class="bar step"><b>15.4%</b><i style="width:1000px"></i></div><p>of pairs people reported as confusing to look at</p>
 <div class="bar step"><b>7.7%</b><i style="width:500px;background:#8a99a5"></i></div><p>of the same medicines, paired at random</p>
 <p><small style="font-size:32px">The share that are look-alikes by Same Pill's rule. 58 pairs of medicines from US reports. The makers aren't named, so each pair is averaged over every maker, weighted by how common it is. The real pairs scored higher than all 10,000 shuffles. I set the pass mark before I ran it.</small></p></div>
-<div class="view" id="real"><img src="../web/real/methotrexate-folic-acid.jpg" style="width:1330px;display:block;margin:0 auto">
-<div style="display:flex;width:1330px;margin:22px auto 0;font-size:46px;text-align:center"><b style="flex:1">Weekly methotrexate</b><b style="flex:1">Folic acid</b></div>
-<p style="text-align:center;max-width:none;margin:14px 0 0"><small style="font-size:30px">At the same scale. Photos courtesy of the U.S. National Library of Medicine.</small></p></div>
-<div class="view" id="limits"><h2>What I don't know yet</h2><p class="step" style="font-size:56px">Nobody has measured how many mistakes this prevents.</p><p class="step" style="font-size:56px">The pharmacist gave feedback, but hasn't checked its accuracy.</p><p class="step" style="font-size:56px">I picked these two makers to show the problem clearly. The most common methotrexate is oval and doesn't match.</p></div>
+<div class="view" id="limits"><h2>What I don't know yet</h2><p class="step" style="font-size:56px">Nobody has measured how many mistakes this prevents.</p><p class="step" style="font-size:56px">The pharmacist gave feedback, but hasn't checked its accuracy.</p><p class="step" style="font-size:56px">These two makers show the problem clearly. The most common methotrexate is oval and doesn't match.</p></div>
 <div class="view" id="lee"><h2>I asked a geriatric pharmacist.</h2>
 <p style="font-size:54px;line-height:1.3;border-left:14px solid var(--tray);padding-left:44px">"This tool helps someone spot look-alike pills in a regimen and print a visual reference card before filling a weekly pill organizer."</p>
 <p style="margin-top:20px"><b>David Lee, PharmD, PhD, MyRxPro</b></p>
@@ -81,6 +91,7 @@
     c.opacity = 1; c.left = r.left + r.width * .62 + 'px'; c.top = r.top + r.height * .68 + 'px'
     await new Promise(r => setTimeout(r, 1100))
   }
+  window.plain = on => $('photos').classList.toggle('unmarked', on)
   window.show = id => document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id))
   window.say = t => { document.body.classList.toggle('bare', !t); $('words').textContent = t; $('words').style.fontSize = t.length > 150 ? '32px' : '46px' }
   window.app = () => document.querySelector('iframe').contentWindow
@@ -102,10 +113,9 @@
     for (let i = 1; i <= text.length; i++) { el.value = text.slice(0, i); el.dispatchEvent(new Event('input')); await new Promise(r => setTimeout(r, 75)) }
   }
   document.querySelectorAll('.view').forEach(v => v.querySelectorAll('.step').forEach((s, i) => { s.style.animationDelay ||= .05 + i * 1.3 + 's' }))
-  const { unpack } = await import('../web/lib/records.js'), { draw } = await import('../web/lib/draw.js')
-  const pills = unpack(await fetch('../web/pills.json').then(r => r.json()))
-  const find = (stamp, base) => pills.filter(p => p.imprint === stamp && p.base === base).sort((a, b) => b.rx - a.rx)[0]
-  for (const [id, p, days] of [['weekly', find('C7', 'METHOTREXATE'), 7], ['daily', find('C3', 'FOLIC ACID'), 1]])
-    for (let d = 0; d < 7; d++) $(id).insertAdjacentHTML('beforeend', `<td>${d < days ? `<span class="step" style="display:inline-block;animation-delay:${.2 + d * .25}s">${draw({ ...p, sides: 'flat' }, { scale: 14 })}</span>` : ''}</td>`)
+  // The pills cut out of the photo, both at the same scale.
+  const k = .24, cut = { weekly: [276, 275, 237, 7], daily: [855, 275, 268, 1] }
+  for (const [id, [x, y, r, days]] of Object.entries(cut))
+    for (let d = 0; d < 7; d++) $(id).insertAdjacentHTML('beforeend', `<td>${d < days ? `<i class="step crop" style="width:${2 * r * k}px;height:${2 * r * k}px;background-size:${1130 * k}px;background-position:${(r - x) * k}px ${(r - y) * k}px;animation-delay:${.2 + d * .25}s"></i>` : ''}</td>`)
   window.ready = true
 </script>

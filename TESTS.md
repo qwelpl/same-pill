@@ -157,7 +157,7 @@ Written on 2026-12-28 before opening any photo in the set except one simvastatin
 
 The page draws pills from written records. This checks those records against photos of real pills from the US National Library of Medicine's pill image library, which stopped in the 2010s. The set is the look-alike pills that got a mark on the 2,049 lists, most common first, keeping the first 195 whose product code has a photo of both sides with a ruler. Added to that are five photos of methotrexate and folic acid, and 99 phone-style photos of 50 of the same pills, drawn at random.
 
-The reader is an AI model that sees only numbered photos. It isn't told the medicine, the record or the mark. It writes down the letters, color, shape and length. Then code compares that with the record. A person hasn't done this reading.
+The reader is automated and sees only numbered photos. It isn't told the medicine, the record or the mark. It writes down the letters, color, shape and length. Then code compares that with the record. A person hasn't done this reading.
 
 Pass marks:
 

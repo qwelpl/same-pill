@@ -151,8 +151,14 @@ function groups(found) {
   return out
 }
 
+// Size is a weaker sign than the stamp, but it helps when the pills are side by side.
+const bySize = f => {
+  const gaps = f.others.map(o => f.pill.mm - o.mm)
+  if (f.pill.anySize || f.others.some(o => o.anySize) || !(gaps.every(g => g >= 2) || gaps.every(g => g <= -2))) return ''
+  return `<small>About 2 mm ${gaps[0] < 0 ? 'smaller' : 'bigger'} than ${esc(f.others.map(o => plain(o).toLowerCase()).join(' and '))}</small>`
+}
 const cue = f => f.tell
-  ? `Look for <span class="mark">${f.tell.show.map(esc).join('</span> and <span class="mark">')}</span>${f.tell.close ? `<small>Look closely. The other says ${esc(f.others.map(o => o.imprint.replaceAll(';', ' ')).join(', or '))}</small>` : ''}${f.also.length ? `<small><b>${esc(list(f.also.map(plain)))} ${f.also.length > 1 ? 'say' : 'says'} ${esc(f.tell.show.join(' '))} too</b>, but looks different: ${esc(f.also.map(o => `${o.color.toLowerCase().replaceAll(';', ' and ')}, ${o.mm} mm`).join('; '))}</small>` : ''}`
+  ? `Look for <span class="mark">${f.tell.show.map(esc).join('</span> and <span class="mark">')}</span>${f.tell.close ? `<small>Look closely. The other says ${esc(f.others.map(o => o.imprint.replaceAll(';', ' ')).join(', or '))}</small>` : ''}${f.also.length ? `<small><b>${esc(list(f.also.map(plain)))} ${f.also.length > 1 ? 'say' : 'says'} ${esc(f.tell.show.join(' '))} too</b>, but looks different: ${esc(f.also.map(o => `${o.color.toLowerCase().replaceAll(';', ' and ')}, ${o.mm} mm`).join('; '))}</small>` : ''}${bySize(f)}`
   : !f.pill.imprint && f.others.every(o => o.imprint)
   ? `<span class="cant">No letters on this one.</span> If you see ${f.others.map(o => `<b>${esc(o.imprint.replaceAll(';', ' '))}</b>, it's ${esc(plain(o).toLowerCase())}`).join('. If you see ')}. Worn letters can look blank, so keep it in its own bottle.`
   : '<span class="cant">The stamp can\'t settle this one.</span> Keep it in its own bottle and ask the pharmacist.'
@@ -224,7 +230,7 @@ function render() {
   $('card').hidden = box.length < 2
   $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2>
     <p class="first">Something new or unfamiliar? Ask the pharmacist before it goes in the weekly pill box.</p>
-    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(15, 210 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><label class="use">For <input data-use="${esc(p.key)}" value="${esc(uses[p.key] ?? '')}" aria-label="What ${esc(title(p))} is for"></label>${p.own ? '<small>Typed in by hand</small>' : ''}${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : `Stamped <span class="mark">${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</span>`}</td></tr>` }).join('')}</table>
+    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(13, 210 / (Math.max(...box.map(q => q.mm)) * 2.4)) })}</td><td><b>${esc(title(p))}</b><label class="use">For <input data-use="${esc(p.key)}" value="${esc(uses[p.key] ?? '')}" aria-label="What ${esc(title(p))} is for"></label>${p.own ? '<small>Typed in by hand</small>' : ''}${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : `Stamped <span class="mark">${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</span>`}</td></tr>` }).join('')}</table>
     <p><b>Go by the bottle label first.</b> These are drawings, and the mark is a second check. If a pill looks different or the stamp is unclear, hold that dose and call the pharmacy that filled it.</p>
     <p><b>After every refill, check the stamps again.</b> If one changed, call the pharmacy, then make a new card.</p>
     <p class="fine">Made ${new Date().toLocaleDateString()} from public records. Not medical advice. Nobody has checked these medicines for safety.</p>

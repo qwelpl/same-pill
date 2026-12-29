@@ -21,7 +21,7 @@
  },
  {
   "id": "real",
-  "show": "These are real photos of the same two medicines, from other makers. The weekly pill is on the left.",
+  "show": "Real ones from two other makers. The weekly pill is on the left, and they are about 1 mm apart in size.",
   "seconds": 6.5
  },
  {
@@ -41,12 +41,12 @@
  },
  {
   "id": "found",
-  "show": "",
+  "show": "I tested it on the medicine lists of real older adults, then on photos of real pills.",
   "seconds": 13
  },
  {
   "id": "lee",
-  "show": "",
+  "show": "I asked a geriatric pharmacist what on the page could mislead someone.",
   "seconds": 10
  },
  {
@@ -55,18 +55,13 @@
   "seconds": 9
  },
  {
-  "id": "counter",
-  "show": "A pharmacy can also fill a pill from another maker so it looks different. Same Pill shows which swap helps.",
-  "seconds": 7
- },
- {
   "id": "limits",
-  "show": "",
+  "show": "It hasn't been shown to prevent mistakes yet. The bottle label always comes first.",
   "seconds": 10
  },
  {
   "id": "end",
-  "show": "",
+  "show": "Free, no account, and your list stays on your device.",
   "seconds": 6
  }
 ]

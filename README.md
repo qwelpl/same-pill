@@ -24,7 +24,7 @@ It isn't one unlucky pair. I lined up every maker of the 2.5 mg methotrexate tab
 
 ## The whole list
 
-Other pills look alike too. On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. Counting only pills of the same size in whole millimeters, it is 14%. Same Pill found a mark for 97.6% of those pills, and a second program that shares no code with it found none of those marks on the other pill.
+Other pills look alike too. On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. Counting only pills of the same size in whole millimeters, it is 14%. Same Pill found a mark for 97.6% of those pills. I had changed the solver after first seeing those lists, so at the end I froze it and ran it once on 2,689 people from older surveys. There it was 98.1%. A second program that shares no code with it found none of the marks on the other pill.
 
 The survey doesn't say the strength or the maker, so I draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%. The 39% comes from a rerun after I fixed the solver, and [TESTS.md](TESTS.md) has the first run too.
 
@@ -42,7 +42,7 @@ Try it at https://same-pill.vercel.app. It is not medical advice.
 
 ![A real weekly methotrexate tablet beside a real daily folic acid tablet, both round and yellow](web/real/methotrexate-folic-acid.jpg)
 
-Weekly methotrexate on the left, daily folic acid on the right, at the same scale. Photos courtesy of the U.S. National Library of Medicine.
+Weekly methotrexate on the left, daily folic acid on the right, at the same scale. By the ruler in the photo they are about 6.4 and 7.4 mm, so 1 mm apart. Photos courtesy of the U.S. National Library of Medicine.
 
 Same Pill draws pills from written records, so I checked it against that library's photos of 195 real pills. An AI model wrote down what it saw without being told the medicine or the mark. The circled mark was there on 188 of the 195, and it was never on the look-alike in 1,570 pairings. [TESTS.md](TESTS.md) lists every miss. One of them was a real fault, which I fixed.
 
@@ -99,7 +99,7 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 | Pairs reported to FDA as confusing to look at that are look-alikes here, against the same medicines shuffled | 15.4% against 7.7% |
 | Look-alike mixes of those reported pairs with a safe mark on both pills, where I was aiming for 95% | 93.8% |
 | Marks that turned out to be on the look-alike too, checked by a second program | 0 |
-| Look-alike pills given a mark, after changes made since the first held-out run gave 98.6% | 97.6% |
+| Look-alike pills given a mark, in one clean run on lists nothing had used | 98.1% |
 | The first mark on a pill, if you just use that, is also on the look-alike or one misread letter away | 13.3% |
 | Real pills where the circled mark could be read, from photos of 195 pills | 96.4% |
 | Real look-alikes that also had the mark, in 1,570 pairings | 0 |

@@ -280,3 +280,7 @@ The misses are mixes where no mark can be trusted. The worst real one is ibuprof
 Written on 2026-12-28 before running it. The solver changed after its first held-out run, so the 97.6% isn't a clean score. The code in `web/lib/tell.js` is now frozen at commit 98fb2e6, and I run it once on the 1999 to 2004 surveys, which nothing here has used. People aged 65 and over on two or more prescriptions, 20 draws each, seed 1, the same as before. Those lists are old, so some medicines have left the market and won't match a pill.
 
 Pass marks. 95% or more of look-alike pills get a mark, and the second program rejects none.
+
+### Results
+
+Passed. 2,689 people had at least two medicines that match a pill, and 80% of the medicines on all the lists matched one. 98.1% of the look-alike pills got a mark, over 29,631 distinct cases, and the second program rejected none. On these older lists 30.8% of people had look-alike pills within 2 mm, 23.2% within 1 mm and 10.6% at the same size.

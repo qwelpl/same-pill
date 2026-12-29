@@ -46,7 +46,7 @@ const sample = () => SAMPLE.map(pick)
 if (trying) box = sample()
 
 const SHORT = { asprin: 'aspirin', hctz: 'hydrochlorothiazide', asa: 'aspirin', apap: 'acetaminophen', tmp: 'trimethoprim', smx: 'sulfamethoxazole', ntg: 'nitroglycerin' }
-const SHOP = /^(folic acid [48]00|asprin|acetaminophen|ibuprofen|naproxen|loratadine|cetirizine|fexofenadine|diphenhydramine|famotidine|omeprazole|loperamide|guaifenesin|docusate|bisacodyl|tylenol|advil|motrin|aleve|aspirin|bayer|excedrin|benadryl|claritin|zyrtec|allegra|vitamin|calcium|iron|melatonin|tums|pepto|imodium|sudafed|mucinex|dulcolax|colace|senna|fish oil|magnesium)\b/i
+const SHOP = /^(folic acid|folate|asprin|acetaminophen|ibuprofen|naproxen|loratadine|cetirizine|fexofenadine|diphenhydramine|famotidine|omeprazole|loperamide|guaifenesin|docusate|bisacodyl|tylenol|advil|motrin|aleve|aspirin|bayer|excedrin|benadryl|claritin|zyrtec|allegra|vitamin|calcium|iron|melatonin|tums|pepto|imodium|sudafed|mucinex|dulcolax|colace|senna|fish oil|magnesium)\b/i
 // Brands people still say that are gone from the records, or listed only under the generic name.
 const OLD = { coumadin: 'warfarin', buspar: 'buspirone', zantac: 'ranitidine', lamisil: 'terbinafine', lasix: 'furosemide', zestril: 'lisinopril', prinivil: 'lisinopril', norvasc: 'amlodipine', glucophage: 'metformin', zocor: 'simvastatin', desyrel: 'trazodone', flexeril: 'cyclobenzaprine', deltasone: 'prednisone', tenormin: 'atenolol', vicodin: 'hydrocodone', ultram: 'tramadol', catapres: 'clonidine', prilosec: 'omeprazole', pepcid: 'famotidine', mobic: 'meloxicam' }
 const SHOT = /^(insulin|lantus|basaglar|humalog|novolog|tresiba|ozempic|wegovy|trulicity|mounjaro|zepbound|albuterol|ventolin|advair|symbicort|spiriva|latanoprost|timolol)/i
@@ -91,7 +91,7 @@ function picker(input, list, pick) {
     at = -1
     const stamped = byStamp(input.value, pills)
     const mixed = stamped.some(p => !sameMedicine(p, stamped[0]) && p.base !== stamped[0].base)
-    const shop = SHOP.test(input.value.trim()) ? '<li class="warn">Shop-bought versions aren\'t in these records, so this can\'t check them.</li>' : ''
+    const shop = SHOP.test(input.value.trim()) ? '<li class="warn">Shop-bought versions aren\'t in these records, so this can\'t check them. Ask the pharmacist to look at them next to your other pills.</li>' : ''
     list.innerHTML = shop + (guessed && hits.length ? '<li class="warn"><b>No exact match. Did you mean one of these?</b> ' + (new Set(hits.map(p => p.base)).size > 1 ? 'They are different medicines, so go' : 'Go') + ' by the name on the bottle.</li>' : '') + (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
       hits.map((p, i) => `<li role="option" data-i="${i}">${draw(p, { scale: Math.min(6, 80 / (p.mm * 2.4)) })}<span>${esc(title(p))}<small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</small></span></li>`).join('') +
       (every.length > hits.length && !guessed ? `<li class="warn"><button class="link" data-more>Show ${every.length > 60 ? 60 : `all ${every.length}`}</button></li>` : '') +

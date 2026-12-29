@@ -68,7 +68,7 @@ I don't know how many mistakes this prevents. Nobody has tested that.
 |---|---|
 | Mixes of makers where weekly methotrexate and daily folic acid look alike | 62% |
 | Marks that turned out to be on the look-alike too, checked by a second program | 0 |
-| Look-alike pills given a mark | 97.6% |
+| Look-alike pills given a mark, after changes made since the first held-out run gave 98.6% | 97.6% |
 | The first mark on a pill, if you just use that, is also on the look-alike or one misread letter away | 13.3% |
 | People with look-alikes after the pharmacy step, simulated | 37% down to 23% |
 
@@ -93,7 +93,8 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 
 - The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
 - Grandma's pills were picked to show the problem. Methotrexate from Teva, the most common maker, is oval and doesn't look like folic acid.
-- Prescription pills only. Aspirin, Tylenol and store-bought vitamins aren't covered.
+- Nobody in the survey lists takes methotrexate and folic acid together, so I can't say how many people have this pair.
+- Prescription pills only. Aspirin, Tylenol and store-bought vitamins, folic acid included, aren't covered.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
 - It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones I read.
 - A pharmacist should settle any doubt. Keep taking your medicine while you ask.

@@ -182,6 +182,8 @@ const notDaily = p => /METHOTREXATE/.test(p.base) ? 'ONCE A WEEK for arthritis o
   : /^(RISEDRON|IBANDRON)/.test(p.base) && p.amounts.includes(150) ? 'Usually ONCE A MONTH, not every day. Check your label.' : ''
 // What each pill is for, in the person's own words. It never leaves the device.
 const uses = JSON.parse(localStorage.uses ?? '{}')
+// When each one is taken, copied from the bottle. Only on the card if the person asks for it.
+const times = JSON.parse(localStorage.times ?? '{}')
 const stampOf = p => p.imprint.split(';')
 
 function render() {
@@ -230,11 +232,11 @@ function render() {
   $('card').hidden = box.length < 2
   $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2>
     <p class="first">Something new or unfamiliar? Ask the pharmacist before it goes in the weekly pill box.</p>
-    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(16, 250 / (Math.max(...box.map(q => q.mm)) * 2.4)) })}</td><td><b>${esc(title(p))}</b><label class="use">For <input data-use="${esc(p.key)}" value="${esc(uses[p.key] ?? '')}" aria-label="What ${esc(title(p))} is for"></label>${p.own ? '<small>Typed in by hand</small>' : ''}${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : `Stamped <span class="mark">${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</span>`}</td></tr>` }).join('')}</table>
+    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(16, 250 / (Math.max(...box.map(q => q.mm)) * 2.4)) })}</td><td><b>${esc(title(p))}</b><label class="use">For <input data-use="${esc(p.key)}" value="${esc(uses[p.key] ?? '')}" aria-label="What ${esc(title(p))} is for"></label>${localStorage.timed ? `<label class="use when">${notDaily(p) ? 'Day and time' : 'Time'} <input data-time="${esc(p.key)}" value="${esc(times[p.key] ?? '')}" aria-label="When ${esc(title(p))} is taken"></label>` : ''}${p.own ? '<small>Typed in by hand</small>' : ''}${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : `Stamped <span class="mark">${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</span>`}</td></tr>` }).join('')}</table>
     <p><b>Go by the bottle label first.</b> These are drawings, and the mark is a second check. If a pill looks different or the stamp is unclear, hold that dose and call the pharmacy right away. Keep taking your others.</p>
     <p><b>After every refill, check the stamps again.</b> If one changed, call the pharmacy, then make a new card.</p>
     <p class="fine">Made ${new Date().toLocaleDateString()} from public records. Not medical advice. Nobody has checked these medicines for safety.</p>
-    <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
+    <div class="noprint"><label class="tick"><input type="checkbox" id="timed"${localStorage.timed ? ' checked' : ''}> Add a line for the time each one is taken. Copy it from the bottle label</label><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
 }
 
 const SIZES = ['1', '1.25', '1.5']
@@ -283,11 +285,21 @@ function open(tab) {
   scrollTo(0, 0)
 }
 document.addEventListener('input', e => {
-  if (!e.target.dataset.use) return
-  uses[e.target.dataset.use] = e.target.value
-  localStorage.uses = JSON.stringify(uses)
+  const { use, time } = e.target.dataset
+  if (use) { uses[use] = e.target.value; localStorage.uses = JSON.stringify(uses) }
+  if (time) { times[time] = e.target.value; localStorage.times = JSON.stringify(times) }
 })
-document.addEventListener('change', e => { if (e.target.id === 'held') $('print').disabled = !e.target.checked })
+document.addEventListener('change', e => {
+  if (e.target.id === 'held') $('print').disabled = !e.target.checked
+  if (e.target.id === 'timed') {
+    const held = $('held').checked
+    localStorage.timed = e.target.checked ? '1' : ''
+    render()
+    $('held').checked = held
+    $('print').disabled = !held
+    $('timed').focus()
+  }
+})
 picker($('find'), $('hits'), p => {
   if (trying) { trying = false; box = [] }
   if (!box.includes(p)) box.push(p)

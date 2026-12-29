@@ -8,7 +8,7 @@ No. This is methotrexate, her arthritis pill, and she takes it once a week. Taki
 
 ![The two yellow pills side by side with C7 circled on methotrexate and C3 circled on folic acid](shots/answer.png)
 
-Same Pill compares all the pills one person takes, finds the ones that look alike, and circles the one mark to check on each. For methotrexate it also says to take it once a week unless the label says otherwise, and to keep it in its own bottle, out of the daily pill box. Both lines go on the printed card.
+Same Pill compares all the pills one person takes, finds the ones that look alike, and circles the one mark to check on each. For methotrexate it also says to take it once a week unless the label says otherwise, and to keep it in its own bottle, out of the daily pill box. Both lines go on the printed card. You can also add a line for the time each pill is taken, copied from the bottle label. A weekly pill asks for the day too.
 
 ![Four pills in two look-alike pairs, each with its mark circled, and a warning that methotrexate is taken once a week](shots/box.png)
 
@@ -115,7 +115,7 @@ node bench/page.mjs http://localhost:8000/
 node bench/access.mjs http://localhost:8000/
 ```
 
-`bench/access.mjs` walks every screen with only the keyboard and checks that each button has a name and every word has enough contrast to read. `bench/page.mjs` clicks through the real page, including on a phone with the largest text. Both need playwright-core and Chrome.
+`bench/access.mjs` walks every screen and the card with only the keyboard and checks that each button has a name and every word has enough contrast to read. `bench/page.mjs` clicks through the real page, including on a phone with the largest text. Both need playwright-core and Chrome.
 
 ## Related work
 
@@ -139,7 +139,7 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 - A pharmacist gave feedback, but nobody has checked the tool's accuracy or measured how many mistakes it prevents.
 - The photo check used clear library photos from the 2010s and an AI reader. No person has tried it with worn pills in their hand.
 - The records may be late or have gaps, so a real pill can be missing.
-- A pharmacist should settle any doubt. If a pill looks different or its stamp is unclear, hold that dose and call the pharmacy. Don't stop a medicine because of this page.
+- A pharmacist should settle any doubt. If a pill looks different or its stamp is unclear, hold that dose and call the pharmacy right away. Keep taking your others. Don't stop a medicine because of this page.
 
 ## Sources
 

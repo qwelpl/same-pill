@@ -2,32 +2,18 @@ import { distance, lookalikes, shapeClass } from './lib/tell.js'
 import { byStamp, check, sameMedicine } from './lib/refill.js'
 import { fixed, OPIOID, oneRequest } from './lib/swap.js'
 import { choose, clashes, makers, sameFace, twins } from './lib/shelf.js'
+import { SPEED, unpack } from './lib/records.js'
 import { words } from './lib/words.js'
 import { draw } from './lib/draw.js'
 
 const $ = id => document.getElementById(id)
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
 const SAMPLE = ['AN;514|SPIRONOLACTONE', 'HH210|DONEPEZIL', '97|PANTOPRAZOLE', '20|ATORVASTATIN'], THIRD = 'AN;361|FOLIC ACID'
-const SPEED = { ER: 'extended release', DR: 'delayed release', ODT: 'dissolving or chewable' }
+
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
 
 const raw = await fetch('pills.json').then(r => r.json())
-const pills = raw.setid.map((_, i) => {
-  const p = {}
-  for (const k in raw) {
-    if (k === 'made') continue
-    const c = raw[k]
-    const v = c.words ? c.rows[i] : c[i]
-    p[k] = !c.words ? v : Array.isArray(v) ? v.map(n => c.words[n]) : c.words[v]
-  }
-  p.size = p.mm
-  p.repack = !!p.repack
-  p.amounts = (p.dose.match(/[\d.]+(?= (?:mg|ug|g|meq)\b)/g) ?? []).map(Number).flatMap(n => n < 1 ? [n, Math.round(n * 1000)] : [n])
-  p.marks = p.imprint.toLowerCase().split(';')
-  p.clash = !!p.clash
-  p.key = p.imprint + '|' + p.base + '|' + p.setid
-  p.words = [p.name, p.brand, p.dose, ...p.makers, SPEED[p.rel] ?? '', p.like, p.like.split(' ').pop(), p.imprint.replaceAll(';', ' '), p.imprint.replaceAll(';', '')].join(' ').toLowerCase().replace(/\bug\b/g, 'mcg')
-  return p
-})
+const pills = unpack(raw)
 const byUse = [...pills].sort((a, b) => b.rx - a.rx)
 const day = `${raw.made.slice(0, 4)}-${raw.made.slice(4, 6)}-${raw.made.slice(6, 8)}`
 $('made').textContent = `${pills.length.toLocaleString()} prescription pills, from US records on ${day}`
@@ -154,7 +140,6 @@ function moved(found) {
   return { added, out }
 }
 const stampOf = p => p.imprint.split(';')
-const COUNT = ['', '', 'two', 'three', 'four', 'five', 'six']
 
 function render() {
   counter()
@@ -188,7 +173,7 @@ function render() {
   }
 
   $('card').hidden = box.length < 2
-  $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. Make a new card whenever a medicine is added, dropped or looks different. Shop-bought pills and vitamins aren't checked.</p>
+  $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2><p>Made ${new Date().toLocaleDateString()}. Make a new card whenever a medicine is added, dropped or looks different. Pills and vitamins bought without a prescription aren't checked.</p>
     <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><small>${esc(extra(p))}</small></td><td>${f ? cue(f) : 'No look-alike found among the pills on this card'}</td></tr>` }).join('')}</table>
     <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
 }
@@ -204,7 +189,9 @@ size(SIZES.includes(localStorage.size) ? localStorage.size : '1')
 document.addEventListener('click', e => {
   const t = e.target
   if (t.dataset.drop) { box.splice(+t.dataset.drop, 1); render() }
-  if (t.closest('[data-guess]')) guess(1, +t.closest('[data-guess]').dataset.guess)
+  const picked = +t.closest('[data-guess]')?.dataset.guess
+  // The first wrong pick moves on to the answer. After that it asks again.
+  if (picked) picked > 0 ? guess(picked) : guess(picked === -1 ? 1 : -picked - 1, true)
   if (t.dataset.step) guess(+t.dataset.step)
   if (t.closest('[data-big]')) {
     const p = box[t.closest('[data-big]').dataset.big]
@@ -291,26 +278,38 @@ document.addEventListener('change', e => {
 // The opening uses the same records and the same rules as the rest of the page.
 // Each of these has all its letters on one side, read on its label.
 const record = (stamp, setid, more) => ({ ...pills.find(p => p.imprint === stamp && p.setid === setid), ...more })
-const HEART = record('AN;514', '951b8948-dc0f-4aef-9910-82c252de936d', { use: 'heart failure' })
+const HEART = record('AN;514', '951b8948-dc0f-4aef-9910-82c252de936d', { use: 'heart' })
 const MEMORY = record('HH210', '042a59ea-131a-4806-b0f4-2f791d4414e2', { use: 'memory' })
 const FOLIC = record('AN;361', 'fd85395e-6a0b-4072-a80b-36095c0c6dd6', { use: 'vitamin', score: 1 })
-const OTHER = record('661', '99bbc053-0e41-4b4d-979a-db610908f2de', { use: 'heart failure' })
+const OTHER = record('661', '99bbc053-0e41-4b4d-979a-db610908f2de', { use: 'heart' })
+const STOMACH = record('97', '9c983da1-a8e0-479e-8816-5d5668ea242e', { use: 'stomach acid' })
+const LIPIDS = record('20', 'd0a0feb6-84f0-4693-a11f-eb4f7ae0a87d', { use: 'cholesterol' })
+const HEART2 = record('SP;IT;50', '768563dc-a619-44dc-b97f-1a7e71fd56a0', { use: 'heart' })
+const STOMACH2 = record('I;52', '7418f358-f536-4de6-adf0-562b4373f2e3', { use: 'stomach acid' })
+const pairs = lay => `${COUNT[clashes(lay)]} look-alike pair${clashes(lay) === 1 ? '' : 's'}`
+const ALL = [HEART, MEMORY, FOLIC, STOMACH, LIPIDS], ONE = ALL.with(0, OTHER), BEST = ALL.with(0, HEART2).with(3, STOMACH2)
 const STEPS = [
-  { head: 'Which one is the heart pill?', say: 'Tap the one you would take.', lay: [HEART, MEMORY] },
-  { head: 'Only the stamp tells you.', say: 'Both are round and yellow, and close to the same size. Look for AN and you have the heart pill.', lay: [HEART, MEMORY], next: 'Add a third pill' },
-  { head: 'Now AN doesn\'t work.', say: 'The folic acid says AN too, so the mark to look for is 514. Looking up one pill at a time can\'t tell you that. Same Pill compares all of them.', lay: [HEART, MEMORY, FOLIC], next: 'Is there a better way?' },
-  { head: 'Pick a different maker.', say: 'This is the same heart medicine from another maker. FDA rates the two as interchangeable. Same Pill finds swaps like this for the pharmacy.', lay: [OTHER, MEMORY, FOLIC] }
+  { head: 'Grandma takes both. Which one is for her heart?', say: 'Tap your guess. The other pill is for memory. Mix them up, and she misses one and takes the other twice. Same Pill shows which letters to check.', lay: [HEART, MEMORY], guess: true },
+  { head: 'Lucky guess?', wrong: 'That\'s her memory pill.', say: 'A pressed-in stamp is hard to see, and it never says what the pill is for. So Same Pill picks the one mark to look for. Her heart pill says AN.', lay: [HEART, MEMORY], next: 'Let me try again' },
+  { head: 'Which one is it now?', wrong: 'Not that one. Look for AN.', say: 'Her heart pill says AN.', lay: [MEMORY, HEART], guess: true },
+  { head: 'You got it.', say: 'That is what Same Pill does. It compares all of someone\'s pills and shows the one mark to check on each.', lay: [MEMORY, HEART] },
+  { head: 'Now AN doesn\'t work.', say: 'Her new prescription vitamin says AN too, so the mark to look for is 514. Looking up one pill can\'t tell you that. You have to compare them all.', lay: [HEART, MEMORY, FOLIC], next: 'Could they just look different?' },
+  { head: 'White makes a new mix-up.', say: `Another maker sells her heart pill in white, but she takes two white pills too. Her list has ${pairs(ALL)}, and this swap still leaves ${COUNT[clashes(ONE)]}.`, lay: ONE, next: 'Check her whole list' },
+  { head: 'Compare all of them.', say: `Same Pill tries every mix of makers a pharmacy has in stock. These two swaps leave ${pairs(BEST)}. FDA rates both as interchangeable.`, lay: BEST }
 ]
-function guess(step = 0, picked) {
-  const { head, say, lay, next } = STEPS[step]
-  const found = step ? lookalikes(lay) : []
-  $('home').innerHTML = `<h2>${picked ? 'That one is for memory.' : head}</h2>
-    <div class="lay${lay.length > 2 ? ' three' : ''}">${lay.map((p, i) => {
+function guess(step = 0, missed) {
+  const { head, wrong, say, lay, next, guess: ask } = STEPS[step]
+  const found = ask ? [] : lookalikes(lay)
+  const more = next ? `<button class="main" data-step="${step + 1}">${next}</button>`
+    : ask ? '<button class="link" data-tab="box">Check your own pills</button>'
+    : `<button class="main" data-tab="box">Check my pills</button><button class="link" ${STEPS[step + 1] ? `data-step="${step + 1}">What if she adds a pill?` : 'data-tab="counter">I work at a pharmacy'}</button>`
+  $('home').innerHTML = `<h2>${missed ? wrong : head}</h2>
+    <div class="lay${lay.length > 3 ? ' five' : lay.length > 2 ? ' three' : ''}${step ? '' : ' faint'}">${lay.map(p => {
       const pill = draw(p, { circle: found.find(f => f.pill === p)?.tell?.show ?? [] })
-      if (!step) return `<button data-guess="${i}" aria-label="The pill stamped ${p.imprint.replace(';', ' ')}">${pill}</button>`
-      return `<div class="${step > 1 && !STEPS[step - 1].lay.includes(p) ? 'new' : ''}">${pill}<div class="tag"><b>${esc(generic(p).split(' ').slice(0, p === FOLIC ? 2 : 1).join(' ').replace(/^./, c => c.toUpperCase()))}</b>${p.use}</div></div>`
+      if (ask) return `<button data-guess="${p === HEART ? step + 1 : -step - 1}" aria-label="The pill stamped ${p.imprint.replace(';', ' ')}">${pill}</button>`
+      return `<div class="${step > 3 && !STEPS[step - 1].lay.includes(p) ? 'new' : ''}">${pill}<div class="tag"><b>${esc(generic(p).split(' ').slice(0, p === FOLIC ? 2 : 1).join(' ').replace(/^./, c => c.toUpperCase()))}</b>${p.use}</div></div>`
     }).join('')}</div>
-    <div class="said"><p>${say}</p><div class="go">${next ? `<button class="main" data-step="${step + 1}">${next}</button>` : step ? '<button class="main" data-tab="box">Check my pills</button><button class="link" data-tab="counter">I work at a pharmacy</button>' : '<button class="link" data-tab="box">Skip to my pills</button>'}</div></div>`
+    <div class="said"><p>${say}</p><div class="go">${more}</div></div>`
 }
 open(box.length ? 'box' : 'home')
 

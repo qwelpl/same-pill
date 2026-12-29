@@ -228,3 +228,19 @@ All three are round and yellow. Both pass marks were met, though only one of the
 The Trivia one is worth knowing about. It is 1 mm smaller than most methotrexate, where the prescription vitamins are 2 mm bigger, so size doesn't help. It also has no stamp. The page used to say "The stamp can't settle this one" beside it, which wasn't much help when the methotrexate does have a mark. Now it says the vitamin has no letters and names the ones on the other pill.
 
 Shop vitamins don't have to be on DailyMed and most aren't, so I can't say how common any of this is. `node bench/shop.js` runs it.
+
+## Do real mix-ups happen between pills this calls look-alikes?
+
+Written on 2026-12-28 before looking at which medicines were reported together. I had already counted the reports and seen the yearly totals and the medicines named most often.
+
+Everything above checks records against records or photos. This one asks if "look alike" here means anything for real people. FDA collects reports from patients, pharmacists and doctors, and some are filed under "product appearance confusion".
+
+I take every US report with that term where exactly two different medicines are listed as suspects and both are pills in Same Pill's records. Each pair of medicines counts once. A pair's score is the chance that the two look alike by the rule used everywhere else, same color and shape and within 2 mm, if the makers and strengths are drawn by how often Medicaid paid for each one in 2025.
+
+To compare, I shuffle which medicine goes with which, 10,000 times, among the same reported medicines. So a medicine that is common, or white and round, counts the same on both sides.
+
+Pass mark. The mean score of the reported pairs is higher than at least 95% of the shuffles. With fewer than 20 pairs I'll say it is too small to mean much.
+
+I also report the same thing with a 1 mm limit, and with color and shape only. As a second, larger set I take US reports of a wrong product or wrong drug given, leaving out any that mention confusing names, scored the same way.
+
+These reports are sent in by choice. They don't prove what caused a mistake or show how common one is, and they don't say which maker's pill it was.

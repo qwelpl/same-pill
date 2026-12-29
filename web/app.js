@@ -161,10 +161,15 @@ function render() {
       <div class="tag"><b>${esc(plain(p))}</b>${esc(strength(p))}</div>${f ? `<div class="cue">${cue(f)}</div>` : ''}</div>`
   }
   const alone = box.filter(p => !found.some(f => f.pill === p))
+  // A 50 stamped on one pill can be the strength of another.
+  const dose = found.flatMap(f => (f.tell?.marks ?? []).filter(m => /^\d+$/.test(m) && !f.pill.amounts.includes(+m))
+    .flatMap(m => box.filter(q => q !== f.pill && q.amounts.includes(+m)).slice(0, 1).map(q => `The ${m} on ${plain(f.pill).toLowerCase()} is only a stamp. ${plain(q)} is the one that is ${strength(q)}.`)))
   const near = sizeOnly(box), tint = both(box, nearColor)
   $('groups').innerHTML = !box.length ? '' : `${change.out.length ? `<p class="careful"><b>${esc(change.out.map(o => o.say).join(' '))}</b></p>` : ''}
     <div class="spread">${sets.map(g => `<section class="group" style="--n:${g.length}"><h3>These ${COUNT[g.length] ?? g.length} look alike</h3><div>${g.map(f => lay(f.pill, f)).join('')}</div></section>`).join('')}
     ${alone.length ? `<section class="group alone" style="--n:${alone.length}"><h3>${sets.length ? 'The rest' : alone.length < 2 ? 'Add another pill to compare' : 'No two match in color, shape and size'}</h3><div>${alone.map(p => lay(p)).join('')}</div></section>` : ''}</div>
+    ${sets.length && !trying ? '<p class="after">Check that each drawing matches your pill. Another maker\'s pill has other letters.</p>' : ''}
+    ${dose.length ? `<p class="careful"><b>A stamp is not a dose.</b> ${esc(dose.join(' '))}</p>` : ''}
     ${tint.length ? `<p class="careful"><b>Close in color.</b> ${esc(tint.join('. '))}. In poor light these can look the same, so check the stamp too.</p>` : ''}
     ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}. Check the stamp too.</p>` : ''}
     ${found.filter(f => OPIOID.test(f.pill.base)).map(f => `<p class="careful"><b>${esc(plain(f.pill))} is an opioid.</b> Keep it in its own bottle, locked up and away from the daily pills.</p>`).join('')}
@@ -253,11 +258,11 @@ const first10 = await fetch('stock.json').then(r => r.json())
 $('stocklist').innerHTML = `<p>These ten changes helped the most in our simulation. People with look-alikes went from ${first10.before}% to ${first10.after}%.</p>
   <table>${first10.changes.map(([a, b]) => [pills[a], pills[b]]).map(([a, b]) => `<tr><td><b>${esc(title(b))}</b>${SPEED[b.rel] ? `<small>${SPEED[b.rel]}</small>` : ''}</td><td>${draw(a, { scale: Math.min(5, 100 / (a.mm * 2.2)) })}<small>${esc(maker(a))}</small></td><td>to</td><td>${draw(b, { scale: Math.min(5, 100 / (b.mm * 2.2)) })}<small>${esc(maker(b))}</small></td></tr>`).join('')}</table>`
 
-// What is on the shelf, by medicine. Starts with the two makers people are given most, plus the one this person has.
+// What is on the shelf, by medicine. Starts with every usual maker, so it agrees with what My pills suggests asking for.
 const stock = new Map()
 const shelfFor = p => {
   const all = makers(p, byUse), options = [...new Set([p, ...all])].slice(0, 7), key = options.map(q => q.key).sort().join()
-  if (!stock.has(key)) stock.set(key, new Set([p, ...all.slice(0, 3)]))
+  if (!stock.has(key)) stock.set(key, new Set(options))
   return { options: options.sort((a, b) => b.rx - a.rx), have: stock.get(key) }
 }
 let shown = []
@@ -272,7 +277,7 @@ function counter() {
   const pairs = n => n === 0 ? 'No look-alikes' : `${n} look-alike ${n === 1 ? 'pair' : 'pairs'}`
   const changed = picks.map((p, i) => [p, box[i]]).filter(([p, q]) => p !== q)
   $('fill').innerHTML = `<div class="turn"><section><h3>${pairs(was)} now</h3>${row(box)}</section>
-    <section><h3>${now < was ? `${pairs(now)} this way` : was ? 'Nothing in stock improves this' : 'Nothing to change'}</h3>${row(picks)}</section></div>
+    <section><h3>${now < was ? `${pairs(now)} this way` : changed.length ? 'With what you have' : was ? 'Nothing in stock improves this' : 'Nothing to change'}</h3>${changed.length ? row(picks) : ''}</section></div>
     ${near.length ? `<p class="careful"><b>Only size tells these apart.</b> ${esc(near.join('. '))}.</p>` : ''}
     <p>You make the final call. ${changed.length ? 'Tell the person the look will change. ' : ''}Coverage, allergies and interactions aren't checked.</p>`
   $('shelf').hidden = false
@@ -300,7 +305,7 @@ const STOMACH2 = record('I;52', '7418f358-f536-4de6-adf0-562b4373f2e3', { use: '
 const pairs = lay => `${COUNT[clashes(lay)]} look-alike pair${clashes(lay) === 1 ? '' : 's'}`
 const ALL = [HEART, MEMORY, FOLIC, STOMACH, LIPIDS], ONE = ALL.with(0, OTHER), BEST = ALL.with(0, HEART2).with(3, STOMACH2)
 const STEPS = [
-  { head: 'Grandma takes both. Which one is for her heart?', say: 'Tap your guess. The other pill is for memory. Mix them up, and she misses one and takes the other twice. Same Pill shows which letters to check.', lay: [HEART, MEMORY], guess: true },
+  { head: 'Grandma takes both. Which one is for her heart?', say: 'Tap your guess. The other pill is for memory. Mix them up, and she could miss one and take the other twice. Same Pill shows which letters to check.', lay: [HEART, MEMORY], guess: true },
   { head: 'Lucky guess?', wrong: 'That\'s her memory pill.', say: 'A pressed-in stamp is hard to see, and it never says what the pill is for. So Same Pill picks the one mark to look for. Her heart pill says 514.', lay: [HEART, MEMORY], next: 'Let me try again' },
   { head: 'Which one is it now?', wrong: 'Not that one. Look for 514.', say: 'Her heart pill says 514.', lay: [MEMORY, HEART], guess: true },
   { head: 'You got it.', say: 'That is what Same Pill does. It compares all of someone\'s pills and shows the one mark to check on each.', lay: [MEMORY, HEART] },

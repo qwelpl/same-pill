@@ -4,7 +4,7 @@
 
 ![Two yellow round pills side by side, one faintly stamped AN 514 and one HH210](shots/open.png)
 
-The other one is for memory. Mix them up, and she misses one and takes the other twice. Same Pill compares all the pills one person takes and circles the one mark to check on each.
+The other one is for memory. Mix them up, and she could miss one and take the other twice. Same Pill compares all the pills one person takes and circles the one mark to check on each.
 
 ![The same two pills with 514 circled on the heart pill and HH210 circled on the memory pill](shots/answer.png)
 
@@ -20,7 +20,7 @@ A pharmacy can stop the mix-up before the bottle is filled, by picking a maker w
 
 I picked this list to show the problem clearly. With the five most common makers it would start at two pairs, not four.
 
-In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Checking the whole list first brought that to 23%. The gain comes from comparing the pills with each other more than from the search itself, since a simpler version that changes one medicine at a time until nothing helps gets to 24%. The strength and the maker of each medicine are drawn at random, because the survey doesn't record them. If size doesn't count and only color and shape do, it goes from 52% to 42%.
+In a simulation on the medicine lists of 2,076 older adults, with two makers of each medicine in stock, 37% of people went home with look-alike pills. Checking the whole list first brought that to 23%. The gain comes from comparing the pills with each other more than from the search itself, since a simpler version that changes one medicine at a time until nothing helps gets to 24%. The strength and the maker of each medicine are drawn at random, because the survey doesn't record them. If size doesn't count and only color and shape do, it goes from 52% to 47%.
 
 Try it at https://same-pill.vercel.app. It is not medical advice and no pharmacist has reviewed it.
 
@@ -42,7 +42,7 @@ A mix-up between look-alikes has been recorded too. In 2005 [a case report in Th
 
 On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. That comes from a rerun after I fixed the solver, and [TESTS.md](TESTS.md) has the first run too. The survey doesn't say the strength or the maker, so I draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%.
 
-A changed look has a cost too. In [a study of 11,513 heart attack patients](https://doi.org/10.7326/M13-2381), people were more likely to stop a medicine after its pill changed color or shape. So Same Pill keeps the current maker unless a change removes a look-alike. In the simulation 21% of pills changed their look at a refill. That is fewer than the 28% with the most common maker, but more than the 18% when a pharmacy always keeps the same maker if it can.
+A changed look has a cost too. In [a study of 11,513 heart attack patients](https://doi.org/10.7326/M13-2381), people were more likely to stop a medicine after its pill changed color or shape. So Same Pill keeps the current maker unless a change removes a look-alike. In the simulation 18.5% of pills changed their look at a refill. When a pharmacy always keeps the same maker if it can, that is 17.9%, and with the most common maker it is 28.2%.
 
 I don't know how many mistakes this prevents. Nobody has tested that.
 

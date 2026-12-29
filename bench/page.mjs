@@ -114,6 +114,7 @@ for (const [name, stamp] of [['spironolactone 50 amneal', 'AN 514'], ['donepezil
   await page.locator('#hits li[data-i]', { hasText: `Stamped ${stamp}` }).first().click()
 }
 assert.match(await page.innerText('#groups'), /These three look alike[^]*514[^]*HH210[^]*361/)
+assert.match(await page.innerText('#groups'), /Check that each drawing matches your pill/)
 await page.click('[data-big="0"]')
 assert.match(await page.innerText('#big'), /Spironolactone 50 mg[^]*Stamped AN 514/)
 await page.click('#big .main')

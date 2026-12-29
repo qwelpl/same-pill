@@ -21,6 +21,12 @@ test('keeps the look someone knows when nothing is gained by changing it', () =>
   assert.deepEqual(choose([[a], [twin, b2]], [a, b2]).picks, [a, b2])
 })
 
+test('never changes a pill when only the size was close', () => {
+  const a = pill('A', 'WHITE', 'x', 8), b1 = pill('B', 'WHITE', 'x', 14), b2 = pill('B', 'BLUE', 'x', 14)
+  assert.deepEqual(choose([[a], [b1, b2]], [a, b1]).picks, [a, b1])
+  assert.deepEqual(choose([[a], [b1, b2]]).picks, [a, b2])
+})
+
 test('finds as few look-alikes as trying every combination', () => {
   let s = 7
   const r = n => (s = s * 48271 % 2147483647) % n

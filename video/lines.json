@@ -7,8 +7,8 @@
  },
  {
   "id": "wrong",
-  "say": "That's her memory pill. Mix them up, and she misses one and takes the other twice.",
-  "show": "That's her memory pill. Mix them up, and she misses one and takes the other twice.",
+  "say": "That's her memory pill. Mix them up, and she could miss one and take the other twice.",
+  "show": "That's her memory pill. Mix them up, and she could miss one and take the other twice.",
   "seconds": 6
  },
  {
@@ -63,7 +63,7 @@
   "id": "counter",
   "say": "So Same Pill checks her whole list. Two swaps take her from four look-alike pairs to one.",
   "show": "So Same Pill checks her whole list. Two swaps take her from four look-alike pairs to one.",
-  "seconds": 6.5
+  "seconds": 8
  },
  {
   "id": "sim",

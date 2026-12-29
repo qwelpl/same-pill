@@ -32,13 +32,13 @@ export function makers(pill, pills) {
 
 // choices[i] is what the pharmacy has for medicine i, in the order it would normally reach for them.
 // before[i] is what the person had last time, if anything.
-// Fewest look-alike pairs first. After that it would rather have a different color or shape than only a
-// different size, then fewer pills that change their look or maker, then the pharmacy's own order.
+// Fewest look-alike pairs first, then as few pills as possible that change their look or maker, since a new
+// look makes some people stop a medicine. Only then does it avoid pairs that differ just in size.
 export function choose(choices, before = []) {
   const usual = choices.map((c, i) => c.includes(before[i]) ? before[i] : c[0])
   const free = choices.map((c, i) => fixed(c[0]) ? [usual[i]] : c)
-  const own = (p, i) => (before[i] && !sameLook(p, before[i]) ? 100 : 0) + (before[i] && p !== before[i] ? 20 : 0) + choices[i].indexOf(p)
-  const pair = (a, b) => [0, 150, 1e4][closeness(a, b)]
+  const own = (p, i) => (before[i] && !sameLook(p, before[i]) ? 100 : 0) + (before[i] && p !== before[i] ? 20 : 0) + choices[i].indexOf(p) / 100
+  const pair = (a, b) => [0, 1, 1e4][closeness(a, b)]
 
   // Try every combination, but drop a branch as soon as it can't beat the best one so far.
   // Medicines with one choice go first, so a clash with them is counted early.

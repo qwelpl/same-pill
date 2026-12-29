@@ -56,7 +56,7 @@
     <li>It isn't medical advice. Nobody has checked your medicines for safety here, and a match is not proof a pill is safe for you.</li>
     <li>The records may be late or have gaps, and pharmacies switch makers. A real pill may not show up, and only a pharmacist can settle one that doesn't.</li>
     <li>The pills are drawings made from written records. The real shape or color can be a little different.</li>
-    <li>Pills and vitamins bought without a prescription aren't here.</li>
+    <li>Pills and vitamins bought without a prescription aren't in the records. You can describe one yourself, and the comparison is only as good as what you type.</li>
     <li>It won't name a loose pill. If you don't know where a pill came from, don't take it.</li>
     <li>Letters may sit somewhere else on the real pill.</li>
     <li>If a pill looks different or its stamp is unclear, hold that dose and call the pharmacy that filled it right away. Don't stop a medicine because of this page.</li>
@@ -85,6 +85,17 @@
   <p>The methotrexate warning comes from <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=04a95db9-a124-4b97-bd71-1c37a6b3b0c8">its official label</a>. The mix-up with folic acid was reported by <a href="https://nabp.pharmacy/wp-content/uploads/2023/06/August-2021-Missouri-State-Newsletter.pdf">a US drug safety group in 2021</a>.</p>
   <p>Your list stays on this device.</p>
 </main>
+<dialog id="own" class="noprint" aria-labelledby="ownh"><form method="dialog">
+  <h2 id="ownh">Describe your pill</h2>
+  <label>Name and strength<input name="name" required pattern=".*[A-Za-z].*" autocomplete="off" placeholder="folic acid 400 mcg"></label>
+  <div class="two"><label>Color<select name="color" required><option value="">Pick one</option><option value="WHITE">White</option><option value="YELLOW">Yellow</option><option value="ORANGE">Orange</option><option value="PINK">Pink</option><option value="RED">Red</option><option value="PURPLE">Purple</option><option value="BLUE">Blue</option><option value="TURQUOISE">Turquoise</option><option value="GREEN">Green</option><option value="BROWN">Brown</option><option value="GRAY">Gray</option><option value="BLACK">Black</option></select></label>
+  <label>Second color, if any<select name="second"><option value="">None</option><option value="WHITE">White</option><option value="YELLOW">Yellow</option><option value="ORANGE">Orange</option><option value="PINK">Pink</option><option value="RED">Red</option><option value="PURPLE">Purple</option><option value="BLUE">Blue</option><option value="TURQUOISE">Turquoise</option><option value="GREEN">Green</option><option value="BROWN">Brown</option><option value="GRAY">Gray</option><option value="BLACK">Black</option></select></label></div>
+  <label>Shape<select name="shape" required><option value="">Pick one</option><option value="ROUND">Round</option><option value="OVAL">Long or oval tablet</option><option value="CAPSULE">Capsule</option><option value="SQUARE">Square</option><option value="TRIANGLE">Triangle</option><option value="DIAMOND">Diamond</option><option value="PENTAGON">Five sides</option><option value="HEXAGON">Six sides</option><option value="OCTAGON">Eight sides</option></select></label>
+  <div class="two"><label>Letters on one side<input name="one" autocomplete="off"></label>
+  <label>Letters on the other<input name="two" autocomplete="off"></label></div>
+  <label>Length in mm, if you can measure it<input name="mm" type="number" min="3" max="30" step="0.5"></label>
+  <button class="main">Add this pill</button> <button type="button" class="link" data-close>Cancel</button>
+</form></dialog>
 <dialog id="big" class="noprint" aria-label="Larger drawing"></dialog>
 <footer class="noprint"><button class="link" data-tab="about">Limits and sources</button><span id="made"></span></footer>
 </body>

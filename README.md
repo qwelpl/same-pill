@@ -20,7 +20,7 @@ It isn't one unlucky pair. I lined up every maker of the 2.5 mg methotrexate tab
 
 ## The whole list
 
-Other pills look alike too. On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. Same Pill found a mark for 97.6% of those pills, and a second program that shares no code with it found none of those marks on the other pill.
+Other pills look alike too. On the lists of 2,049 real people aged 65 and over who take two or more prescriptions, 39% had at least two pills with the same color and shape and within 2 mm in size. Counting only pills of the same size in whole millimeters, it is 14%. Same Pill found a mark for 97.6% of those pills, and a second program that shares no code with it found none of those marks on the other pill.
 
 The survey doesn't say the strength or the maker, so I draw those by how often Medicaid paid for each one in 2025. Seven other ways to draw them give 36% to 40%. The 39% comes from a rerun after I fixed the solver, and [TESTS.md](TESTS.md) has the first run too.
 
@@ -55,7 +55,7 @@ I emailed David Lee, PharmD, PhD, a geriatric pharmacist who runs [MyRxPro](http
 | A real pill may be missing from the records, because they can be late or have gaps and wholesalers switch makers. | The search says so under every list of results, and says to ask the pharmacist. |
 | Real pills can look different from the drawings. | Every page says the pills are drawings, and I checked the records against photos of real pills. |
 | A printed list can make someone think it was checked for safety. | The card says nobody has checked these medicines for safety. |
-| If a stamp is unclear or a refill looks different, hold the dose and call the pharmacy. | The page and the card both say that now. |
+| If a stamp is unclear or a refill looks different, hold the dose and call the pharmacy. | The page and the card both say that now, and the card says to check the stamps again after every refill. |
 | Put a prompt at the top of the card to ask before loading anything unfamiliar into the weekly pill box. | It is the first line on the card. |
 | Say what each pill treats, in large type, without clutter. | Each pill has a line for what it's for, the type is bigger, and the maker's name is gone. |
 
@@ -123,7 +123,7 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 - The pharmacy numbers come from a simulation. Real shelves, prices and refill dates are not in it.
 - Grandma's pills were picked to show the problem. Methotrexate from Teva, the most common maker, is oval and doesn't look like folic acid.
 - Nobody in the survey lists takes methotrexate and folic acid together, so I can't say how many people have this pair.
-- Prescription pills only. Aspirin, Tylenol and store-bought vitamins, folic acid included, aren't covered.
+- The records cover prescription pills only. You can describe a store-bought pill by its color, shape and letters and it gets compared with the rest, but that is only as good as what you type, and none of the test numbers include it. With no size given, it counts as a match at any size.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
 - It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones I read.
 - A pharmacist gave feedback, but nobody has checked the tool's accuracy or measured how many mistakes it prevents.

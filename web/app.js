@@ -4,6 +4,7 @@ import { fixed, OPIOID, oneRequest } from './lib/swap.js'
 import { choose, clashes, makers, sameFace, twins } from './lib/shelf.js'
 import { SPEED, unpack } from './lib/records.js'
 import { draw } from './lib/draw.js'
+import { own } from './lib/own.js'
 
 const $ = id => document.getElementById(id)
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
@@ -23,6 +24,7 @@ const strength = p => (p.dose.match(/ \+ /g) ?? []).length > 3 ? '' : p.base ===
 const written = p => (p.dose.match(/[\d.]+ (?:mg|ug|g|meq|\[iU\]|mL)\b(?:\/[\w.]+)?/g) ?? []).map(s => s.replace(/^(\.0\d*|\.\d+(?= mg$)) mg$/, (all, n) => +n < 0.1 || /THYROXINE/.test(p.base) ? `${+(n * 1000).toFixed(1)} mcg` : all).replace('ug', 'mcg').replace(/^\./, '0.')).join(' / ')
 const generic = p => p.name.toLowerCase().replace(/\s+/g, ' ').replace(/(,? (delayed release )?tablets?)?,? [\d.]+ ?mg\b.*$/, '')
 const plain = p => {
+  if (p.own) return p.name
   // Prenatal vitamins are filed under their whole ingredient list.
   if ((p.dose.match(/ \+ /g) ?? []).length > 3) return p.brand && p.brand.length < 40 ? p.brand : `${generic(p).split(/,| and /)[0].replace(/^./, c => c.toUpperCase())} and more`
   const s = generic(p)
@@ -30,7 +32,7 @@ const plain = p => {
   const short = /^(metoprolol|hydroxyzine|diclofenac|doxycycline)|,| and /.test(s) ? s : s.replace(/(?<=\w{4}) (hydrochloride|hcl|sodium|besylate|bisulfate|calcium|potassium|maleate|bitartrate|fumarate|mesylate|hydrobromide|oxalate|monohydrate)$/, '')
   return short[0].toUpperCase() + short.slice(1)
 }
-const title = p => `${plain(p)} ${strength(p)}`
+const title = p => `${plain(p)} ${strength(p)}`.trim()
 const maker = p => p.makers[0].replace(/ d\/b\/a.*|\(.*?\)/gi, '').replace(/,? (inc|llc|ltd|limited|corp|corporation|co|lp|l\.p|u\.s|usa|us)\b\.?/gi, '').replace(/[,.\s]+$/, '')
 const extra = p => {
   const brand = p.brand && !generic(p).includes(p.brand.toLowerCase().split(' ')[0]) ? p.brand : ''
@@ -39,7 +41,7 @@ const extra = p => {
 }
 
 let box = [], trying = location.hash === '#sample'
-try { box = JSON.parse(localStorage.box ?? '[]').map(k => pills.find(p => p.key === k)).filter(Boolean) } catch {}
+try { box = JSON.parse(localStorage.box ?? '[]').map(k => k.name ? own(k) : pills.find(p => p.key === k)).filter(Boolean) } catch {}
 
 const pick = s => byUse.find(p => s === p.imprint + '|' + p.base)
 const sample = () => SAMPLE.map(pick)
@@ -81,6 +83,20 @@ function search(q) {
   return [...new Set([...stamped, ...rest.filter(starts), ...rest])]
 }
 
+let described
+function describe(name, then) {
+  described = then
+  const form = $('own').querySelector('form')
+  form.reset()
+  form.elements.name.value = /[a-z]{3}/i.test(name) ? name.trim() : ''
+  $('own').showModal()
+}
+$('own').querySelector('form').onsubmit = e => {
+  const p = own(Object.fromEntries(new FormData(e.target)))
+  described(box.find(q => q.key === p.key) ?? p)
+}
+$('own').querySelector('[data-close]').onclick = () => $('own').close()
+
 function picker(input, list, pick) {
   let hits = [], at = -1
   const show = (most = 8) => {
@@ -91,18 +107,19 @@ function picker(input, list, pick) {
     at = -1
     const stamped = byStamp(input.value, pills)
     const mixed = stamped.some(p => !sameMedicine(p, stamped[0]) && p.base !== stamped[0].base)
-    const shop = SHOP.test(input.value.trim()) ? '<li class="warn">Shop-bought versions aren\'t in these records, so this can\'t check them. Ask the pharmacist to look at them next to your other pills.</li>' : ''
+    const shop = SHOP.test(input.value.trim()) ? '<li class="warn">Shop-bought pills aren\'t in these records. You can describe yours to compare it, but ask the pharmacist too. <button class="link" data-own>Describe it</button></li>' : ''
     list.innerHTML = shop + (guessed && hits.length ? '<li class="warn"><b>No exact match. Did you mean one of these?</b> ' + (new Set(hits.map(p => p.base)).size > 1 ? 'They are different medicines, so go' : 'Go') + ' by the name on the bottle.</li>' : '') + (mixed ? '<li class="warn">More than one medicine has this stamp. Go by the name on the bottle.</li>' : '') +
       hits.map((p, i) => `<li role="option" data-i="${i}">${draw(p, { scale: Math.min(6, 80 / (p.mm * 2.4)) })}<span>${esc(title(p))}<small>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</small></span></li>`).join('') +
       (every.length > hits.length && !guessed ? `<li class="warn"><button class="link" data-more>Show ${every.length > 60 ? 60 : `all ${every.length}`}</button></li>` : '') +
-      (input.value.trim().length > 2 && !hits.length && SHOT.test(input.value.trim()) ? '<li class="warn">This only covers pills. Shots, inhalers and drops aren\'t here.</li>' : input.value.trim().length > 2 && !hits.length && !shop ? '<li class="warn">Nothing found. Try only the first letters of the name. These records have gaps, so a real pill can be missing. If yours is, ask the pharmacist.</li>' : '') +
-      (hits.length ? '<li class="warn">Yours isn\'t here? The records have gaps. Ask the pharmacist.</li>' : '')
+      (input.value.trim().length > 2 && !hits.length && SHOT.test(input.value.trim()) ? '<li class="warn">This only covers pills. Shots, inhalers and drops aren\'t here.</li>' : input.value.trim().length > 2 && !hits.length && !shop ? '<li class="warn">Nothing found. Try only the first letters of the name. These records have gaps, so a real pill can be missing. If yours is, ask the pharmacist. <button class="link" data-own>Describe it</button></li>' : '') +
+      (hits.length ? '<li class="warn">Yours isn\'t here? The records have gaps, so ask the pharmacist. <button class="link" data-own>Describe it</button></li>' : '')
     input.setAttribute('aria-expanded', hits.length > 0)
   }
   const take = i => { const p = hits[i]; input.value = ''; show(); pick(p) }
   input.oninput = () => show()
   list.onclick = e => {
     if (e.target.closest('[data-more]')) { show(60); return }
+    if (e.target.closest('[data-own]')) { describe(input.value, p => { input.value = ''; show(); pick(p) }); return }
     const li = e.target.closest('[data-i]'); if (li) take(+li.dataset.i) }
   input.onkeydown = e => {
     if (e.key === 'Enter' && hits.length) {
@@ -161,7 +178,7 @@ const stampOf = p => p.imprint.split(';')
 
 function render() {
   counter()
-  if (!trying) localStorage.box = JSON.stringify(box.map(p => p.key))
+  if (!trying) localStorage.box = JSON.stringify(box.map(p => p.own ?? p.key))
   $('start').hidden = box.length > 0
   const found = lookalikes(box), sets = groups(found), change = moved(found)
   const lay = (p, f) => {
@@ -205,9 +222,10 @@ function render() {
   $('card').hidden = box.length < 2
   $('card').lastElementChild.innerHTML = box.length < 2 ? '' : `<h2>My pill card</h2>
     <p class="first">Something new or unfamiliar? Ask the pharmacist before it goes in the weekly pill box.</p>
-    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><label class="use">For <input data-use="${esc(p.key)}" value="${esc(uses[p.key] ?? '')}" aria-label="What ${esc(title(p))} is for"></label>${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : `Stamped <span class="mark">${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</span>`}</td></tr>` }).join('')}</table>
+    <table>${box.map(p => { const f = found.find(x => x.pill === p); return `<tr><td>${draw(p, { circle: f?.tell?.show ?? [], scale: Math.min(9, 140 / (p.mm * 2.4)) })}</td><td><b>${esc(title(p))}</b><label class="use">For <input data-use="${esc(p.key)}" value="${esc(uses[p.key] ?? '')}" aria-label="What ${esc(title(p))} is for"></label>${p.own ? '<small>Typed in by hand</small>' : ''}${notDaily(p) ? `<strong>${notDaily(p)}</strong>` : ''}</td><td>${f ? cue(f) : `Stamped <span class="mark">${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}</span>`}</td></tr>` }).join('')}</table>
     <p><b>Go by the bottle label first.</b> These are drawings, and the mark is a second check. If a pill looks different or the stamp is unclear, hold that dose and call the pharmacy that filled it.</p>
-    <p class="fine">Made ${new Date().toLocaleDateString()} from public records. Nobody has checked these medicines for safety. Shop-bought pills aren't included.</p>
+    <p><b>After every refill, check the stamps again.</b> If one changed, call the pharmacy, then make a new card.</p>
+    <p class="fine">Made ${new Date().toLocaleDateString()} from public records. Nobody has checked these medicines for safety.</p>
     <div class="noprint"><label class="tick"><input type="checkbox" id="held"> I held each pill next to its drawing and the letters match</label><button class="main" id="print" disabled>Print the card</button></div>`
 }
 
@@ -228,7 +246,7 @@ document.addEventListener('click', e => {
   if (t.dataset.step) guess(+t.dataset.step)
   if (t.closest('[data-big]')) {
     const p = box[t.closest('[data-big]').dataset.big]
-    $('big').innerHTML = `${draw(p, { scale: 520 / (p.mm * 2.2) })}<p><b>${esc(title(p))}</b>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}. About ${p.mm} mm long. Drawn much larger than life.</p><button class="main" autofocus>Close</button>`
+    $('big').innerHTML = `${draw(p, { scale: 520 / (p.mm * 2.2) })}<p><b>${esc(title(p))}</b>${esc(extra(p))}. Stamped ${esc(p.imprint.replaceAll(';', ' ') || 'nothing')}. ${p.anySize ? 'Size not given' : `About ${p.mm} mm long`}. Drawn much larger than life.</p><button class="main" autofocus>Close</button>`
     $('big').showModal()
   } else if (t.closest('#big')) $('big').close()
   if (t.id === 'bigger') size(SIZES[(SIZES.indexOf(localStorage.size ?? '1') + 1) % SIZES.length])

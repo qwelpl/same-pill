@@ -68,7 +68,7 @@ assert.match(await page.locator('#card').innerHTML(), /ONCE A WEEK for arthritis
 await page.click('#clear')
 for (const [name, stamp] of [['methotrexate', 'L2'], ['folic acid', 'EP 127']]) {
   await page.fill('#find', name)
-  if (await page.locator('#hits button').count()) await page.locator('#hits button').first().click()
+  if (await page.locator('#hits [data-more]').count()) await page.locator('#hits [data-more]').first().click()
   await page.locator('#hits li[data-i]', { hasText: `Stamped ${stamp}` }).first().click()
 }
 for (const name of ['amlodipine 5', 'furosemide 40']) { await page.fill('#find', name); await page.locator('#hits li[data-i]').first().click() }
@@ -99,6 +99,34 @@ for (const tab of ['box', 'counter', 'about', 'home']) {
   for (const s of await page.locator('main:not([hidden]) details:not([open]):not([hidden]) > summary').all()) await s.click()
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tab} runs off a phone with the largest text`)
 }
+// a shop vitamin typed in by hand gets compared like the rest, and survives a reload
+await page.setViewportSize({ width: 390, height: 800 })
+await page.evaluate(() => localStorage.clear())
+await page.goto(process.argv[2])
+await page.reload()
+await page.click('#home [data-tab=box]')
+await page.fill('#find', 'methotrexate')
+if (await page.locator('#hits [data-more]').count()) await page.click('#hits [data-more]')
+await page.locator('#hits li[data-i]', { hasText: 'Stamped C7' }).first().click()
+await page.fill('#find', 'folic acid 400 mcg')
+await page.locator('#hits [data-own]').first().click()
+assert.equal(await page.inputValue('#own [name=name]'), 'folic acid 400 mcg')
+await page.selectOption('#own [name=color]', 'YELLOW')
+await page.selectOption('#own [name=shape]', 'ROUND')
+await page.fill('#own [name=one]', 'N5')
+assert.ok(await page.evaluate(() => document.querySelector('#own').scrollWidth <= document.querySelector('#own').clientWidth), 'the form scrolls sideways')
+if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-form.png' })
+await page.click('#own .main')
+for (const again of [false, true]) {
+  if (again) { await page.reload(); await page.waitForSelector('#groups h3') }
+  assert.match(await page.innerText('#groups'), /These two look alike[^]*C7[^]*Folic acid[^]*400 mcg[^]*N5/)
+}
+if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-after.png', fullPage: true })
+await page.click('#card summary')
+assert.match(await page.innerText('#card'), /Typed in by hand[^]*After every refill/)
+await page.setViewportSize({ width: 1280, height: 800 })
+await page.click('nav [data-tab=counter]')
+assert.match(await page.innerText('#fill'), /Folic acid 400 mcg/)
 assert.deepEqual(errors, [])
 console.log('page works')
 await browser.close()

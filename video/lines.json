@@ -49,9 +49,9 @@
  },
  {
   "id": "makers",
-  "say": "It isn't one unlucky pair. Across every mix of makers, weighted by how common they are, about 6 in 10 look alike if you allow 2 millimeters in size. Almost none are within 1.",
-  "show": "Across every mix of makers, about 6 in 10 have the same color and shape and are within 2 mm. Within 1 mm, almost none are.",
-  "seconds": 9.5
+  "say": "It isn't one unlucky pair. Across every mix of makers, weighted by how common they are, about 6 in 10 look alike if you allow 2 millimeters in size. Almost none are within 1. I picked Grandma's two because they show it clearly. The most common methotrexate is oval and doesn't match.",
+  "show": "About 6 in 10 mixes of makers look alike within 2 mm, and almost none within 1 mm. I picked Grandma's two to show it clearly.",
+  "seconds": 11
  },
  {
   "id": "groups",
@@ -79,9 +79,9 @@
  },
  {
   "id": "found",
-  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike. Same Pill found a mark to check for 97.6 percent of those pills. Then an AI reader that didn't know the answer looked at photos of 195 real pills. It could read the mark on 188, and it was never on the look-alike.",
+  "say": "I tested it on the medicine lists of 2,049 older adults, with makers drawn at random. I estimate that about 4 in 10 have pills that look alike within 2 millimeters, and 14 percent have two at the same size. Same Pill found a mark to check for 97.6 percent of those pills. Then an AI reader that didn't know the answer looked at photos of 195 real pills. It could read the mark on 188, and it was never on the look-alike.",
   "show": "",
-  "seconds": 13
+  "seconds": 14
  },
  {
   "id": "counter",

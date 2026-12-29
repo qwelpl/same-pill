@@ -165,6 +165,13 @@ fieldset > * + * { clear: both; }
 fieldset p { font-size: 19px; margin: 6px 0; }
 
 footer { display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center; margin-top: auto; padding: 14px 28px; color: var(--soft); font-size: 18px; }
+#own { width: min(680px, 94vw); border: 0; padding: 28px; background: #fff; color: var(--ink); }
+#own::backdrop { background: #04202fdd; }
+#own h2 { margin: 0; }
+#own :is(input, select) { display: block; min-height: 56px; font-size: 21px; margin-top: 6px; border-width: 2px; }
+#own label { margin: 16px 0 0; }
+#own .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); gap: 0 20px; align-items: end; }
+#own .main { display: inline-block; margin: 24px 20px 0 0; }
 #big { width: min(720px, 94vw); border: 0; border-radius: 0; padding: 0 0 28px; background: #fff; color: var(--ink); }
 #big::backdrop { background: #04202fdd; }
 #big svg { width: 100% !important; max-height: 52vh; height: auto; display: block; background: var(--tray); padding: 30px; }

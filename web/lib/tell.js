@@ -86,11 +86,14 @@ export function tell(pill, others, rest = []) {
   return null
 }
 
+// A pill typed in without a size could be any size, so it never gets ruled out on size.
+const closeSize = (a, b, mm) => !!(a.anySize || b.anySize) || Math.abs(parseFloat(a.size) - parseFloat(b.size)) <= mm
+
 // Colors people take for each other in poor light. They don't count as look-alikes, but they are worth a warning.
 const NEAR = ['YELLOW ORANGE', 'ORANGE PINK', 'ORANGE RED', 'PINK RED', 'PINK PURPLE', 'BLUE GREEN', 'BLUE PURPLE', 'BLUE TURQUOISE', 'GREEN TURQUOISE', 'YELLOW GREEN', 'ORANGE BROWN', 'RED BROWN', 'WHITE GRAY'].map(s => s.split(' '))
 export const nearColor = (a, b, mm = 2) => !sameColor(a, b) &&
   colors(a).some(c => colors(b).some(d => NEAR.some(n => n.includes(c) && n.includes(d) && c !== d))) &&
-  shapeClass(a.shape) === shapeClass(b.shape) && Math.abs(parseFloat(a.size) - parseFloat(b.size)) <= mm
+  shapeClass(a.shape) === shapeClass(b.shape) && closeSize(a, b, mm)
 
 const colors = p => String(p.color).toUpperCase().split(/;\s*/).sort()
 // Two colors on a capsule are its two halves. On a tablet they usually mean a shade in between, so either one can match.
@@ -102,7 +105,7 @@ export const shapeClass = s => /^(OVAL|CAPSULE)$/i.test(s) ? 'LONG' : String(s).
 export const alike = (a, b, mm = 2) =>
   sameColor(a, b) &&
   shapeClass(a.shape) === shapeClass(b.shape) &&
-  Math.abs(parseFloat(a.size) - parseFloat(b.size)) <= mm
+  closeSize(a, b, mm)
 
 export function lookalikes(pills, mm = 2) {
   return pills.map(p => {

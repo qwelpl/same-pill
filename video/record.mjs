@@ -49,7 +49,6 @@ const doing = {
     await wait(200)
     await at('look', '#fill')
   },
-  picks: async () => { await wait(300); await at('look', '.turn section + section') },
   result: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'result') },
   groups: async () => {
     await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0; app().document.querySelector('nav [data-tab=box]').click(); app().scrollTo(0, 0) })
@@ -61,21 +60,7 @@ const doing = {
   },
   vitamin: async () => { await at('point', '#third'); await at('look', '#groups') },
   card: async () => { await page.evaluate(() => { app().document.querySelector('#card').open = true }); await at('look', '#card > div') },
-  refuse: async () => {
-    await page.evaluate(() => {
-      const d = app().document, set = (id, v) => { d.getElementById(id).value = v; d.getElementById(id).dispatchEvent(new Event('input')) }
-      d.querySelector('nav [data-tab=refill]').click()
-      set('bottle', 'quetiapine 50 ascend')
-      d.querySelector('#bottles li[data-i]').click()
-      set('stamp', '50'); set('color', 'WHITE'); set('shape', 'ROUND')
-    })
-    await at('show', 'app')
-    await at('look', '#chosen')
-    await wait(1700)
-    await at('point', '#ask')
-    await at('look', '#answer')
-  },
-  exam: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'exam') },
+  found: async () => { await page.evaluate(() => { document.querySelector('#cursor').style.opacity = 0 }); await at('show', 'found') },
   limits: async () => at('show', 'limits'),
   end: async () => at('show', 'end')
 }

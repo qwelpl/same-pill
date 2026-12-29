@@ -244,3 +244,27 @@ Pass mark. The mean score of the reported pairs is higher than at least 95% of t
 I also report the same thing with a 1 mm limit, and with color and shape only. As a second, larger set I take US reports of a wrong product or wrong drug given, leaving out any that mention confusing names, scored the same way.
 
 These reports are sent in by choice. They don't prove what caused a mistake or show how common one is, and they don't say which maker's pill it was.
+
+### Results
+
+`data/reports.py` reads the reports and `bench/reports.js` scores them. FDA had 637 US reports with the term on the day I looked. 249 named exactly two medicines as suspects, and 76 of those had both as pills in Same Pill's records. They make 58 different pairs.
+
+| Counts as a look-alike | Pairs from real reports | Same medicines, shuffled | Shuffles it beat |
+|---|---|---|---|
+| Same color and shape, within 2 mm | 15.4% | 7.7% | all 10,000 |
+| Same color and shape, within 1 mm | 9.4% | 5.1% | 99.8% |
+| Same color and shape, any size | 24.8% | 15.2% | all 10,000 |
+
+It passed. Pills that real people found confusing are about twice as likely to be look-alikes here as the same medicines paired at random.
+
+It isn't close to 100%, for two reasons. The reports don't name the maker, so I average over every maker, and most makers of a pair don't match. Some reports are also about bottles or labels that look alike, not pills.
+
+The second set, wrong medicine given with no name mix-up mentioned, has 243 pairs. They look alike 10.5% of the time against 6.4% shuffled, again higher than every shuffle.
+
+Three of the 76 reports are methotrexate and folic acid, all from 2019. [One of them](https://api.fda.gov/drug/event.json?search=safetyreportid:16887039) says methotrexate was taken daily and folic acid every Monday, which is the wrong way round. The person had a low platelet count and went to the hospital. Reports can repeat the same event, so I count the pair once.
+
+## Does Same Pill help with the pairs people reported?
+
+Written on 2026-12-28 before running it. I take the same 58 pairs, and for each one every mix of makers that looks alike within 2 mm, weighted the same way. The solver has to find a safe mark on both pills. A pair's score is the share of its look-alike mixes where it does. The second program checks every mark.
+
+Pass marks. The mean score over the pairs that have a look-alike mix is 95% or more, and no mark is on the other pill.

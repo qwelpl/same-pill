@@ -42,7 +42,7 @@ Try it at https://same-pill.vercel.app. It is not medical advice.
 
 ![A real weekly methotrexate tablet beside a real daily folic acid tablet, both round and yellow](web/real/methotrexate-folic-acid.jpg)
 
-Weekly methotrexate on the left, daily folic acid on the right, at the same scale. By the ruler in the photo they are about 6.4 and 7.4 mm, so 1 mm apart. The folic acid is an older maker that isn't in today's records, so the video describes it by hand, and there folic acid is mostly 8 mm. Photos courtesy of the U.S. National Library of Medicine.
+Weekly methotrexate on the left, daily folic acid on the right, at the same scale. By the ruler in the photo they are about 6.4 and 7.4 mm, so 1 mm apart. The folic acid is from an older maker. It isn't in today's records, where folic acid is mostly 8 mm, so the video describes it by hand. Photos courtesy of the U.S. National Library of Medicine.
 
 Same Pill draws pills from written records, so it was checked against that library's photos of 195 real pills. An AI model wrote down what it saw without being told the medicine or the mark. The circled mark was there on 188 of the 195, and it was never on the look-alike in 1,570 pairings. [TESTS.md](TESTS.md) lists every miss. One of them was a real fault, now fixed.
 
@@ -143,6 +143,6 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 
 ## Sources
 
-DailyMed, FDA adverse event reports through openFDA, the FDA National Drug Code Directory, the FDA Orange Book, Medicaid State Drug Utilization Data 2025, NHANES, and the NLM Pillbox file for grading. The typeface is Atkinson Hyperlegible Next from the Braille Institute.
+DailyMed, FDA adverse event reports through openFDA, the FDA National Drug Code Directory, the FDA Orange Book, Medicaid State Drug Utilization Data 2025, NHANES, and the NLM Pillbox file for grading. The typeface is Atkinson Hyperlegible Next from the Braille Institute, under the [Open Font License](web/fonts/OFL.txt). The pill photo is from the National Library of Medicine's pill image library.
 
 Tools used: Claude

@@ -84,7 +84,7 @@ for (const [name, stamp] of [['spironolactone 50 amneal', 'AN 514'], ['donepezil
   await page.locator('#hits li[data-i]', { hasText: `Stamped ${stamp}` }).first().click()
 }
 assert.match(await page.innerText('#groups'), /These three look alike[^]*514[^]*HH210[^]*361/)
-assert.match(await page.innerText('#groups'), /check each one against your pill/)
+assert.match(await page.innerText('#groups'), /may sit in a different place on the real pill, so check each one/)
 await page.fill('#find', 'levothyroxine 50 amneal')
 await page.locator('#hits li[data-i]', { hasText: 'Stamped JSP 514' }).first().click()
 assert.match(await page.innerText('#groups'), /Levothyroxine says 514 too, but looks different: white/)
@@ -124,6 +124,14 @@ for (const again of [false, true]) {
 if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '-after.png', fullPage: true })
 await page.click('#card summary')
 assert.match(await page.innerText('#card'), /Typed in by hand[^]*After every refill/)
+// a brand pill shows both names, and a plain generic shows just the one
+await page.fill('#find', 'linzess 145')
+await page.locator('#hits li[data-i]').first().click()
+assert.match(await page.locator('#card tr', { hasText: 'Linaclotide 145 mcg' }).innerText(), /Sold as Linzess/i)
+assert.doesNotMatch(await page.locator('#card tr', { hasText: 'Methotrexate' }).innerText(), /Sold as/)
+assert.match(await page.innerText('#card'), /letters may sit in a different place on the real pill/)
+await page.click('[data-drop="2"]')
+if (!await page.evaluate(() => document.querySelector('#card').open)) await page.click('#card summary')
 // the time of day is only there if you ask for it, and a weekly pill asks for the day too
 assert.equal(await page.locator('[data-time]').count(), 0)
 await page.check('#held')

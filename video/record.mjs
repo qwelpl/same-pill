@@ -32,23 +32,27 @@ cdp.on('Page.screencastFrame', f => {
 })
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, everyNthFrame: 1 })
 
+const add = async (text, stamp) => {
+  await at('type', '#find', text)
+  await wait(250)
+  await page.evaluate(s => [...app().document.querySelectorAll('#hits li[data-i]')].find(l => l.innerText.trim().endsWith('Stamped ' + s)).click(), stamp)
+  await wait(350)
+}
+
 const doing = {
-  open: async () => { await at('plain', true); await at('show', 'photos') },
+  open: async () => { await at('pick', 1); await at('hide', true); await at('show', 'tray') },
   happened: async () => at('show', 'happened'),
-  mark: async () => { await at('plain', false); await at('show', 'photos') },
+  mark: async () => { await at('show', 'tray'); await wait(3500); await at('hide', false) },
   name: async () => at('show', 'name'),
   reports: async () => at('show', 'reports'),
   groups: async () => {
     await page.evaluate(() => { app().document.querySelector('nav [data-tab=box]').click(); app().scrollTo(0, 0) })
     await at('show', 'app')
     await wait(500)
-    for (const [text, stamp] of [['methotrexate 54323', '54323'], ['folic acid i g', null], ['pantoprazole 97', '97'], ['atorvastatin 20', '20']]) {
-      await at('type', '#find', text)
-      await wait(250)
-      if (!stamp) { await at('describe', { name: 'folic acid 1 mg', color: 'YELLOW', shape: 'ROUND', one: 'I G', mm: '7.5' }); continue }
-      await page.evaluate(s => [...app().document.querySelectorAll('#hits li[data-i]')].find(l => l.innerText.trim().endsWith('Stamped ' + s)).click(), stamp)
-      await wait(350)
-    }
+    await add('methotrexate c7', 'C7')
+    await add('folic acid c3', 'C3')
+    await add('pantoprazole 97', '97')
+    await add('atorvastatin 20', '20')
     await at('look', '#groups')
   },
   card: async () => { await page.evaluate(() => { app().document.querySelector('#card').open = true }); await at('look', '#card > div') },
@@ -62,13 +66,26 @@ const doing = {
     await page.evaluate(() => { app().document.activeElement.blur() })
   },
   found: async () => at('show', 'found'),
+  // Two pills with the same letters. Both labels say round, yellow and C7.
+  same: async () => {
+    await page.evaluate(() => {
+      const d = app().document
+      while (d.querySelectorAll('[data-drop]').length > 1) [...d.querySelectorAll('[data-drop]')].at(-1).click()
+      app().scrollTo(0, 0)
+    })
+    await wait(900)
+    await add('doxazosin c7', 'C7')
+    await at('look', '#groups')
+    await wait(4200)
+    await page.evaluate(() => { app().document.querySelector('#request').open = true })
+    await at('look', '#request')
+  },
   counter: async () => {
     await page.evaluate(() => app().document.querySelector('nav [data-tab=counter]').click())
     await at('show', 'app')
     await wait(200)
-    await at('look', '#fill')
+    await at('look', '#fill', 96)
   },
-  limits: async () => at('show', 'limits'),
   end: async () => at('show', 'end')
 }
 const hold = { end: 3 }

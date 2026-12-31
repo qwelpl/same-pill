@@ -2,7 +2,7 @@
  {
   "id": "open",
   "show": "One of these yellow pills is a daily vitamin. The other can kill you if you take it every day.",
-  "seconds": 6.5
+  "seconds": 7
  },
  {
   "id": "happened",
@@ -11,8 +11,8 @@
  },
  {
   "id": "mark",
-  "show": "One mark tells them apart. The weekly pill says 54 323. The vitamin says I G.",
-  "seconds": 7
+  "show": "A doctor can say small, round and yellow, and both still fit. Even the letters are close, C7 and C3.",
+  "seconds": 9
  },
  {
   "id": "name",
@@ -21,8 +21,8 @@
  },
  {
   "id": "groups",
-  "show": "Pill finders look up one pill. Same Pill compares them all. If one isn't in the records, you can describe it.",
-  "seconds": 17.5
+  "show": "Pill finders look up one pill. Same Pill compares all of someone's pills with each other.",
+  "seconds": 14
  },
  {
   "id": "card",
@@ -50,14 +50,14 @@
   "seconds": 9
  },
  {
-  "id": "counter",
-  "show": "A pharmacy can also pick a maker that looks different. No pharmacist has checked this part yet.",
-  "seconds": 7.5
+  "id": "same",
+  "show": "Some letters match exactly. This blood pressure pill is round, yellow and says C7 too. So Same Pill says to ask the pharmacist.",
+  "seconds": 14
  },
  {
-  "id": "limits",
-  "show": "It hasn't been shown to prevent mistakes yet. Most methotrexate and folic acid pills differ more than these two.",
-  "seconds": 10
+  "id": "counter",
+  "show": "A pharmacy can pick a maker that looks different. Now nothing on this list looks alike.",
+  "seconds": 8
  },
  {
   "id": "end",

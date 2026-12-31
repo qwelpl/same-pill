@@ -20,6 +20,8 @@
   #tray.unringed .pen { display: none; }
   #tray .tag { font-size: 40px; }
   #tray .tag b { font-size: 56px; }
+  #scale { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; max-width: none; text-align: center; color: #fff; }
+  #scale small { color: inherit; font-size: 28px; }
   .big { font-size: 210px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
   #tray.unringed .tag { visibility: hidden; }
   #happened table { border-spacing: 0; font-size: 44px; background: var(--tray); color: #fff; padding: 24px 30px; }
@@ -37,15 +39,6 @@
   #found h2 { font-size: 76px; margin-bottom: 14px; }
   #found .fact { font-size: 48px; margin-bottom: 10px; align-items: center; line-height: 1.2; }
   #found .fact b { flex: 0 0 700px; font-size: 128px; white-space: nowrap; }
-  .pair { position: relative; width: 1380px; margin: 0 auto; }
-  .pair img, .pair svg { width: 1380px; display: block; }
-  .pair svg { position: absolute; inset: 0; fill: none; stroke: #d31b10; stroke-width: 11; }
-  .pair ellipse { stroke-dasharray: 1; animation: ring .9s .5s both; }
-  .pair ellipse + ellipse { animation-delay: 1.6s; }
-  @keyframes ring { from { stroke-dashoffset: 1; } }
-  .names { display: flex; width: 1380px; margin: 14px auto 0; text-align: center; font-size: 40px; line-height: 1.2; }
-  .names span { flex: 1; } .names b { display: block; font-size: 52px; }
-  .unmarked svg { display: none; } .unmarked .names { visibility: hidden; }
   .crop { display: inline-block; border-radius: 50%; background: url(../web/real/methotrexate-folic-acid.jpg); vertical-align: middle; }
   #tray .alone { --mm: 84px; }
   .fact { display: flex; align-items: baseline; gap: 44px; font-size: 60px; margin: 0 0 30px; }
@@ -53,9 +46,6 @@
   #cursor { position: absolute; width: 44px; left: 960px; top: 700px; transition: left .7s, top .7s; z-index: 5; opacity: 0; }
 </style>
 <div class="view" id="tray"></div>
-<div class="view" id="photos"><div class="pair"><img src="../web/real/methotrexate-folic-acid.jpg"><svg viewBox="0 0 1130 550"><ellipse cx="282" cy="272" rx="186" ry="186" pathLength="1"/><ellipse cx="866" cy="270" rx="196" ry="146" pathLength="1"/></svg></div>
-<div class="names"><span><b>Methotrexate</b>usually once a week, for arthritis</span><span><b>Folic acid</b>usually a daily vitamin</span></div>
-<p style="text-align:center;max-width:none;margin:10px 0 0"><small style="font-size:28px">Two real pills at the same scale, about 1 mm apart. Photos courtesy of the U.S. National Library of Medicine.</small></p></div>
 <div class="view" id="app"><iframe src="../web/index.html"></iframe></div>
 <div class="view" id="found"><h2>Older adults on two or more prescriptions</h2>
 <div class="fact step"><b>4 in 10</b>have look-alikes within 2 mm, 1 in 7 at the same size</div>
@@ -72,7 +62,6 @@
 <div class="bar step"><b>15.4%</b><i style="width:1000px"></i></div><p>of pairs people reported as confusing to look at</p>
 <div class="bar step"><b>7.7%</b><i style="width:500px;background:#8a99a5"></i></div><p>of the same medicines, paired at random</p>
 <p><small style="font-size:32px">The share that are look-alikes by Same Pill's rule. 58 pairs of medicines from US reports. The makers aren't named, so each pair is averaged over every maker, weighted by how common it is. The real pairs scored higher than all 10,000 shuffles. The pass mark was set before the run.</small></p></div>
-<div class="view" id="limits"><h2>What isn't known yet</h2><p class="step" style="font-size:56px">Nobody has measured how many mistakes this prevents.</p><p class="step" style="font-size:56px">The pharmacist gave feedback, but hasn't checked its accuracy.</p><p class="step" style="font-size:56px">These two makers show the problem clearly. The most common methotrexate is oval and doesn't match.</p></div>
 <div class="view" id="lee"><h2>Feedback from a geriatric pharmacist</h2>
 <p style="font-size:54px;line-height:1.3;border-left:14px solid var(--tray);padding-left:44px">"This tool helps someone spot look-alike pills in a regimen and print a visual reference card before filling a weekly pill organizer."</p>
 <p style="margin-top:20px"><b>David Lee, PharmD, PhD, MyRxPro</b></p>
@@ -83,24 +72,14 @@
 <script type="module">
   const $ = id => document.getElementById(id)
   // The same drawings the page makes, moved onto a bigger tray.
-  window.tray = () => { $('tray').innerHTML = app().document.querySelector('#home .lay').outerHTML }
+  window.tray = () => { $('tray').innerHTML = app().document.querySelector('#home .lay').outerHTML + '<p id="scale"><small>Drawn to scale from the pill labels. The real pills can look a little different.</small></p>' }
   window.pick = (guess, step) => { app().document.querySelector(step ? `#home [data-step="${step}"]` : `#home [data-guess="${guess}"]`).click(); tray() }
-  window.hide = on => { if (!on) tray(); $('tray').classList.toggle('unringed', on) }
+  window.hide = on => { if (!on) tray(); $('tray').classList.toggle('unringed', on); $('tray').firstElementChild.classList.toggle('faint', on) }
   window.hover = async i => {
     const r = $('tray').querySelectorAll('svg')[i].getBoundingClientRect(), c = $('cursor').style
     c.opacity = 1; c.left = r.left + r.width * .62 + 'px'; c.top = r.top + r.height * .68 + 'px'
     await new Promise(r => setTimeout(r, 1100))
   }
-  // This maker isn't in the records, so describe the pill the way a person would.
-  window.describe = async pill => {
-    const d = app().document, form = d.querySelector('#own form')
-    d.querySelector('#hits [data-own]').click()
-    for (const [k, v] of Object.entries(pill)) { form.elements[k].value = v; await new Promise(r => setTimeout(r, 260)) }
-    await new Promise(r => setTimeout(r, 900))
-    form.querySelector('.main').click()
-    await new Promise(r => setTimeout(r, 350))
-  }
-  window.plain = on => $('photos').classList.toggle('unmarked', on)
   window.show = id => document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id))
   window.say = t => { document.body.classList.toggle('bare', !t); $('words').textContent = t; $('words').style.fontSize = t.length > 150 ? '32px' : '46px' }
   window.app = () => document.querySelector('iframe').contentWindow

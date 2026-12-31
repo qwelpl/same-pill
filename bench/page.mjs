@@ -25,7 +25,7 @@ assert.match(await found('insulin'), /only covers pills/)
 assert.match(await found('xanex'), /Alprazolam/)
 assert.doesNotMatch(await found('acetaminophen 500'), /Codeine/)
 assert.match(await found('clonipin'), /Did you mean[^]*Clonazepam/)
-for (const shop of ['asprin', 'folic acid 400', 'tylenol', 'ibuprofen 200', 'acetaminophen 500']) assert.match(await found(shop), /Shop-bought/)
+for (const shop of ['asprin', 'folic acid 400', 'tylenol', 'ibuprofen 200', 'acetaminophen 500']) assert.match(await found(shop), /Store-bought/)
 await page.fill('#find', '')
 // what the opening says has to be what the drawings show
 const shown = () => page.$$eval('#home .lay > *', all => all.map(d => {
@@ -130,6 +130,7 @@ await page.locator('#hits li[data-i]').first().click()
 assert.match(await page.locator('#card tr', { hasText: 'Linaclotide 145 mcg' }).innerText(), /Sold as Linzess/i)
 assert.doesNotMatch(await page.locator('#card tr', { hasText: 'Methotrexate' }).innerText(), /Sold as/)
 assert.match(await page.innerText('#card'), /letters may sit in a different place on the real pill/)
+assert.match(await page.innerText('#card'), /List vitamins, supplements and store-bought pills too/)
 await page.click('[data-drop="2"]')
 if (!await page.evaluate(() => document.querySelector('#card').open)) await page.click('#card summary')
 // the time of day is only there if you ask for it, and a weekly pill asks for the day too

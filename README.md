@@ -46,7 +46,7 @@ Weekly methotrexate on the left, daily folic acid on the right, at the same scal
 
 Same Pill draws pills from written records, so it was checked against that library's photos of 195 real pills. An automated reader, not a person, wrote down what it saw without being told the medicine or the mark. The circled mark was there on 188 of the 195, and it was never on the look-alike in 1,570 pairings. [TESTS.md](TESTS.md) lists every miss. One of them was a real fault, now fixed.
 
-## What a pharmacist said, and what changed
+## What pharmacists said, and what changed
 
 David Lee, PharmD, PhD, is a geriatric pharmacist who runs [MyRxPro](https://myrxpro.com). The question sent by email was what on the page or the card could mislead someone.
 
@@ -62,6 +62,17 @@ David Lee, PharmD, PhD, is a geriatric pharmacist who runs [MyRxPro](https://myr
 | If a stamp is unclear or a refill looks different, hold the dose and call the pharmacy. | The page and the card both say that now, and the card says to check the stamps again after every refill. |
 | Put a prompt at the top of the card to ask before loading anything unfamiliar into the weekly pill box. | It is the first line on the card. |
 | Say what each pill treats, in large type, without clutter. | Each pill has a line for what it's for, the type is bigger, and the maker's name is gone. |
+
+> "This would be helpful for caregivers filling pill organizers. ... Everything on the card is clear and to the point and is large enough to clearly read everything."
+>
+> Anne Berg, PharmD, consultant pharmacist
+
+Dr. Berg's feedback led to four more changes.
+
+- A line on the card for the time each pill is taken.
+- The brand name next to the generic one.
+- A clearer note that the letters may sit in a different place on the real pill.
+- A reminder to list vitamins, supplements and store-bought pills too, and to show the card to caregivers, the doctor and the pharmacist.
 
 ## Run it
 
@@ -136,7 +147,7 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 - The records cover prescription pills only. You can describe a store-bought pill by its color, shape and letters and it gets compared with the rest, but that is only as good as what you type, and none of the numbers above include it. A DailyMed search for shop folic acid to test this found only three, which is too few to say much. One has no letters and looks like most of the methotrexate, so there the page names the letters on the methotrexate. With no size given, it counts as a match at any size.
 - Drawings come from written records. The letters may sit somewhere else on the real pill.
 - It won't name a loose pill. Some different medicines share a stamp, and `data/shared-stamps.csv` lists the ones found.
-- A pharmacist gave feedback, but nobody has checked the tool's accuracy or measured how many mistakes it prevents.
+- Two pharmacists gave feedback, but nobody has checked the tool's accuracy or measured how many mistakes it prevents.
 - The photo check used clear library photos from the 2010s and an automated reader. No person has tried it with worn pills in their hand.
 - The records may be late or have gaps, so a real pill can be missing.
 - A pharmacist should settle any doubt. If a pill looks different or its stamp is unclear, hold that dose and call the pharmacy right away. Keep taking your others. Don't stop a medicine because of this page.

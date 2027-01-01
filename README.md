@@ -99,7 +99,7 @@ There is no AI model in the app. It is a set of small algorithms, written out in
 **Building the records, once, on a computer**
 
 1. **Record linkage.** `data/pills.py` reads color, shape, size and stamp from the XML labels on DailyMed. `data/build.py` joins them to the FDA product list by drug code, and to the Orange Book by application number and strength. Duplicates are merged, which leaves 15,606 distinct pills and 1,110 medicines.
-2. **Text pattern matching.** A label lists two marks but not always which side each is on. `data/sides.py` searches the label's own sentence for words like "on one side" and counts votes for each reading. It settled 492 common pills.
+2. **Text pattern matching.** A label lists two marks but not always which side each is on. `data/sides.py` searches the label's own sentence for words like "on one side" and counts votes for each reading. It settled almost 500 common pills.
 
 **On the page, each time the list changes**
 

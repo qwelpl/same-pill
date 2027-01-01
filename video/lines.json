@@ -50,6 +50,16 @@
   "seconds": 9
  },
  {
+  "id": "compare",
+  "show": "How does it work? First it compares every pill with every other one, by color, shape and size.",
+  "seconds": 9
+ },
+ {
+  "id": "distance",
+  "show": "Then it scores how easily one mark is misread as another. Letters that look the same cost less.",
+  "seconds": 12
+ },
+ {
   "id": "same",
   "show": "Some letters match exactly. This blood pressure pill is round, yellow and says C7 too. So Same Pill says to ask the pharmacist.",
   "seconds": 14
@@ -58,6 +68,11 @@
   "id": "counter",
   "show": "A pharmacy can pick a maker that looks different. Now nothing on this list looks alike.",
   "seconds": 8
+ },
+ {
+  "id": "search",
+  "show": "To pick the makers, it searches the mixes and skips any branch that can't beat the best one so far.",
+  "seconds": 11
  },
  {
   "id": "end",

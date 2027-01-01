@@ -94,11 +94,34 @@ Nobody has tested how many mistakes this prevents.
 
 ## How it works
 
-1. **Records.** `data/pills.py` reads color, shape, size and stamp out of the labels on DailyMed. `data/build.py` joins them to the FDA product list and the Orange Book, which gives 15,606 distinct prescription pills.
-   `data/sides.py` reads which side of the pill each mark is on, for the 492 common pills whose label says so clearly.
-2. **Fewest marks.** `web/lib/tell.js` looks for one mark no look-alike has, then for two. It allows for pills held upside down, worn stamps and characters that look the same, such as 0 and C. When nothing is safe it says so.
-3. **Choosing makers.** `web/lib/shelf.js` searches every combination of the makers in stock for the one with the fewest look-alikes, then the fewest pills that change. If a pill is still left with no safe mark, it tries one more change to get it one. It only swaps pills FDA rates as interchangeable, and a pill with no rating is never offered. It leaves alone medicines where a small change in dose can matter, such as methotrexate, levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. That list is in `web/lib/swap.js` and no pharmacist has reviewed it.
-4. **One request.** For people whose pharmacy doesn't use it, `web/lib/swap.js` finds the single maker change that helps most and writes the sentence to read to the pharmacist.
+There is no AI model in the app. It is a set of small algorithms, written out in plain JavaScript and Python, so the same list always gives the same answer. This is the order they run in.
+
+**Building the records, once, on a computer**
+
+1. **Record linkage.** `data/pills.py` reads color, shape, size and stamp from the XML labels on DailyMed. `data/build.py` joins them to the FDA product list by drug code, and to the Orange Book by application number and strength. Duplicates are merged, which leaves 15,606 distinct pills and 1,110 medicines.
+2. **Text pattern matching.** A label lists two marks but not always which side each is on. `data/sides.py` searches the label's own sentence for words like "on one side" and counts votes for each reading. It settled 492 common pills.
+
+**On the page, each time the list changes**
+
+3. **Stamp lookup with a hash index.** `web/lib/same.js` files every pill under the sorted letters of its stamp, so C7 and 7C land in the same place. Typing a stamp checks one short list, not all 15,606 pills.
+4. **Pairwise comparison.** `web/lib/tell.js` compares every pill with every other one. Two are look-alikes if the color and shape match and the sizes are within 2 mm. This is a plain rule.
+5. **Weighted edit distance.** Dynamic programming counts the changes that turn one mark into another. A normal change costs 1. Swapping characters that look the same on a worn pill, such as O and 0, costs 0.4. So C3 is 1 away from C7, but 010 is only 0.4 away from O10.
+6. **Rotation and partial matches.** The same distance is measured with the mark turned upside down, since 6 can be read as 9, and against each stretch of a longer stamp, since the ends can wear off. The lowest score counts.
+7. **Smallest set of marks.** It tries every single mark, then every pair of marks, and keeps one that scores at least 1 against all the look-alikes. Ties go to the mark fewer medicines share. When nothing scores 1, it says there is no safe mark.
+
+**At the pharmacy**
+
+8. **Branch and bound search.** `web/lib/shelf.js` looks for the mix of makers with the fewest look-alikes, then the fewest pills that change. It drops a branch as soon as the best it could still do is no better than the best mix found. For the 8 most common medicines with a choice of makers there are 216,000 mixes. The search opens 8,948 branches and ends with as few look-alikes as trying every mix. It stops after 300,000 steps and keeps the best so far.
+9. **Local repair.** If a pill still has no safe mark, it tries each single change of maker and keeps the best one, as long as it adds no look-alikes.
+10. **One request.** `web/lib/swap.js` checks every single maker change for people whose pharmacy doesn't use Same Pill, and writes the sentence to read to the pharmacist.
+
+Steps 8 to 10 only use makers FDA rates as interchangeable. They leave alone medicines where a small change in dose can matter, such as methotrexate, levothyroxine, warfarin and seizure drugs, and controlled ones such as opioids. That list is in `web/lib/swap.js` and no pharmacist has reviewed it.
+
+**Checking it**
+
+- **Permutation test.** `bench/reports.js` shuffles the medicines in the reported mix-ups 10,000 times to see whether the real pairs look alike more than chance.
+- **Monte Carlo simulation.** `bench/prevent.js` stocks a pharmacy at random, by how often each maker is used, and fills the same lists with and without the search.
+- **A second program.** `bench/check_cues.py` checks every circled mark and shares no code with the page.
 
 ## Tests
 
@@ -122,6 +145,7 @@ Nobody has tested how many mistakes this prevents.
 node --test
 node bench/weekly.js
 node bench/reports.js
+node bench/search.js
 node bench/page.mjs http://localhost:8000/
 node bench/access.mjs http://localhost:8000/
 ```

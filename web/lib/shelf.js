@@ -66,7 +66,7 @@ export function choose(choices, before = []) {
     ;[bad, best] = better
     pairsNow = clashes(best)
   }
-  return { usual, picks: best, exact: steps <= 3e5 }
+  return { usual, picks: best, exact: steps <= 3e5, steps }
 }
 
 const paint = p => String(p.color).split(';').sort().join()

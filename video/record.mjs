@@ -66,6 +66,9 @@ const doing = {
     await page.evaluate(() => { app().document.activeElement.blur() })
   },
   found: async () => at('show', 'found'),
+  compare: async () => at('show', 'compare'),
+  distance: async () => at('show', 'distance'),
+  search: async () => at('show', 'search'),
   // Two pills with the same letters. Both labels say round, yellow and C7.
   same: async () => {
     await page.evaluate(() => {
@@ -73,6 +76,7 @@ const doing = {
       while (d.querySelectorAll('[data-drop]').length > 1) [...d.querySelectorAll('[data-drop]')].at(-1).click()
       app().scrollTo(0, 0)
     })
+    await at('show', 'app')
     await wait(900)
     await add('doxazosin c7', 'C7')
     await at('look', '#groups')

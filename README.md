@@ -94,7 +94,19 @@ Nobody has tested how many mistakes this prevents.
 
 ## How it works
 
-There is no AI model in the app. It is a set of small algorithms, written out in plain JavaScript and Python, so the same list always gives the same answer. This is the order they run in.
+There is no AI model in the app. It is a set of small algorithms, written out in plain JavaScript and Python, so the same list always gives the same answer.
+
+Take an example list of four real pills. Methotrexate is round, yellow and says C7. Folic acid is round, yellow and says C3. Doxazosin, for blood pressure, is round, yellow and says C7 too. Pantoprazole is a white oval that says 97.
+
+| Step | What happens to these four pills |
+|---|---|
+| Compare every pair | Of the 6 pairs, 3 look alike, and they are all between the yellow ones. |
+| Score the letters | C7 and C3 are one real change apart, so they work. C7 and C7 score 0, so no mark can tell methotrexate from doxazosin. |
+| Try other makers | Methotrexate is left alone. Of the 8 makers of doxazosin, 5 would still look like another pill on the list. |
+| Search the whole list | Three medicines can change, which makes 240 mixes of makers. The search opens 12 branches and picks a pink doxazosin stamped 784. |
+| Print the card | One pair is left, methotrexate and folic acid, and the card says to look for C7 and C3. |
+
+The steps below are in the order they run.
 
 **Building the records, once, on a computer**
 

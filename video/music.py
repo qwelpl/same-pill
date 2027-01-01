@@ -7,30 +7,31 @@ import numpy as np
 from scipy.signal import butter, fftconvolve, resample_poly, sosfilt
 from fractions import Fraction
 
-OUT, DIR, SR, LEN = sys.argv[1], sys.argv[2], 48000, 156.6
+OUT, DIR, SR, LEN = sys.argv[1], sys.argv[2], 48000, 173.4
 rng = np.random.default_rng(54)
 N = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
 midi = lambda s: N[s[0]] + (s[1] == '#') - (s[1] == 'b') + 12 * (int(s[-1]) + 1)
 
 # ---------- the score. A bar is chord | melody, and a melody note is name:eighths ----------
-OPEN = ['Am | E5:2 E5:2 r:4', 'Fmaj7 | E5:2 E5:2 C5:4']
-HOSPITAL = ['Dm7 | D5:2 D5:2 A4:4', 'Am/C | C5:3 B4:1 A4:4', 'E7/G# | B4:4 G#4:4']
-MARK = ['Am | E5:1 E5:1 A5:4 G5:2', 'Fmaj7 | E5:3 D5:1 C5:4', 'C | G4:2 C5:2 E5:4', 'Dm7 | F5:3 E5:1 D5:4', 'G | D5:4 B4:4']
-LIST = ['Am | A4:1 A4:1 E5:3 D5:1 C5:2', 'Em7 | B4:1 B4:1 D5:3 B4:1 G4:2', 'Fmaj7 | A4:1 A4:1 C5:3 E5:1 D5:2', 'C | C5:3 D5:1 E5:4', 'Dm7 | F5:3 E5:1 D5:2 A4:2', 'G | B4:1 B4:1 G5:3 F5:1 D5:2', 'C/E | E5:3 C5:1 G4:4', 'G/B | D5:2 E5:1 D5:5']
-REPORTS = ['Am | E5:1 E5:1 C5:4 r:2', 'Em7 | D5:1 D5:1 B4:4 r:2', 'Fmaj7 | C5:1 C5:1 A4:4 C5:2', 'Dm7 | D5:3 F5:1 A5:4', 'G | G5:3 F5:1 D5:2 B4:2']
-TESTED = ['Fmaj7 | C5:1 C5:1 A5:3 G5:1 E5:2', 'G | D5:1 D5:1 B5:3 A5:1 G5:2', 'Em7 | G5:3 E5:1 B4:2 D5:2', 'Am | C5:3 D5:1 E5:4', 'G | D5:3 C5:1 B4:4']
-LEE = ['C | E5:3 G5:1 E5:2 r:2', 'Am | C5:3 E5:1 C5:2 r:2', 'Fmaj7 | A4:2 C5:2 A4:4', 'G | B4:2 D5:2 G5:4']  # the same chord starts the next part, a step higher
-FIXED = ['Fmaj7 | C5:1 C5:1 A5:3 G5:1 E5:2', 'G | D5:1 D5:1 B5:3 A5:1 B5:2', 'Am | C6:3 B5:1 A5:4']
-SAME = ['Am | E5:2 E5:2 r:4', 'Fmaj7 | E5:2 E5:2 C5:4', 'Dm7 | D5:2 D5:2 A4:4', 'Fm6 | C5:2 C5:2 D5:4', 'G | D5:4 B4:4']  # the opening again, for two pills with the same letters
-HOW = ['Am | A4:1 A4:1 E5:3 D5:1 C5:2', 'Em7 | B4:1 B4:1 D5:3 B4:1 G4:2', 'Fmaj7 | A4:1 A4:1 C5:3 E5:1 D5:2', 'C | C5:3 D5:1 E5:4', 'Dm7 | F5:3 E5:1 D5:2 A4:2', 'F/A | C5:1 C5:1 A5:3 G5:1 F5:2', 'C/G | E5:3 C5:1 G4:4', 'G | D5:2 E5:1 D5:5']
-SEARCH = ['Fmaj7 | C5:1 C5:1 A5:3 G5:1 E5:2', 'Em7 | B4:1 B4:1 G5:3 E5:1 D5:2', 'Dm7 | F5:3 E5:1 D5:2 A4:2', 'G | B4:2 D5:2 G5:4']
-SWAP = ['Am | A5:3 E5:1 C5:4', 'Dm7 | D5:1 D5:1 F5:3 A5:1 F5:2', 'G | G5:3 F5:1 D5:4']
+OPEN = ['Am | E5:2 E5:2 r:4', 'Fmaj7 | E5:2 E5:2 C5:4', 'Dm7 | D5:2 D5:2 A4:4']
+HOSPITAL = ['Dm7 | D5:2 D5:2 A4:4', 'Am/C | C5:3 B4:1 A4:4', 'Fmaj7 | A4:2 C5:2 E5:4', 'E7/G# | B4:4 G#4:4']
+BOX = ['Am | E5:1 E5:1 A5:4 G5:2', 'Fmaj7 | E5:3 D5:1 C5:4', 'C | G4:2 C5:2 E5:4', 'G | D5:4 B4:4']
+LIST = ['Am | A4:1 A4:1 E5:3 D5:1 C5:2', 'Em7 | B4:1 B4:1 D5:3 B4:1 G4:2', 'Fmaj7 | A4:1 A4:1 C5:3 E5:1 D5:2', 'C | C5:3 D5:1 E5:4', 'G/B | D5:2 E5:1 D5:5']
+PAIRS = ['Am | E5:1 E5:1 C5:4 r:2', 'Em7 | D5:1 D5:1 B4:4 r:2', 'Fmaj7 | C5:1 C5:1 A4:4 C5:2', 'Dm7 | D5:3 F5:1 A5:4', 'G | G5:3 F5:1 D5:2 B4:2']
+MARKS = ['Am | E5:2 E5:2 r:4', 'Fmaj7 | E5:2 E5:2 C5:4', 'C | G4:2 C5:2 E5:4', 'Am | E5:2 E5:2 r:4', 'Fm6 | C5:2 C5:2 D5:4', 'G | D5:4 B4:4']  # the opening again, for two pills with the same letters
+MAKERS = ['Dm7 | F5:3 E5:1 D5:2 A4:2', 'G | B4:1 B4:1 G5:3 F5:1 D5:2', 'C/E | E5:3 C5:1 G4:4', 'Fmaj7 | C5:1 C5:1 A4:4 C5:2', 'Dm7 | D5:3 F5:1 A5:4', 'G | G5:3 F5:1 D5:4']
+SEARCH = ['Am | A4:1 A4:1 E5:3 D5:1 C5:2', 'Em7 | B4:1 B4:1 D5:3 B4:1 G4:2', 'Fmaj7 | C5:1 C5:1 A5:3 G5:1 E5:2', 'C/G | E5:3 C5:1 G4:4', 'Dm7 | D5:1 D5:1 F5:3 A5:1 F5:2', 'G | D5:2 E5:1 D5:5']
+FIXED = ['Fmaj7 | C5:1 C5:1 A5:3 G5:1 E5:2', 'G | D5:1 D5:1 B5:3 A5:1 B5:2', 'Am | C6:3 B5:1 A5:4', 'Dm7 | D5:1 D5:1 F5:3 A5:1 F5:2', 'G | G5:3 F5:1 D5:4']
+CARD = ['C | E5:3 G5:1 E5:2 r:2', 'Am | C5:3 E5:1 C5:2 r:2', 'Fmaj7 | A4:2 C5:2 A4:4', 'G | B4:2 D5:2 G5:4']
+PROOF = ['Fmaj7 | C5:1 C5:1 A5:3 G5:1 E5:2', 'G | D5:1 D5:1 B5:3 A5:1 G5:2', 'Em7 | G5:3 E5:1 B4:2 D5:2', 'Am | C5:3 D5:1 E5:4', 'Dm7 | F5:3 E5:1 D5:4', 'G | D5:3 C5:1 B4:4']
+LEE = ['C | E5:3 G5:1 E5:2 r:2', 'Am | A5:3 E5:1 C5:4', 'Fmaj7 | A4:2 C5:2 A4:4', 'Dm7 | F5:3 E5:1 D5:4', 'G | G5:3 F5:1 D5:4']
 OUTRO = ['Cadd9 | E5:2 E5:2 G5:4', 'Cend | E5:8']
 #        bars, start, end, touch at the start and end, left hand, right hand, steps up
-PARTS = [(OPEN, 0, 7, .5, .52, 'slow', 'one', 3), (HOSPITAL, 7, 16, .52, .56, 'bare', 'one', 3), (MARK, 16, 31.5, .56, .6, 'flow', 'two', 3),
-         (LIST, 31.5, 51.5, .46, .58, 'flow', 'one', 3), (REPORTS, 51.5, 64.5, .48, .64, 'light', 'one', 3), (TESTED, 64.5, 77.5, .72, .64, 'wide', 'oct', 3),
-         (LEE, 77.5, 87.5, .5, .58, 'light', 'one', 3), (FIXED, 87.5, 96.5, .66, .7, 'roll', 'oct', 5), (HOW, 96.5, 117.5, .52, .6, 'flow', 'one', 5), (SAME, 117.5, 131.5, .5, .58, 'slow', 'one', 5),
-         (SWAP, 131.5, 139.5, .7, .74, 'roll', 'oct', 5), (SEARCH, 139.5, 150.5, .62, .6, 'flow', 'two', 5), (OUTRO, 150.5, 155, .52, .4, 'slow', 'one', 5)]
+PARTS = [(OPEN, 0, 8, .5, .52, 'slow', 'one', 3), (HOSPITAL, 8, 20, .52, .56, 'bare', 'one', 3), (BOX, 20, 31, .54, .58, 'flow', 'two', 3),
+         (LIST, 31, 45, .46, .58, 'flow', 'one', 3), (PAIRS, 45, 59, .48, .6, 'light', 'one', 3), (MARKS, 59, 76, .5, .58, 'slow', 'one', 3),
+         (MAKERS, 76, 92, .5, .6, 'flow', 'one', 3), (SEARCH, 92, 109, .56, .68, 'flow', 'two', 3), (FIXED, 109, 123, .68, .72, 'roll', 'oct', 5),
+         (CARD, 123, 136, .5, .58, 'light', 'one', 5), (PROOF, 136, 152, .7, .66, 'wide', 'oct', 5), (LEE, 152, 166, .52, .56, 'light', 'one', 5),
+         (OUTRO, 166, 170.5, .52, .4, 'slow', 'one', 5)]
 KIND = {'': [0, 4, 7], 'm': [0, 3, 7], 'm7': [0, 3, 7, 10], 'maj7': [0, 4, 7, 11], '7': [0, 4, 7, 10], 'sus': [0, 5, 7], 'sus2': [0, 2, 7], 'm6': [0, 3, 7, 9], 'add9': [0, 4, 7, 14], 'end': [0, 4, 7]}
 
 def chord(name):
@@ -40,7 +41,7 @@ def chord(name):
 notes = []  # start, end of the key, end of the pedal, pitch, touch
 for bars, a, b, t0, t1, left, right, step in PARTS:
     n = len(bars); slow = np.array([1.0] * n)
-    if bars is SWAP: slow = np.array([1, 1, 1.1])       # slows down to the end
+    if bars is LEE: slow[-1] = 1.1      # slows down to the end
     edge = a + np.r_[0, np.cumsum(slow / slow.sum())] * (b - a)
     for i, bar in enumerate(bars):
         name, mel = [q.strip() for q in bar.split('|')]; root, kind, low = chord(name); s, e = edge[i], edge[i + 1]; E8 = (e - s) / 8; last = bars is OUTRO and i == n - 1

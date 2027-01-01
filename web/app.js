@@ -161,7 +161,7 @@ const bySize = f => {
   return `<small>About 2 mm ${gaps[0] < 0 ? 'smaller' : 'bigger'} than ${esc(f.others.map(o => plain(o).toLowerCase()).join(' and '))}</small>`
 }
 const cue = f => f.tell
-  ? `Look for <span class="mark">${f.tell.show.map(esc).join('</span> and <span class="mark">')}</span>${f.tell.close ? `<small>Look closely. The other says ${esc(f.others.map(o => o.imprint.replaceAll(';', ' ')).join(', or '))}</small>` : ''}${f.also.length ? `<small><b>${esc(list(f.also.map(plain)))} ${f.also.length > 1 ? 'say' : 'says'} ${esc(f.tell.show.join(' '))} too</b>, but looks different: ${esc(f.also.map(o => `${o.color.toLowerCase().replaceAll(';', ' and ')}, ${o.mm} mm`).join('; '))}</small>` : ''}${bySize(f)}`
+  ? `Look for <span class="mark">${f.tell.show.map(esc).join('</span> and <span class="mark">')}</span>${f.tell.close ? `<small>Look closely. The other${f.others.length > 1 ? 's say' : ' says'} ${esc([...new Set(f.others.map(o => o.imprint.replaceAll(';', ' ')))].join(' or '))}</small>` : ''}${f.also.length ? `<small><b>${esc(list(f.also.map(plain)))} ${f.also.length > 1 ? 'say' : 'says'} ${esc(f.tell.show.join(' '))} too</b>, but looks different: ${esc(f.also.map(o => `${o.color.toLowerCase().replaceAll(';', ' and ')}, ${o.mm} mm`).join('; '))}</small>` : ''}${bySize(f)}`
   : !f.pill.imprint && f.others.every(o => o.imprint)
   ? `<span class="cant">No letters on this one.</span> If you see ${f.others.map(o => `<b>${esc(o.imprint.replaceAll(';', ' '))}</b>, it's ${esc(plain(o).toLowerCase())}`).join('. If you see ')}. Worn letters can look blank, so keep it in its own bottle.`
   : '<span class="cant">The stamp can\'t settle this one.</span> Keep it in its own bottle and ask the pharmacist.'

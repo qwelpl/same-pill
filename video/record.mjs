@@ -39,59 +39,35 @@ const add = async (text, stamp) => {
   await wait(350)
 }
 
+const tab = name => page.evaluate(n => { app().document.querySelector(`nav [data-tab=${n}]`).click(); app().scrollTo(0, 0) }, name)
 const doing = {
   open: async () => { await at('pick', 1); await at('hide', true); await at('show', 'tray') },
-  happened: async () => at('show', 'happened'),
-  mark: async () => { await at('show', 'tray'); await wait(3500); await at('hide', false) },
-  name: async () => at('show', 'name'),
-  reports: async () => at('show', 'reports'),
-  groups: async () => {
-    await page.evaluate(() => { app().document.querySelector('nav [data-tab=box]').click(); app().scrollTo(0, 0) })
-    await at('show', 'app')
-    await wait(500)
-    await add('methotrexate c7', 'C7')
-    await add('folic acid c3', 'C3')
-    await add('pantoprazole 97', '97')
-    await add('atorvastatin 20', '20')
-    await at('look', '#groups')
-  },
-  card: async () => { await page.evaluate(() => { app().document.querySelector('#card').open = true }); await at('look', '#card > div') },
-  lee: async () => at('show', 'lee'),
-  changed: async () => {
-    await at('show', 'app')
-    await at('look', '#card .first', 60)
-    await wait(3800)
-    await at('type', '#card [data-use]', 'arthritis')
-    await wait(500)
-    await page.evaluate(() => { app().document.activeElement.blur() })
-  },
-  found: async () => at('show', 'found'),
-  compare: async () => at('show', 'compare'),
-  distance: async () => at('show', 'distance'),
-  search: async () => at('show', 'search'),
-  // Two pills with the same letters. Both labels say round, yellow and C7.
-  same: async () => {
-    await page.evaluate(() => {
-      const d = app().document
-      while (d.querySelectorAll('[data-drop]').length > 1) [...d.querySelectorAll('[data-drop]')].at(-1).click()
-      app().scrollTo(0, 0)
-    })
+  add: async () => {
+    await tab('box')
     await at('show', 'app')
     await wait(900)
+    await add('methotrexate c7', 'C7')
+    await add('folic acid c3', 'C3')
     await add('doxazosin c7', 'C7')
+    await add('pantoprazole 97', '97')
     await at('look', '#groups')
-    await wait(4200)
-    await page.evaluate(() => { app().document.querySelector('#request').open = true })
-    await at('look', '#request')
   },
-  counter: async () => {
-    await page.evaluate(() => app().document.querySelector('nav [data-tab=counter]').click())
+  fixed: async () => {
+    await tab('counter')
     await at('show', 'app')
-    await wait(200)
-    await at('look', '#fill', 96)
+    await wait(300)
+    await at('look', '#fill', 44)
   },
-  end: async () => at('show', 'end')
+  // The person now has the pink doxazosin, so the card is made from that list.
+  card: async () => {
+    await tab('box')
+    await page.evaluate(() => [...app().document.querySelectorAll('[data-drop]')].find(b => b.parentElement.innerText.includes('Doxazosin')).click())
+    await add('doxazosin 784', '784')
+    await page.evaluate(() => { app().document.querySelector('#card').open = true })
+    await at('look', '#card > div')
+  }
 }
+for (const id of ['happened', 'box', 'compare', 'marks', 'makers', 'search', 'proof', 'lee', 'end']) doing[id] = () => at('show', id)
 const hold = { end: 3 }
 
 const spoken = []

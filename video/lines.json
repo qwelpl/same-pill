@@ -2,77 +2,62 @@
  {
   "id": "open",
   "show": "One of these yellow pills is a daily vitamin. The other can kill you if you take it every day.",
-  "seconds": 7
+  "seconds": 8
  },
  {
   "id": "happened",
   "show": "In 2019 someone in the US swapped these two medicines. They took the weekly one every day and went to the hospital.",
-  "seconds": 9
+  "seconds": 12
  },
  {
-  "id": "mark",
-  "show": "A doctor can say small, round and yellow, and both still fit. Even the letters are close, C7 and C3.",
-  "seconds": 9
+  "id": "box",
+  "show": "Now picture sorting these four pills for a grandparent every week. Three of them are round and yellow.",
+  "seconds": 11
  },
  {
-  "id": "name",
-  "show": "Same Pill looks for that mark on all the pills someone takes, and puts it on a card.",
-  "seconds": 6.5
+  "id": "add",
+  "show": "Type in each pill, and Same Pill finds it among 15,606 on record.",
+  "seconds": 14
  },
  {
-  "id": "groups",
-  "show": "Pill finders look up one pill. Same Pill compares all of someone's pills with each other.",
+  "id": "compare",
+  "show": "First it checks every pair for the same color, shape and size. Three pairs look alike.",
+  "seconds": 14
+ },
+ {
+  "id": "marks",
+  "show": "Then it looks for letters that tell them apart. C7 and C3 work. But two of these pills both say C7.",
+  "seconds": 17
+ },
+ {
+  "id": "makers",
+  "show": "So the blood pressure pill needs a different maker. Five of the eight would still look like another pill here.",
+  "seconds": 16
+ },
+ {
+  "id": "search",
+  "show": "Each medicine added multiplies the mixes of makers. The search skips any branch that can't beat the best one so far.",
+  "seconds": 17
+ },
+ {
+  "id": "fixed",
+  "show": "This is the answer it finds. The blood pressure pill is pink now, and only one pair is left.",
   "seconds": 14
  },
  {
   "id": "card",
-  "show": "The card works without a phone. It says once a week, and to go by the bottle label first.",
-  "seconds": 6
- },
- {
-  "id": "reports",
-  "show": "Do people really confuse pills that look alike? Here is what reports sent to FDA show.",
+  "show": "That last pair goes on a card, with the letters to check before the pills are sorted.",
   "seconds": 13
  },
  {
-  "id": "found",
-  "show": "It was tested on the medicine lists of real older adults, then on photos of real pills.",
-  "seconds": 13
+  "id": "proof",
+  "show": "It was tested on reports sent to FDA and on the medicine lists of real older adults.",
+  "seconds": 16
  },
  {
   "id": "lee",
-  "show": "A geriatric pharmacist was asked what on the page could mislead someone.",
-  "seconds": 10
- },
- {
-  "id": "changed",
-  "show": "Dr. Lee also said what to fix. Now the card starts with a warning, and it says what each pill is for.",
-  "seconds": 9
- },
- {
-  "id": "compare",
-  "show": "How does it work? First it compares every pill with every other one, by color, shape and size.",
-  "seconds": 9
- },
- {
-  "id": "distance",
-  "show": "Then it scores how easily one mark is misread as another. Letters that look the same cost less.",
-  "seconds": 12
- },
- {
-  "id": "same",
-  "show": "Some letters match exactly. This blood pressure pill is round, yellow and says C7 too. So Same Pill says to ask the pharmacist.",
+  "show": "A geriatric pharmacist gave feedback on it, and the card was changed to match.",
   "seconds": 14
- },
- {
-  "id": "counter",
-  "show": "A pharmacy can pick a maker that looks different. Now nothing on this list looks alike.",
-  "seconds": 8
- },
- {
-  "id": "search",
-  "show": "To pick the makers, it searches the mixes and skips any branch that can't beat the best one so far.",
-  "seconds": 11
  },
  {
   "id": "end",

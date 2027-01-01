@@ -245,12 +245,12 @@ footer { display: flex; flex-wrap: wrap; gap: 4px 32px; align-items: center; mar
   #card tr { break-inside: avoid; }
   /* keeps four pills on one page when there are time lines or brand names */
   .sold { font-size: 17px; line-height: 1.15; }
-  #card:has(.when, .sold) td { padding-block: 4px; }
+  #card:has(.when, .sold) td { padding-block: 2px; }
   #card:has(.when) td:first-child { width: 120px; }
   #card:has(.when) td:last-child { width: 34%; }
   #card:has(.when) .use { font-size: 17px; margin-top: 0; }
-  #card:has(.when, .sold) p { margin-block: 6px; }
-  #card:has(.when, .sold) p:not(.first) { font-size: 12.5pt; line-height: 1.3; }
+  #card:has(.when, .sold) p { margin-block: 5px; }
+  #card:has(.when, .sold) p:not(.first) { font-size: 12.2pt; line-height: 1.28; }
   #card:has(.when, .sold) :is(table, .first) { margin-block: 6px; }
   #card:has(.when, .sold) .use input { padding-block: 2px; }
 }

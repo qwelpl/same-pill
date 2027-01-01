@@ -150,7 +150,7 @@ The idea that look-alikes should be judged across a whole list isn't new. [Momo 
 - Two pharmacists gave feedback, but nobody has checked the tool's accuracy or measured how many mistakes it prevents.
 - The photo check used clear library photos from the 2010s and an automated reader. No person has tried it with worn pills in their hand.
 - The records may be late or have gaps, so a real pill can be missing.
-- A pharmacist should settle any doubt. If a pill looks different or its stamp is unclear, hold that dose and call the pharmacy right away. Keep taking your others. Don't stop a medicine because of this page.
+- A pharmacist should settle any doubt. If a pill looks different or its stamp is unclear, hold that dose and call the pharmacy right away. Some medicines are risky to miss, so don't wait to call. Keep taking your others. Don't stop a medicine because of this page.
 
 ## Sources
 
